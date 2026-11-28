@@ -372,6 +372,11 @@
   background: #ffffff;
 }
 
+/* Portrait tres haut (ex. 945x2048) : cadrage plus bas pour centrer le visage */
+.provider-avatar-img.is-tall {
+  object-position: 50% 40%;
+}
+
 @media (max-width: 480px) {
   .card-avatar {
     width: 148px;

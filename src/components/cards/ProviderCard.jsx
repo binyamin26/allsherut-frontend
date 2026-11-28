@@ -125,6 +125,8 @@ console.log("ID:", provider.id, "Image calculée:", imageUrl);
               // Logo / image large : on l'affiche en entier (sinon les bords sont rognes)
               const { naturalWidth: w, naturalHeight: h } = e.target;
               if (w && h && w / h > 1.3) e.target.classList.add('is-wide');
+              // Portrait tres haut (photo en pied) : le visage n'est pas tout en haut, on recadre plus bas
+              if (w && h && w / h < 0.6) e.target.classList.add('is-tall');
             }}
             onError={(e) => { e.target.style.display = 'none'; e.target.nextSibling.style.display = 'flex'; }}
           />
