@@ -121,6 +121,11 @@ console.log("ID:", provider.id, "Image calculée:", imageUrl);
             alt={provider.name || provider.full_name}
             className="provider-avatar-img"
             loading="lazy"
+            onLoad={(e) => {
+              // Logo / image large : on l'affiche en entier (sinon les bords sont rognes)
+              const { naturalWidth: w, naturalHeight: h } = e.target;
+              if (w && h && w / h > 1.3) e.target.classList.add('is-wide');
+            }}
             onError={(e) => { e.target.style.display = 'none'; e.target.nextSibling.style.display = 'flex'; }}
           />
         ) : null}
