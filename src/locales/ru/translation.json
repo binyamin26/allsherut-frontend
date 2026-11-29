@@ -4297,5 +4297,6 @@
   "leadReport.emptyPendingTitle": "Нет заявок, ожидающих отчёта",
   "leadReport.emptyPendingDesc": "Всё актуально. Отлично!",
   "leadReport.emptyFilterTitle": "Нет заявок в этой категории",
-  "leadReport.emptyFilterDesc": "Попробуйте другой фильтр или период"
+  "leadReport.emptyFilterDesc": "Попробуйте другой фильтр или период",
+  "leadReport.legacyBadge": "Ранее"
 }

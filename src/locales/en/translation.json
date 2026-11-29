@@ -4321,5 +4321,6 @@
   "leadReport.emptyPendingTitle": "No request waiting for a report",
   "leadReport.emptyPendingDesc": "You are up to date. Well done!",
   "leadReport.emptyFilterTitle": "No request in this category",
-  "leadReport.emptyFilterDesc": "Try another filter or period"
+  "leadReport.emptyFilterDesc": "Try another filter or period",
+  "leadReport.legacyBadge": "Earlier"
 }

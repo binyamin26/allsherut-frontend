@@ -140,12 +140,13 @@ const LeadReportTab = ({ apiCall, onReportChange }) => {
 
   const renderCard = (click) => {
     const isCall = click.click_type === 'call';
-    const overdue = isOverdue(click);
+    const legacy = Boolean(Number(click.legacy)) && !click.outcome; // ancien lead (avant la remise à zéro)
+    const overdue = !legacy && isOverdue(click);
     const meta = click.outcome ? OUTCOME_META[click.outcome] : null;
     const isEditing = editing?.id === click.id;
     const saving = savingId === click.id;
     const justSaved = savedId === click.id;
-    const tone = meta ? meta.tone : (overdue ? 'overdue' : 'pending');
+    const tone = meta ? meta.tone : (legacy ? 'no-contact' : (overdue ? 'overdue' : 'pending'));
 
     return (
       <article key={click.id} className={`lr-card lr-card-${tone} ${justSaved ? 'is-saved' : ''}`}>
@@ -161,6 +162,9 @@ const LeadReportTab = ({ apiCall, onReportChange }) => {
             {overdue && (
               <span className="lr-text-badge lr-badge-overdue"><AlertTriangle size={13} /> {t('leadReport.overdueBadge')}</span>
             )}
+            {legacy && (
+              <span className="lr-text-badge lr-badge-no-contact">{t('leadReport.legacyBadge')}</span>
+            )}
             {meta && !isEditing && (
               <span className={`lr-text-badge lr-badge-${meta.tone}`}><meta.Icon size={13} /> {t(`leadReport.${meta.status}`)}</span>
             )}
@@ -175,7 +179,7 @@ const LeadReportTab = ({ apiCall, onReportChange }) => {
         )}
 
         {/* Lead sans compte rendu : la question + 3 gros boutons (un clic = enregistré) */}
-        {!click.outcome && !isEditing && (
+        {!click.outcome && !legacy && !isEditing && (
           <div className="lr-ask">
             <p className="lr-text-question">{t('leadReport.question')}</p>
             {renderOptions(click, null, (o) => saveOutcome(click, o), saving)}

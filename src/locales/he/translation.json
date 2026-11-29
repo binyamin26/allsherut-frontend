@@ -4356,5 +4356,6 @@
   "leadReport.emptyPendingTitle": "אין פניות הממתינות לדיווח",
   "leadReport.emptyPendingDesc": "אתה מעודכן. כל הכבוד!",
   "leadReport.emptyFilterTitle": "אין פניות בקטגוריה הזו",
-  "leadReport.emptyFilterDesc": "נסה לבחור סינון או תקופה אחרים"
+  "leadReport.emptyFilterDesc": "נסה לבחור סינון או תקופה אחרים",
+  "leadReport.legacyBadge": "ישן"
 }

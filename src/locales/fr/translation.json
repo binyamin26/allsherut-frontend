@@ -4298,5 +4298,6 @@
   "leadReport.emptyPendingTitle": "Aucune demande à renseigner",
   "leadReport.emptyPendingDesc": "Vous êtes à jour. Bravo !",
   "leadReport.emptyFilterTitle": "Aucune demande dans cette catégorie",
-  "leadReport.emptyFilterDesc": "Essayez un autre filtre ou une autre période"
+  "leadReport.emptyFilterDesc": "Essayez un autre filtre ou une autre période",
+  "leadReport.legacyBadge": "Ancien"
 }
