@@ -26,6 +26,14 @@
 }
 .as-wrap { max-width: 1200px; margin: 0 auto; }
 
+/* ---------- hébreu (droite-gauche) ---------- */
+.as-page[dir='rtl'] { direction: rtl; text-align: right; }
+.as-page[dir='rtl'] .text-ui-label { letter-spacing: 0; text-transform: none; }
+.as-page[dir='rtl'] .as-chart { direction: ltr; }
+.as-page[dir='rtl'] .as-tip { direction: rtl; text-align: right; }
+.as-page[dir='rtl'] .as-row-val { text-align: left; }
+.as-page[dir='rtl'] .as-table th { text-align: right; }
+
 /* ---------- type ---------- */
 .text-ui-title { font-size: 32px !important; font-weight: 700; letter-spacing: -0.01em; line-height: 1.2; margin: 0; }
 .text-ui-sub   { font-size: 16px !important; color: var(--ink-2); margin: 6px 0 0; }
