@@ -4387,3 +4387,24 @@ select.inline-edit {
 }
 
 .pricing-leave-discard:hover { background: #fef2f2; }
+
+/* Pastille « demandes à renseigner » sur l'onglet Contacts (classe en « text- » : widget d'accessibilité) */
+.tab-text-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 7px;
+  margin-inline-start: 8px;
+  border-radius: 999px;
+  background: #1a5490;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1;
+}
+.tab-text-badge.is-overdue { background: #dc2626; animation: tab-badge-pulse 1.8s ease-in-out infinite; }
+.tab-btn.active .tab-text-badge { background: #fff; color: #1a5490; }
+.tab-btn.active .tab-text-badge.is-overdue { background: #fff; color: #dc2626; }
+@keyframes tab-badge-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.5); } 50% { box-shadow: 0 0 0 6px rgba(220, 38, 38, 0); } }

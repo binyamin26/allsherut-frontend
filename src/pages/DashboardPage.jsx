@@ -62,6 +62,7 @@ import ServiceDetailsEditor from '../components/dashboard/ServiceDetailsEditor';
 import ProfileCompletionCard, { GALLERY_OPTIONAL_SERVICES } from '../components/dashboard/ProfileCompletionCard';
 import { isPricingRequired } from '../utils/pricingRequirement';
 import ShareReviewLinkCard from '../components/dashboard/ShareReviewLinkCard';
+import LeadReportTab from '../components/dashboard/LeadReportTab';
 import serviceFieldsConfig from '../components/config/serviceFieldsConfig';
 import ServiceDetailsForm from '../components/services/ServiceDetailsForm';
 import DeleteServiceModal from '../components/modals/DeleteServiceModal';
@@ -202,12 +203,7 @@ const userData = useMemo(() => {
   const [myReviews, setMyReviews] = useState([]);
   const [reviewsLoading, setReviewsLoading] = useState(false);
 
-  const [contactClicks, setContactClicks] = useState([]);
-  const [contactMonthly, setContactMonthly] = useState({ call: 0, whatsapp: 0, total: 0 });
-  const [contactsLoading, setContactsLoading] = useState(false);
-  const [contactPeriod, setContactPeriod] = useState('today');
-  const [contactPage, setContactPage] = useState(1);
-  const [contactPagination, setContactPagination] = useState({ page: 1, totalPages: 1, total: 0 });
+  const [leadReport, setLeadReport] = useState(null); // compteurs du compte rendu par lead (pastille de l'onglet)
 
   const [isMobile, setIsMobile] = useState(window.innerWidth < 640);
 
@@ -540,25 +536,13 @@ const loadMyReviews = async () => {
     }
   };
 
-  const loadContactClicks = async (period, page) => {
-    console.log('📊 loadContactClicks called — role:', user?.role, 'userId:', user?.id || user?.userId, 'period:', period);
-    if (user?.role !== 'provider') {
-      console.warn('📊 loadContactClicks: role is not provider, skipping. role=', user?.role);
-      return;
-    }
-    setContactsLoading(true);
+  const loadLeadReportSummary = async () => {
+    if (user?.role !== 'provider') return;
     try {
-      const result = await apiCall(`/contact-clicks/my-clicks?period=${period}&page=${page}`, 'GET');
-      console.log('📊 my-clicks API response:', JSON.stringify(result));
-      if (result.success) {
-        setContactClicks(result.clicks || []);
-        setContactMonthly(result.monthly || { call: 0, whatsapp: 0, total: 0 });
-        setContactPagination(result.pagination || { page: 1, totalPages: 1, total: 0 });
-      }
+      const result = await apiCall('/contact-clicks/report-summary', 'GET');
+      if (result?.success) setLeadReport(result.report);
     } catch (e) {
-      console.error('Erreur contacts:', e);
-    } finally {
-      setContactsLoading(false);
+      console.error('Erreur résumé compte rendu:', e);
     }
   };
 
@@ -943,8 +927,8 @@ const loadMyReviews = async () => {
     if ((activeTab === 'pricing' || activeTab === 'overview') && user?.role === 'provider') {
       loadMyPricing();
     }
-    if (activeTab === 'contacts' && user?.role === 'provider') {
-      loadContactClicks(contactPeriod, contactPage);
+    if (user?.role === 'provider') {
+      loadLeadReportSummary();
     }
  }, [activeTab, user, activeService]);
 
@@ -2003,6 +1987,11 @@ const showPricingPopup = userData?.role === 'provider'
               >
                 <Phone size={18} />
                 {t('dashboard.tabs.contacts')}
+                {leadReport?.pending > 0 && (
+                  <span className={`tab-text-badge ${leadReport.overdue > 0 ? 'is-overdue' : ''}`} aria-label={t('leadReport.pendingTitle', { count: leadReport.pending })}>
+                    {leadReport.pending}
+                  </span>
+                )}
               </button>
             )}
 
@@ -2918,97 +2907,7 @@ const showPricingPopup = userData?.role === 'provider'
           )}
 
           {activeTab === 'contacts' && user?.role === 'provider' && (
-            <div className="contacts-tab-section">
-              {/* Bloc mensuel — toujours le mois en cours */}
-              <div className="contacts-monthly-card">
-                <h3 className="contacts-monthly-title">{t('dashboard.contacts.monthTitle')}</h3>
-                <div className="contacts-monthly-rows">
-                  <div className="contacts-monthly-row">
-                    <div className="contacts-monthly-icon contacts-icon-call"><Phone size={16} /></div>
-                    <span className="contacts-monthly-label">{t('dashboard.contacts.totalCalls')}</span>
-                    <span className="contacts-monthly-num contacts-num-call">{contactMonthly.call}</span>
-                  </div>
-                  <div className="contacts-monthly-row">
-                    <div className="contacts-monthly-icon contacts-icon-wa"><MessageCircle size={16} /></div>
-                    <span className="contacts-monthly-label">{t('dashboard.contacts.totalWhatsapp')}</span>
-                    <span className="contacts-monthly-num contacts-num-wa">{contactMonthly.whatsapp}</span>
-                  </div>
-                  <div className="contacts-monthly-divider" />
-                  <div className="contacts-monthly-row contacts-monthly-total">
-                    <div className="contacts-monthly-icon contacts-icon-total"><BarChart3 size={16} /></div>
-                    <span className="contacts-monthly-label">{t('dashboard.contacts.total')}</span>
-                    <span className="contacts-monthly-num">{contactMonthly.total}</span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Filtres période */}
-              <div className="contacts-filters">
-                {['today','week','month','year','all'].map(p => (
-                  <button
-                    key={p}
-                    className={`contacts-filter-btn ${contactPeriod === p ? 'active' : ''}`}
-                    onClick={() => { setContactPeriod(p); setContactPage(1); loadContactClicks(p, 1); }}
-                  >
-                    {t(`dashboard.contacts.period.${p}`)}
-                  </button>
-                ))}
-              </div>
-
-              {/* Historique */}
-              {contactsLoading ? (
-                <div className="reviews-loading">
-                  <div className="loading-spinner"></div>
-                  <p>{t('dashboard.contacts.loading')}</p>
-                </div>
-              ) : contactClicks.length === 0 ? (
-                <div className="empty-state">
-                  <Phone size={48} />
-                  <h4>{t('dashboard.contacts.noContacts')}</h4>
-                  <p>{t('dashboard.contacts.noContactsDesc')}</p>
-                </div>
-              ) : (
-                <>
-                  <div className="contacts-list">
-                    {contactClicks.map((click) => {
-                      const date = new Date(click.clicked_at);
-                      const isCall = click.click_type === 'call';
-                      const isRecruitment = click.source === 'recruitment';
-                      const dateStr = date.toLocaleDateString('he-IL', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'Asia/Jerusalem' });
-                      const timeStr = date.toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jerusalem' });
-                      return (
-                        <div key={click.id} className={`contact-click-item ${isCall ? 'contact-call' : 'contact-whatsapp'}`}>
-                          <div className={`contact-click-icon ${isCall ? 'contacts-icon-call' : 'contacts-icon-wa'}`}>{isCall ? <Phone size={14} /> : <MessageCircle size={14} />}</div>
-                          <div className="contact-click-details">
-                            <span className="contact-click-type">
-                              {isCall ? t('dashboard.contacts.clickCall') : t('dashboard.contacts.clickWhatsapp')}
-                              <span className={`contact-click-source-badge ${isRecruitment ? 'source-recruitment' : 'source-service'}`}>
-                                {isRecruitment ? t('dashboard.contacts.source.recruitment') : t('dashboard.contacts.source.service')}
-                              </span>
-                            </span>
-                            <span className="contact-click-time">{dateStr} • {timeStr}</span>
-                            {click.client_phone && (
-                              <a href={`tel:${click.client_phone}`} className="contact-click-phone" dir="ltr">
-                                {t('dashboard.contacts.clientPhone')} {click.client_phone}
-                              </a>
-                            )}
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                  {contactPagination.totalPages > 1 && (
-                    <div className="contacts-pagination">
-                      <button className="contacts-page-btn" disabled={contactPage <= 1}
-                        onClick={() => { const p = contactPage - 1; setContactPage(p); loadContactClicks(contactPeriod, p); }}>‹</button>
-                      <span className="contacts-page-info">{contactPage} / {contactPagination.totalPages}</span>
-                      <button className="contacts-page-btn" disabled={contactPage >= contactPagination.totalPages}
-                        onClick={() => { const p = contactPage + 1; setContactPage(p); loadContactClicks(contactPeriod, p); }}>›</button>
-                    </div>
-                  )}
-                </>
-              )}
-            </div>
+            <LeadReportTab apiCall={apiCall} onReportChange={setLeadReport} />
           )}
 
           {activeTab === 'recruitment' && userData?.role === 'provider' && (
