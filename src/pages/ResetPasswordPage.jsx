@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { Lock, Eye, EyeOff, CheckCircle, AlertCircle, Loader, Home } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
 import apiService from '../services/api';
 
@@ -8,6 +9,7 @@ const ResetPasswordPage = () => {
   const { token } = useParams();
   const navigate = useNavigate();
   const { login } = useAuth();
+  const { t } = useTranslation();
 
   // États du composant
   const [step, setStep] = useState('verifying'); // 'verifying', 'form', 'success', 'error'
@@ -35,7 +37,7 @@ const ResetPasswordPage = () => {
       setStep('verifying');
       
       if (!token || token.length !== 64) {
-        setError('טוקן איפוס לא תקין');
+        setError(t('resetPassword.invalidToken'));
         setStep('error');
         return;
       }
@@ -47,13 +49,13 @@ const ResetPasswordPage = () => {
         setTokenValid(true);
         setStep('form');
       } else {
-        setError(data.message || 'טוקן איפוס לא תקף או פג תוקף');
+        setError(data.message || t('resetPassword.expiredToken'));
         setStep('error');
       }
 
     } catch (error) {
       console.error('Token verification error:', error);
-      setError('שגיאה בבדיקת הטוקן. נסה שוב מאוחר יותר');
+      setError(t('resetPassword.tokenCheckError'));
       setStep('error');
     }
   };
@@ -63,15 +65,15 @@ const ResetPasswordPage = () => {
     const errors = {};
     
     if (!password) {
-      errors.newPassword = 'סיסמה נדרשת';
+      errors.newPassword = t('resetPassword.pwRequired');
     } else if (password.length < 6) {
-      errors.newPassword = 'הסיסמה חייבת להכיל לפחות 6 תווים';
+      errors.newPassword = t('resetPassword.pwShort');
     }
 
     if (!formData.confirmPassword) {
-      errors.confirmPassword = 'אישור סיסמה נדרש';
+      errors.confirmPassword = t('resetPassword.confirmRequired');
     } else if (password !== formData.confirmPassword) {
-      errors.confirmPassword = 'הסיסמאות לא תואמות';
+      errors.confirmPassword = t('resetPassword.mismatch');
     }
 
     return errors;
@@ -97,7 +99,7 @@ const ResetPasswordPage = () => {
       if (value !== formData.newPassword) {
         setValidationErrors(prev => ({
           ...prev,
-          confirmPassword: 'הסיסמאות לא תואמות'
+          confirmPassword: t('resetPassword.mismatch')
         }));
       } else {
         setValidationErrors(prev => ({
@@ -137,7 +139,7 @@ const ResetPasswordPage = () => {
 
 
 if (data.success) {
-  setSuccess('הסיסמה שונתה בהצלחה!');
+  setSuccess(t('resetPassword.successTitle'));
   setStep('success');
   
   // Redirection simple après 3 secondes
@@ -146,12 +148,12 @@ if (data.success) {
   }, 3000);
   
 } else {
-  setError(data.message || 'שגיאה בשינוי הסיסמה');
+  setError(data.message || t('resetPassword.changeError'));
 }
 
     } catch (error) {
       console.error('Reset password error:', error);
-      setError('שגיאה בשינוי הסיסמה. נסה שוב מאוחר יותר');
+      setError(t('resetPassword.changeErrorRetry'));
     } finally {
       setLoading(false);
     }
@@ -165,8 +167,8 @@ if (data.success) {
           <div className="reset-card">
             <div className="text-center">
               <Loader className="animate-spin mx-auto mb-4" size={48} />
-              <h2>בודק טוקן איפוס...</h2>
-              <p className="text-neutral-600">אנא המתן בזמן שאנחנו מוודאים את תקינות הקישור</p>
+              <h2>{t('resetPassword.verifying')}</h2>
+              <p className="text-neutral-600">{t('resetPassword.verifyingSub')}</p>
             </div>
           </div>
         </div>
@@ -184,19 +186,19 @@ if (data.success) {
               <div className="error-icon">
                 <AlertCircle size={64} />
               </div>
-              <h2>שגיאה בטוקן האיפוס</h2>
+              <h2>{t('resetPassword.errTitle')}</h2>
               <p className="error-message">{error}</p>
               
               <div className="error-actions">
                 <Link to="/" className="btn btn-secondary">
                   <Home size={18} />
-                  חזרה לדף הבית
+                  {t('resetPassword.home')}
                 </Link>
                 <button 
                   onClick={() => navigate('/', { state: { showAuthModal: true } })}
                   className="btn btn-primary"
                 >
-                  בקש איפוס חדש
+                  {t('resetPassword.requestNew')}
                 </button>
               </div>
             </div>
@@ -216,9 +218,10 @@ if (step === 'success') {
             <div className="success-icon">
               <CheckCircle size={64} />
             </div>
-            <h2>הסיסמה שונתה בהצלחה!</h2>
+            <h2>{t('resetPassword.successTitle')}</h2>
             <p className="success-message">
-              הסיסמה שלך שונתה בהצלחה. כעת תוכל להתחבר עם הסיסמה החדשה.
+              {t('resetPassword.successText')}
+
             </p>
             
             <div className="success-actions">
@@ -227,11 +230,11 @@ if (step === 'success') {
                 className="btn btn-primary"
               >
                 <Home size={18} />
-                חזרה לדף הבית
+                {t('resetPassword.home')}
               </button>
               
               <p className="text-sm text-neutral-600 mt-4">
-                מעביר אוטומטית בעוד מספר שניות...
+                {t('resetPassword.redirecting')}
               </p>
             </div>
           </div>
@@ -250,8 +253,8 @@ if (step === 'success') {
             <div className="reset-icon">
               <Lock size={48} />
             </div>
-            <h1>איפוס סיסמה</h1>
-            <p>הזן סיסמה חדשה לחשבון שלך</p>
+            <h1>{t('resetPassword.title')}</h1>
+            <p>{t('resetPassword.subtitle')}</p>
           </div>
 
           <form onSubmit={handleSubmit} className="reset-form">
@@ -264,13 +267,13 @@ if (step === 'success') {
 
             {/* New Password Field */}
             <div className="input-group">
-              <label className="form-label">סיסמה חדשה</label>
+              <label className="form-label">{t('resetPassword.newPassword')}</label>
               <div className="input-wrapper">
                 <Lock className="input-icon" size={20} />
                 <input
                   type={showPassword ? "text" : "password"}
                   name="newPassword"
-                  placeholder="הזן סיסמה חדשה"
+                  placeholder={t('resetPassword.newPasswordPh')}
                   value={formData.newPassword}
                   onChange={handleInputChange}
                   className={validationErrors.newPassword ? 'error' : ''}
@@ -279,6 +282,7 @@ if (step === 'success') {
                 <button
                   type="button"
                   className="password-toggle"
+                  aria-label={showPassword ? t('resetPassword.hide') : t('resetPassword.show')}
                   onClick={() => setShowPassword(!showPassword)}
                 >
                   {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
@@ -291,13 +295,13 @@ if (step === 'success') {
 
             {/* Confirm Password Field */}
             <div className="input-group">
-              <label className="form-label">אישור סיסמה חדשה</label>
+              <label className="form-label">{t('resetPassword.confirm')}</label>
               <div className="input-wrapper">
                 <Lock className="input-icon" size={20} />
                 <input
                   type={showConfirmPassword ? "text" : "password"}
                   name="confirmPassword"
-                  placeholder="הזן שוב את הסיסמה החדשה"
+                  placeholder={t('resetPassword.confirmPh')}
                   value={formData.confirmPassword}
                   onChange={handleInputChange}
                   className={validationErrors.confirmPassword ? 'error' : ''}
@@ -306,6 +310,7 @@ if (step === 'success') {
                 <button
                   type="button"
                   className="password-toggle"
+                  aria-label={showConfirmPassword ? t('resetPassword.hide') : t('resetPassword.show')}
                   onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                 >
                   {showConfirmPassword ? <EyeOff size={18} /> : <Eye size={18} />}
@@ -325,12 +330,12 @@ if (step === 'success') {
               {loading ? (
                 <>
                   <Loader className="animate-spin" size={18} />
-                  משנה סיסמה...
+                  {t('resetPassword.submitting')}
                 </>
               ) : (
                 <>
                   <Lock size={18} />
-                  שנה סיסמה
+                  {t('resetPassword.submit')}
                 </>
               )}
             </button>
@@ -338,13 +343,13 @@ if (step === 'success') {
             {/* Back to Login */}
             <div className="form-footer">
               <p>
-                נזכרת בסיסמה?{' '}
+                {t('resetPassword.remembered')}{' '}
                 <button 
                   type="button"
                   onClick={() => navigate('/', { state: { showAuthModal: true } })}
                   className="link-btn"
                 >
-                  התחבר כאן
+                  {t('resetPassword.loginHere')}
                 </button>
               </p>
             </div>
