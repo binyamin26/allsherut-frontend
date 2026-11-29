@@ -20,6 +20,7 @@ import {
   Plus,
   Edit,
   BarChart3,
+  ClipboardCheck,
   ArrowLeftRight,
   ChevronDown,
   ChevronUp,
@@ -63,6 +64,7 @@ import ProfileCompletionCard, { GALLERY_OPTIONAL_SERVICES } from '../components/
 import { isPricingRequired } from '../utils/pricingRequirement';
 import ShareReviewLinkCard from '../components/dashboard/ShareReviewLinkCard';
 import LeadReportTab from '../components/dashboard/LeadReportTab';
+import AdminLeadReportsTab from '../components/dashboard/AdminLeadReportsTab';
 import serviceFieldsConfig from '../components/config/serviceFieldsConfig';
 import ServiceDetailsForm from '../components/services/ServiceDetailsForm';
 import DeleteServiceModal from '../components/modals/DeleteServiceModal';
@@ -1839,10 +1841,6 @@ const showPricingPopup = userData?.role === 'provider'
                     <Plus size={18} />
                     {t('dashboard.searchServices')}
                   </Link>
-                  <Link to="/favorites" className="btn btn-primary">
-                    <Heart size={18} />
-                    {t('dashboard.myFavorites')}
-                  </Link>
                 </>
               )}
             </div>
@@ -1969,6 +1967,16 @@ const showPricingPopup = userData?.role === 'provider'
               <BarChart3 size={18} />
               {t('dashboard.tabs.profile')}
             </button>
+
+            {userData?.role === 'admin' && (
+              <button
+                className={`tab-btn ${activeTab === 'admin-leads' ? 'active' : ''}`}
+                onClick={() => requestTab('admin-leads')}
+              >
+                <ClipboardCheck size={18} />
+                {t('adminLeads.tab')}
+              </button>
+            )}
 
             {userData?.role === 'provider' && (
               <button
@@ -2904,6 +2912,10 @@ const showPricingPopup = userData?.role === 'provider'
                 </div>
               )}
             </div>
+          )}
+
+          {activeTab === 'admin-leads' && userData?.role === 'admin' && (
+            <AdminLeadReportsTab apiCall={apiCall} />
           )}
 
           {activeTab === 'contacts' && user?.role === 'provider' && (
