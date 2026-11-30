@@ -1721,6 +1721,7 @@
   "auth.validation.whatsappRequired": "מספר וואטסאפ הוא חובה",
   "auth.phoneWhatsapp": "טלפון / וואטסאפ",
   "auth.whatsappDifferent": "מספר הוואטסאפ שלי שונה",
+  "auth.noWhatsapp": "אין לי וואטסאפ",
   "auth.whatsappNumber": "מספר וואטסאפ",
   "dashboard.phoneWhatsapp": "טלפון / וואטסאפ",
   "dashboard.whatsappSameNumber": "השתמש באותו מספר גם לוואטסאפ",

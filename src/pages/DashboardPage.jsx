@@ -367,6 +367,7 @@ const userData = useMemo(() => {
     lastName: '',
     phone: '',
     whatsappDifferent: false,
+    noWhatsapp: false,
     whatsappPhone: '',
     email: '',
     description: '',
@@ -1089,7 +1090,8 @@ const response = await changePassword(
         firstName: user?.providerProfile?.serviceDetails?.service_first_name || userData?.firstName || '',
         lastName: user?.providerProfile?.serviceDetails?.service_last_name ?? userData?.lastName ?? '',
         phone: userData?.phone || '',
-        whatsappDifferent: !!userData?.whatsappPhone,
+        whatsappDifferent: !!userData?.whatsappPhone && !userData?.noWhatsapp,
+        noWhatsapp: !!userData?.noWhatsapp,
         whatsappPhone: userData?.whatsappPhone || '',
         email: userData?.email || '',
         description: userData?.serviceDetails?.description || '',
@@ -1215,14 +1217,15 @@ const handleSaveProfile = async () => {
     
     cleanedData.activeServiceType = activeService || userData?.serviceType;
 
-    if (editFormData.whatsappDifferent && !(editFormData.whatsappPhone || '').trim()) {
+    if (editFormData.whatsappDifferent && !editFormData.noWhatsapp && !(editFormData.whatsappPhone || '').trim()) {
       setMessage({ type: 'error', text: t('auth.validation.whatsappRequired') });
       setEditLoading(false);
       return;
     }
 
     // WhatsApp : vide = même numéro que le téléphone
-    cleanedData.whatsappPhone = editFormData.whatsappDifferent ? (editFormData.whatsappPhone || '').trim() : '';
+    cleanedData.whatsappPhone = (editFormData.whatsappDifferent && !editFormData.noWhatsapp) ? (editFormData.whatsappPhone || '').trim() : '';
+    cleanedData.noWhatsapp = !!editFormData.noWhatsapp;
     delete cleanedData.whatsappDifferent;
 
     // ✅ Synchroniser les valeurs de serviceDetails vers le niveau root
@@ -2371,7 +2374,7 @@ const showPricingPopup = userData?.role === 'provider'
               <Phone size={18} />
             </div>
             <div className="contact-details">
-              <label>{isEditMode && editFormData.whatsappDifferent ? t('dashboard.phone') : t('dashboard.phoneWhatsapp')}:</label>
+              <label>{(isEditMode ? (editFormData.whatsappDifferent || editFormData.noWhatsapp) : userData?.noWhatsapp) ? t('dashboard.phone') : t('dashboard.phoneWhatsapp')}:</label>
               {isEditMode ? (
                 <input
                   type="tel"
@@ -2392,12 +2395,24 @@ const showPricingPopup = userData?.role === 'provider'
                 <input
                   type="checkbox"
                   checked={!editFormData.whatsappDifferent}
+                  disabled={editFormData.noWhatsapp}
                   onChange={(e) => {
                     const same = e.target.checked;
                     setEditFormData(prev => ({ ...prev, whatsappDifferent: !same, whatsappPhone: same ? '' : prev.whatsappPhone }));
                   }}
                 />
                 <span className="text-whatsapp-different">{t('dashboard.whatsappSameNumber')}</span>
+              </label>
+              <label className="whatsapp-different-check">
+                <input
+                  type="checkbox"
+                  checked={!!editFormData.noWhatsapp}
+                  onChange={(e) => {
+                    const checked = e.target.checked;
+                    setEditFormData(prev => ({ ...prev, noWhatsapp: checked, whatsappDifferent: checked ? false : prev.whatsappDifferent, whatsappPhone: checked ? '' : prev.whatsappPhone }));
+                  }}
+                />
+                <span className="text-whatsapp-different">{t('auth.noWhatsapp')}</span>
               </label>
               {editFormData.whatsappDifferent && (
                 <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)' }}>

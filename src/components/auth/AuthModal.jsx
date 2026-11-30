@@ -95,6 +95,7 @@ const AuthModal = ({ isOpen, onClose, initialMode = 'login' }) => {
     email: '',
     phone: '',
     whatsappDifferent: false,
+    noWhatsapp: false,
     whatsappPhone: '',
     password: '',
     confirmPassword: '',
@@ -270,6 +271,7 @@ const groupedServices = CATEGORY_DEFINITIONS
         email: '',
         phone: '',
         whatsappDifferent: false,
+        noWhatsapp: false,
         whatsappPhone: '',
         password: '',
         confirmPassword: '',
@@ -656,7 +658,7 @@ if (!formData.phone.trim()) {
   newErrors.phone = fieldValidation.phone.message;
 }
 
-if (formData.whatsappDifferent && !formData.whatsappPhone.trim()) {
+if (formData.whatsappDifferent && !formData.noWhatsapp && !formData.whatsappPhone.trim()) {
   newErrors.whatsappPhone = t('auth.validation.whatsappRequired');
 }
 
@@ -1157,7 +1159,9 @@ if (!isValid) {
       registrationFormData.append('name', formData.name);
       registrationFormData.append('email', formData.email);
       registrationFormData.append('phone', formData.phone.replace(/[\s\-(). /]/g, ''));
-      if (formData.whatsappDifferent && formData.whatsappPhone.trim()) {
+      if (formData.noWhatsapp) {
+        registrationFormData.append('noWhatsapp', 'true');
+      } else if (formData.whatsappDifferent && formData.whatsappPhone.trim()) {
         registrationFormData.append('whatsappPhone', formData.whatsappPhone.replace(/[\s\-(). /]/g, ''));
       }
       registrationFormData.append('password', formData.password);
@@ -1774,7 +1778,7 @@ const renderWorkingAreasSection = () => {
 </div>
 
 <div className="input-group">
- <label className="auth-form-label required">{formData.whatsappDifferent ? t('auth.phone') : t('auth.phoneWhatsapp')}</label>
+ <label className="auth-form-label required">{(formData.whatsappDifferent || formData.noWhatsapp) ? t('auth.phone') : t('auth.phoneWhatsapp')}</label>
   <div className="input-wrapper">
     <Phone className="input-icon" size={20} />
     <input
@@ -1798,6 +1802,7 @@ const renderWorkingAreasSection = () => {
     <input
       type="checkbox"
       checked={formData.whatsappDifferent}
+      disabled={formData.noWhatsapp}
       onChange={(e) => {
         const checked = e.target.checked;
         setFormData(prev => ({ ...prev, whatsappDifferent: checked, whatsappPhone: checked ? prev.whatsappPhone : '' }));
@@ -1805,6 +1810,18 @@ const renderWorkingAreasSection = () => {
       }}
     />
     <span className="text-whatsapp-different">{t('auth.whatsappDifferent')}</span>
+  </label>
+  <label className="whatsapp-different-check">
+    <input
+      type="checkbox"
+      checked={formData.noWhatsapp}
+      onChange={(e) => {
+        const checked = e.target.checked;
+        setFormData(prev => ({ ...prev, noWhatsapp: checked, whatsappDifferent: checked ? false : prev.whatsappDifferent, whatsappPhone: checked ? '' : prev.whatsappPhone }));
+        if (checked) setErrors(prev => ({ ...prev, whatsappPhone: '' }));
+      }}
+    />
+    <span className="text-whatsapp-different">{t('auth.noWhatsapp')}</span>
   </label>
 </div>
 

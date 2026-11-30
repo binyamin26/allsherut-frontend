@@ -1736,6 +1736,7 @@
   "auth.validation.whatsappRequired": "Требуется номер WhatsApp",
   "auth.phoneWhatsapp": "Телефон / WhatsApp",
   "auth.whatsappDifferent": "Мой номер WhatsApp отличается",
+  "auth.noWhatsapp": "У меня нет WhatsApp",
   "auth.whatsappNumber": "Номер WhatsApp",
   "dashboard.phoneWhatsapp": "Телефон / WhatsApp",
   "dashboard.whatsappSameNumber": "Использовать тот же номер для WhatsApp",

@@ -1759,6 +1759,7 @@
   "auth.validation.whatsappRequired": "WhatsApp number is required",
   "auth.phoneWhatsapp": "Phone / WhatsApp",
   "auth.whatsappDifferent": "My WhatsApp number is different",
+  "auth.noWhatsapp": "I don't have WhatsApp",
   "auth.whatsappNumber": "WhatsApp number",
   "dashboard.phoneWhatsapp": "Phone / WhatsApp",
   "dashboard.whatsappSameNumber": "Use the same number for WhatsApp",
