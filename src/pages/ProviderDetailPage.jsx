@@ -2095,16 +2095,16 @@ const handleContact = () => {
                 onClick={() => scrollToSection(averageRef)}
               ><Star size={15} />{t('provider.navAverage')}</button>
             )}
-            <button
-              className={`section-nav-tab${activeSection === 'pricing' ? ' active' : ''}`}
-              onClick={() => scrollToSection(pricingRef)}
-            ><Wallet size={15} />{t('provider.navPricing')}</button>
             {provider.media?.gallery?.length > 0 && (
               <button
                 className={`section-nav-tab${activeSection === 'gallery' ? ' active' : ''}`}
                 onClick={() => scrollToSection(galleryRef)}
               ><ImageIcon size={15} />{t('provider.navGallery')}</button>
             )}
+            <button
+              className={`section-nav-tab${activeSection === 'pricing' ? ' active' : ''}`}
+              onClick={() => scrollToSection(pricingRef)}
+            ><Wallet size={15} />{t('provider.navPricing')}</button>
             <button
               className={`section-nav-tab${activeSection === 'details' ? ' active' : ''}`}
               onClick={() => scrollToSection(detailsRef)}
@@ -2288,6 +2288,31 @@ const handleContact = () => {
               </div>
             )}
 
+            {/* Section: תמונות (cachée si le prestataire n'a aucune photo) */}
+            {provider.media?.gallery?.length > 0 && (
+              <div ref={galleryRef} data-section="gallery" className="service-details-section">
+                <h3 className="details-title" style={{ textAlign: 'start' }}>{t('provider.navGallery')}</h3>
+                {(() => {
+                  const sections = provider.media.gallerySections;
+                  const hasTitles = Array.isArray(sections) && sections.some(sec => sec.title);
+                  if (!hasTitles) return <ProviderGallery images={provider.media.gallery} />;
+                  return sections.map((sec, i) => (
+                    <div key={sec.title || `untitled-${i}`} style={{ marginTop: i === 0 ? 0 : '2.75rem' }}>
+                      {sec.title && (
+                        <h4 className="provider-gallery-section-title">
+                          {sec.title}
+                          <span className="provider-gallery-section-count">
+                            {sec.images.length === 1 ? t('provider.gallery.onePhoto') : t('provider.gallery.countPhotos', { count: sec.images.length })}
+                          </span>
+                        </h4>
+                      )}
+                      <ProviderGallery images={sec.images} />
+                    </div>
+                  ));
+                })()}
+              </div>
+            )}
+
             {/* Section: מחירים */}
             <div ref={pricingRef} data-section="pricing" className="service-details-section">
               <h3 className="details-title" style={{ textAlign: 'start' }}>{t('provider.navPricing')}</h3>
@@ -2344,31 +2369,6 @@ const handleContact = () => {
                 </div>
               )}
             </div>
-
-            {/* Section: תמונות (cachée si le prestataire n'a aucune photo) */}
-            {provider.media?.gallery?.length > 0 && (
-              <div ref={galleryRef} data-section="gallery" className="service-details-section">
-                <h3 className="details-title" style={{ textAlign: 'start' }}>{t('provider.navGallery')}</h3>
-                {(() => {
-                  const sections = provider.media.gallerySections;
-                  const hasTitles = Array.isArray(sections) && sections.some(sec => sec.title);
-                  if (!hasTitles) return <ProviderGallery images={provider.media.gallery} />;
-                  return sections.map((sec, i) => (
-                    <div key={sec.title || `untitled-${i}`} style={{ marginTop: i === 0 ? 0 : '2.75rem' }}>
-                      {sec.title && (
-                        <h4 className="provider-gallery-section-title">
-                          {sec.title}
-                          <span className="provider-gallery-section-count">
-                            {sec.images.length === 1 ? t('provider.gallery.onePhoto') : t('provider.gallery.countPhotos', { count: sec.images.length })}
-                          </span>
-                        </h4>
-                      )}
-                      <ProviderGallery images={sec.images} />
-                    </div>
-                  ));
-                })()}
-              </div>
-            )}
 
             {/* Section: פרטים */}
             <div ref={detailsRef} data-section="details">
