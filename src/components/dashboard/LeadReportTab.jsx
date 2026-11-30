@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import {
   Phone, MessageCircle, CheckCircle2, ThumbsDown, PhoneOff, ClipboardCheck,
-  AlertTriangle, Pencil, StickyNote, Loader2, Check, ChevronLeft, ChevronRight, PartyPopper
+  AlertTriangle, Pencil, StickyNote, Loader2, Check, ChevronLeft, ChevronRight, PartyPopper, Clock
 } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import '../../styles/pages/lead-report.css';
@@ -105,14 +105,6 @@ const LeadReportTab = ({ apiCall, onReportChange }) => {
   const Chevron = isRTL ? ChevronRight : ChevronLeft;
   const ChevronNext = isRTL ? ChevronLeft : ChevronRight;
 
-  const filters = [
-    { key: 'pending', label: t('leadReport.filterPending'), count: report.pending, alert: report.pending > 0 },
-    { key: 'closed', label: t('leadReport.filterClosed'), count: report.closed },
-    { key: 'not_closed', label: t('leadReport.filterNotClosed'), count: report.notClosed },
-    { key: 'no_contact', label: t('leadReport.filterNoContact'), count: report.noContact },
-    { key: 'all', label: t('leadReport.filterAll'), count: report.total }
-  ];
-
   const renderOptions = (click, selected, onPick, disabled) => (
     <div className="lr-options" role="group" aria-label={t('leadReport.question')}>
       {OUTCOMES.map((o) => {
@@ -127,11 +119,12 @@ const LeadReportTab = ({ apiCall, onReportChange }) => {
             aria-pressed={active}
             onClick={() => onPick(o)}
           >
-            <span className="lr-option-icon"><m.Icon size={22} /></span>
+            <span className="lr-option-icon"><m.Icon size={20} /></span>
             <span className="lr-option-body">
               <span className="lr-text-option-label">{t(`leadReport.${m.label}`)}</span>
               <span className="lr-text-option-hint">{t(`leadReport.${m.hint}`)}</span>
             </span>
+            {active && <Check size={18} className="lr-option-check" />}
           </button>
         );
       })}
@@ -146,6 +139,7 @@ const LeadReportTab = ({ apiCall, onReportChange }) => {
     const isEditing = editing?.id === click.id;
     const saving = savingId === click.id;
     const justSaved = savedId === click.id;
+    const awaiting = !click.outcome && !legacy;
     const tone = meta ? meta.tone : (legacy ? 'no-contact' : (overdue ? 'overdue' : 'pending'));
 
     return (
@@ -156,11 +150,14 @@ const LeadReportTab = ({ apiCall, onReportChange }) => {
           </span>
           <div className="lr-card-title">
             <span className="lr-text-card-title">{isCall ? t('dashboard.contacts.clickCall') : t('dashboard.contacts.clickWhatsapp')}</span>
-            <span className="lr-text-card-date">{fmtDate(click.clicked_at)} • {fmtTime(click.clicked_at)}</span>
+            <span className="lr-text-card-date"><Clock size={12} /> {fmtDate(click.clicked_at)} · {fmtTime(click.clicked_at)}</span>
           </div>
           <div className="lr-card-badges">
             {overdue && (
               <span className="lr-text-badge lr-badge-overdue"><AlertTriangle size={13} /> {t('leadReport.overdueBadge')}</span>
+            )}
+            {awaiting && !overdue && !isEditing && (
+              <span className="lr-text-badge lr-badge-pending"><span className="lr-dot" /> {t('leadReport.statPending')}</span>
             )}
             {legacy && (
               <span className="lr-text-badge lr-badge-no-contact">{t('leadReport.legacyBadge')}</span>
@@ -173,13 +170,13 @@ const LeadReportTab = ({ apiCall, onReportChange }) => {
 
         {click.client_phone && (
           <a href={`tel:${click.client_phone}`} className="lr-text-client-phone" dir="ltr">
-            <Phone size={15} />
-            <span>{click.client_phone}</span>
+            <Phone size={14} />
+            <span className="lr-text-phone-num">{click.client_phone}</span>
           </a>
         )}
 
         {/* Lead sans compte rendu : la question + 3 gros boutons (un clic = enregistré) */}
-        {!click.outcome && !legacy && !isEditing && (
+        {awaiting && !isEditing && (
           <div className="lr-ask">
             <p className="lr-text-question">{t('leadReport.question')}</p>
             {renderOptions(click, null, (o) => saveOutcome(click, o), saving)}
@@ -193,7 +190,7 @@ const LeadReportTab = ({ apiCall, onReportChange }) => {
           <div className="lr-done">
             {justSaved && <p className="lr-text-saved"><Check size={15} /> {t('leadReport.saved')}</p>}
             {click.outcome_note && (
-              <p className="lr-text-note"><StickyNote size={14} /> <span>{click.outcome_note}</span></p>
+              <p className="lr-text-note"><StickyNote size={14} /> <span className="lr-text-note-body">{click.outcome_note}</span></p>
             )}
             <button
               type="button"
@@ -237,84 +234,91 @@ const LeadReportTab = ({ apiCall, onReportChange }) => {
     );
   };
 
+  const stats = [
+    { key: 'pending', tone: 'pending', label: t('leadReport.statPending'), value: report.pending },
+    { key: 'closed', tone: 'closed', label: t('leadReport.statClosed'), value: report.closed },
+    { key: 'not_closed', tone: 'not-closed', label: t('leadReport.statNotClosed'), value: report.notClosed },
+    { key: 'no_contact', tone: 'no-contact', label: t('leadReport.statNoContact'), value: report.noContact }
+  ];
+
   return (
     <div className="lr-wrap">
-      {/* ── Bandeau principal : la règle + progression ── */}
-      <section className={`lr-hero ${allDone ? 'lr-hero-done' : (report.overdue > 0 ? 'lr-hero-alert' : '')}`}>
-        <div className="lr-hero-icon">{allDone ? <PartyPopper size={28} /> : <ClipboardCheck size={28} />}</div>
-        <div className="lr-hero-body">
-          <h3 className="lr-text-hero-title">
+      {/* ── En-tête de page ── */}
+      <div className="lr-header">
+        <div className="lr-header-main">
+          <h2 className="lr-text-page-title">{t('leadReport.title')}</h2>
+          <p className="lr-text-page-sub">{t('dashboard.contacts.monthTitle')}</p>
+        </div>
+        <div className="lr-month" aria-label={t('dashboard.contacts.monthTitle')}>
+          <span className="lr-text-month-item lr-month-call"><Phone size={14} /> {monthly.call}</span>
+          <span className="lr-text-month-item lr-month-wa"><MessageCircle size={14} /> {monthly.whatsapp}</span>
+          <span className="lr-text-month-item lr-month-total">{t('dashboard.contacts.total')} <strong className="lr-text-month-total-num">{monthly.total}</strong></span>
+        </div>
+      </div>
+
+      {/* ── Bandeau d'action : la règle + progression ── */}
+      <section className={`lr-banner ${allDone ? 'lr-banner-done' : (report.overdue > 0 ? 'lr-banner-alert' : 'lr-banner-info')}`}>
+        <div className="lr-banner-icon">{allDone ? <PartyPopper size={22} /> : <ClipboardCheck size={22} />}</div>
+        <div className="lr-banner-body">
+          <h3 className="lr-text-banner-title">
             {allDone
               ? t('leadReport.doneTitle')
               : (report.pending === 1 ? t('leadReport.pendingOne') : t('leadReport.pendingTitle', { count: report.pending }))}
           </h3>
-          <p className="lr-text-hero-desc">{allDone ? t('leadReport.doneDesc') : t('leadReport.rule')}</p>
+          <p className="lr-text-banner-desc">{allDone ? t('leadReport.doneDesc') : t('leadReport.rule')}</p>
           {report.overdue > 0 && (
-            <p className="lr-text-hero-overdue">
-              <AlertTriangle size={15} /> {t('leadReport.overdueWarn', { count: report.overdue, hours: report.overdueHours })}
+            <p className="lr-text-banner-overdue">
+              <AlertTriangle size={14} /> {t('leadReport.overdueWarn', { count: report.overdue, hours: report.overdueHours })}
             </p>
           )}
-          <div className="lr-progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={report.reportRate}>
-            <span className="lr-progress-fill" style={{ width: `${report.reportRate}%` }} />
+          <div className="lr-progress-row">
+            <div className="lr-progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={report.reportRate}>
+              <span className="lr-progress-fill" style={{ width: `${report.reportRate}%` }} />
+            </div>
+            <span className="lr-text-progress">{t('leadReport.progress', { done: report.reported, total: report.total })}</span>
           </div>
-          <p className="lr-text-hero-progress">{t('leadReport.progress', { done: report.reported, total: report.total })}</p>
         </div>
       </section>
 
-      {/* ── Compteurs (cliquables = filtre) ── */}
+      {/* ── Indicateurs (cliquables = filtre) ── */}
       <section className="lr-stats">
-        <button type="button" className={`lr-stat lr-stat-pending ${filter === 'pending' ? 'is-active' : ''}`} onClick={() => changeFilter('pending')}>
-          <span className="lr-text-stat-num">{report.pending}</span>
-          <span className="lr-text-stat-label">{t('leadReport.statPending')}</span>
-        </button>
-        <button type="button" className={`lr-stat lr-stat-closed ${filter === 'closed' ? 'is-active' : ''}`} onClick={() => changeFilter('closed')}>
-          <span className="lr-text-stat-num">{report.closed}</span>
-          <span className="lr-text-stat-label">{t('leadReport.statClosed')}</span>
-        </button>
-        <button type="button" className={`lr-stat lr-stat-not-closed ${filter === 'not_closed' ? 'is-active' : ''}`} onClick={() => changeFilter('not_closed')}>
-          <span className="lr-text-stat-num">{report.notClosed}</span>
-          <span className="lr-text-stat-label">{t('leadReport.statNotClosed')}</span>
-        </button>
-        <button type="button" className={`lr-stat lr-stat-no-contact ${filter === 'no_contact' ? 'is-active' : ''}`} onClick={() => changeFilter('no_contact')}>
-          <span className="lr-text-stat-num">{report.noContact}</span>
-          <span className="lr-text-stat-label">{t('leadReport.statNoContact')}</span>
-        </button>
-      </section>
-
-      {/* ── Ce mois-ci (appels / WhatsApp) ── */}
-      <section className="lr-month">
-        <span className="lr-text-month-title">{t('dashboard.contacts.monthTitle')}</span>
-        <span className="lr-text-month-item lr-month-call"><Phone size={14} /> {monthly.call}</span>
-        <span className="lr-text-month-item lr-month-wa"><MessageCircle size={14} /> {monthly.whatsapp}</span>
-        <span className="lr-text-month-item lr-month-total">{t('dashboard.contacts.total')} : {monthly.total}</span>
-      </section>
-
-      {/* ── Filtres ── */}
-      <div className="lr-filters" role="tablist">
-        {filters.map(f => (
+        {stats.map((st) => (
           <button
-            key={f.key}
+            key={st.key}
             type="button"
-            role="tab"
-            aria-selected={filter === f.key}
-            className={`lr-text-chip ${filter === f.key ? 'is-active' : ''} ${f.alert ? 'is-alert' : ''}`}
-            onClick={() => changeFilter(f.key)}
+            className={`lr-stat lr-stat-${st.tone} ${filter === st.key ? 'is-active' : ''}`}
+            aria-pressed={filter === st.key}
+            onClick={() => changeFilter(st.key)}
           >
-            {f.label} <span className="lr-text-chip-count">{f.count}</span>
+            <span className="lr-text-stat-label"><span className="lr-dot" />{st.label}</span>
+            <span className="lr-text-stat-num">{st.value}</span>
           </button>
         ))}
-      </div>
-      <div className="lr-periods">
-        {['today', 'week', 'month', 'year', 'all'].map(p => (
-          <button
-            key={p}
-            type="button"
-            className={`lr-text-period ${period === p ? 'is-active' : ''}`}
-            onClick={() => changePeriod(p)}
-          >
-            {t(`dashboard.contacts.period.${p}`)}
-          </button>
-        ))}
+      </section>
+
+      {/* ── Barre d'outils : toutes + période ── */}
+      <div className="lr-toolbar">
+        <button
+          type="button"
+          className={`lr-text-chip ${filter === 'all' ? 'is-active' : ''}`}
+          aria-pressed={filter === 'all'}
+          onClick={() => changeFilter('all')}
+        >
+          {t('leadReport.filterAll')} <span className="lr-text-chip-count">{report.total}</span>
+        </button>
+        <div className="lr-periods" role="group">
+          {['today', 'week', 'month', 'year', 'all'].map(p => (
+            <button
+              key={p}
+              type="button"
+              className={`lr-text-period ${period === p ? 'is-active' : ''}`}
+              aria-pressed={period === p}
+              onClick={() => changePeriod(p)}
+            >
+              {t(`dashboard.contacts.period.${p}`)}
+            </button>
+          ))}
+        </div>
       </div>
 
       {/* ── Liste des leads ── */}
@@ -322,7 +326,7 @@ const LeadReportTab = ({ apiCall, onReportChange }) => {
         <div className="lr-loading"><Loader2 size={28} className="lr-spin" /></div>
       ) : clicks.length === 0 ? (
         <div className="lr-empty">
-          <div className="lr-empty-icon">{filter === 'pending' ? <CheckCircle2 size={34} /> : <Phone size={34} />}</div>
+          <div className="lr-empty-icon">{filter === 'pending' ? <CheckCircle2 size={30} /> : <Phone size={30} />}</div>
           <h4 className="lr-text-empty-title">
             {filter === 'pending' ? t('leadReport.emptyPendingTitle') : (report.total === 0 ? t('dashboard.contacts.noContacts') : t('leadReport.emptyFilterTitle'))}
           </h4>

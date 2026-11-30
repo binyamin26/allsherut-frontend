@@ -422,6 +422,7 @@ const [galleryError, setGalleryError] = useState('');
 const [pendingSectionTitles, setPendingSectionTitles] = useState([]);
 const [newSectionTitle, setNewSectionTitle] = useState('');
 const [editingSection, setEditingSection] = useState(null);
+const [addingSection, setAddingSection] = useState(false);
 
   const avatarRef = React.useRef(null);
 
@@ -1423,17 +1424,26 @@ const handleAddGallerySection = () => {
   const exists = gallerySectionsView.some(sec => sec.title === title);
   if (!exists) setPendingSectionTitles(prev => [...prev, title]);
   setNewSectionTitle('');
+  setAddingSection(false);
 };
 
-const handleRenameGallerySection = async () => {
+// Styles des boutons de titres de galerie (cohérents entre eux)
+const galBtnBase = { display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '6px', borderRadius: '999px', fontWeight: 700, fontSize: '0.85rem', cursor: 'pointer', width: 'auto', flex: '0 0 auto', minHeight: 0, lineHeight: 1.2, whiteSpace: 'nowrap' };
+const galBtnPrimary = { ...galBtnBase, padding: '8px 16px', border: 'none', color: '#fff', background: 'linear-gradient(135deg, #1A5490 0%, #2F80ED 100%)', boxShadow: '0 2px 6px rgba(47,128,237,0.3)' };
+const galBtnGhost = { ...galBtnBase, padding: '8px 16px', border: '1px solid #d1d5db', color: '#475569', background: '#fff' };
+const galBtnSoft = { ...galBtnBase, padding: '5px 12px', border: 'none', color: '#2F80ED', background: '#EEF4FF', fontSize: '0.8rem' };
+const galBtnDanger = { ...galBtnBase, padding: '5px 10px', border: 'none', color: '#dc2626', background: 'transparent', fontSize: '0.8rem', fontWeight: 600 };
+
+// removeTitle = true, ou champ vidé : on retire le titre (les photos passent dans « Sans titre »)
+const handleRenameGallerySection = async (removeTitle = false) => {
   if (!editingSection) return;
-  const newTitle = editingSection.value.replace(/\s+/g, ' ').trim().slice(0, 60);
+  const newTitle = removeTitle === true ? '' : editingSection.value.replace(/\s+/g, ' ').trim().slice(0, 60);
   const oldTitle = editingSection.old;
   setEditingSection(null);
-  if (!newTitle || newTitle === oldTitle) return;
-  // Titre pas encore enregistré (aucune photo) : simple renommage local
+  if (newTitle === oldTitle) return;
+  // Titre pas encore enregistré (aucune photo) : modification purement locale
   if (pendingSectionTitles.includes(oldTitle)) {
-    setPendingSectionTitles(prev => prev.map(tt => (tt === oldTitle ? newTitle : tt)));
+    setPendingSectionTitles(prev => (newTitle ? prev.map(tt => (tt === oldTitle ? newTitle : tt)) : prev.filter(tt => tt !== oldTitle)));
     return;
   }
   setGalleryUploading(true);
@@ -2659,7 +2669,7 @@ const showPricingPopup = userData?.role === 'provider'
 
   {gallerySectionsView.map((section) => (
     <div key={section.title || '__untitled'} style={{ marginBottom: '1.5rem' }}>
-      {(section.title || gallerySectionsView.length > 1) && (
+      {(section.title || gallerySectionsView.length > 1 || section.images.length > 0) && (
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '0.5rem', flexWrap: 'wrap' }}>
           {editingSection && editingSection.old === section.title ? (
             <>
@@ -2667,23 +2677,31 @@ const showPricingPopup = userData?.role === 'provider'
                 type="text"
                 value={editingSection.value}
                 maxLength={60}
+                autoFocus
+                placeholder={t('dashboard.gallery.sectionPlaceholder')}
                 onChange={(e) => setEditingSection({ ...editingSection, value: e.target.value })}
-                style={{ padding: '4px 8px', border: '1px solid #d1d5db', borderRadius: '6px', fontSize: '0.95rem' }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') { e.preventDefault(); handleRenameGallerySection(); }
+                  if (e.key === 'Escape') setEditingSection(null);
+                }}
+                style={{ padding: '7px 14px', border: '1px solid #d1d5db', borderRadius: '999px', fontSize: '0.95rem', flex: '1 1 160px', minWidth: 0 }}
               />
-              <button type="button" className="btn btn-primary" style={{ padding: '4px 12px' }} onClick={handleRenameGallerySection}>{t('dashboard.gallery.saveTitle')}</button>
-              <button type="button" className="btn btn-secondary" style={{ padding: '4px 12px' }} onClick={() => setEditingSection(null)}>{t('dashboard.gallery.cancelTitle')}</button>
+              <button type="button" style={galBtnPrimary} onClick={() => handleRenameGallerySection()}><Check size={14} />{t('dashboard.gallery.saveTitle')}</button>
+              <button type="button" style={galBtnGhost} onClick={() => setEditingSection(null)}>{t('dashboard.gallery.cancelTitle')}</button>
+              {section.title && (
+                <button type="button" style={galBtnDanger} onClick={() => handleRenameGallerySection(true)}>{t('dashboard.gallery.removeTitle')}</button>
+              )}
             </>
           ) : (
             <>
-              <h4 style={{ margin: 0, fontSize: '1rem', color: '#1A5490', fontWeight: 800 }}>{section.title || t('dashboard.gallery.untitled')}</h4>
-              {section.title && (
-                <button
-                  type="button"
-                  disabled={galleryUploading}
-                  onClick={() => setEditingSection({ old: section.title, value: section.title })}
-                  style={{ background: 'none', border: 'none', color: '#2F80ED', cursor: 'pointer', fontSize: '0.8rem' }}
-                >{t('dashboard.gallery.renameTitle')}</button>
-              )}
+              <h4 style={{ margin: 0, fontSize: '1rem', color: section.title ? '#1A5490' : '#6b7280', fontWeight: section.title ? 800 : 600 }}>{section.title || t('dashboard.gallery.untitled')}</h4>
+              {/* Groupe sans titre : on peut lui en donner un sans supprimer ses photos */}
+              <button
+                type="button"
+                disabled={galleryUploading}
+                onClick={() => setEditingSection({ old: section.title, value: section.title })}
+                style={galBtnSoft}
+              >{section.title ? <Edit size={13} /> : <Plus size={13} />}{section.title ? t('dashboard.gallery.renameTitle') : t('dashboard.gallery.addTitleToGroup')}</button>
             </>
           )}
         </div>
@@ -2741,19 +2759,38 @@ const showPricingPopup = userData?.role === 'provider'
     </div>
   ))}
 
-  <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center', marginTop: '0.5rem' }}>
-    <input
-      type="text"
-      value={newSectionTitle}
-      maxLength={60}
-      placeholder={t('dashboard.gallery.sectionPlaceholder')}
-      onChange={(e) => setNewSectionTitle(e.target.value)}
-      onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); handleAddGallerySection(); } }}
-      style={{ flex: '1 1 220px', padding: '8px 10px', border: '1px solid #d1d5db', borderRadius: '8px', fontSize: '0.95rem' }}
-    />
-    <button type="button" className="btn btn-secondary" onClick={handleAddGallerySection} disabled={!newSectionTitle.trim()}>
-      {t('dashboard.gallery.addSection')}
-    </button>
+  <div style={{ marginTop: '0.75rem' }}>
+    {addingSection ? (
+      <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center', padding: '12px', background: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: '14px' }}>
+        <input
+          type="text"
+          autoFocus
+          value={newSectionTitle}
+          maxLength={60}
+          placeholder={t('dashboard.gallery.sectionPlaceholder')}
+          onChange={(e) => setNewSectionTitle(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') { e.preventDefault(); handleAddGallerySection(); }
+            if (e.key === 'Escape') { setNewSectionTitle(''); setAddingSection(false); }
+          }}
+          style={{ flex: '1 1 220px', padding: '9px 14px', border: '1px solid #d1d5db', borderRadius: '999px', fontSize: '0.95rem', background: '#fff' }}
+        />
+        <button type="button" style={{ ...galBtnPrimary, opacity: newSectionTitle.trim() ? 1 : 0.5, cursor: newSectionTitle.trim() ? 'pointer' : 'not-allowed' }} onClick={handleAddGallerySection} disabled={!newSectionTitle.trim()}>
+          <Check size={14} />{t('dashboard.gallery.confirmAdd')}
+        </button>
+        <button type="button" style={galBtnGhost} onClick={() => { setNewSectionTitle(''); setAddingSection(false); }}>
+          {t('dashboard.gallery.cancelTitle')}
+        </button>
+      </div>
+    ) : (
+      <button
+        type="button"
+        onClick={() => setAddingSection(true)}
+        style={{ ...galBtnBase, padding: '10px 20px', fontSize: '0.95rem', border: '1.5px dashed #2F80ED', color: '#1A5490', background: '#F0F6FF' }}
+      >
+        <Plus size={18} />{t('dashboard.gallery.addSection')}
+      </button>
+    )}
   </div>
 </div>
 
