@@ -328,7 +328,7 @@ const AdminStatsPage = () => {
         {error && <div className="as-error text-ui-body">{error}</div>}
 
         {loading && !data && !error && (
-          <div className="as-grid as-kpis">{[0, 1, 2, 3].map((i) => <div key={i} className="as-skel" />)}</div>
+          <div className="as-grid as-kpis">{[0, 1, 2, 3, 4].map((i) => <div key={i} className="as-skel" />)}</div>
         )}
 
         {data && !error && (
@@ -340,6 +340,16 @@ const AdminStatsPage = () => {
               <Kpi label={t('adminStats.kpi.unique')} value={nf(data.uniqueClients, lang)}>
                 <span className="text-ui-small">{t('adminStats.kpi.uniqueSub')}</span>
               </Kpi>
+              {data.closings && (
+                <Kpi label={t('adminStats.kpi.closings')} value={nf(data.closings.closed, lang)}>
+                  <Delta cur={data.closings.closed} prev={data.previous.closed || 0} days={days} />
+                  <span className="text-ui-small">
+                    {data.closings.reported > 0
+                      ? t('adminStats.kpi.closingsSub', { n: nf(data.closings.reported, lang) })
+                      : t('adminStats.kpi.closingsNone')}
+                  </span>
+                </Kpi>
+              )}
               <Kpi label={t('adminStats.kpi.newProviders')} value={nf(newProv, lang)}>
                 <Delta cur={newProv} prev={data.previous.providers} days={days} />
               </Kpi>
