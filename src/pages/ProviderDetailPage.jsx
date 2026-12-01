@@ -134,6 +134,8 @@ const ProviderDetailPage = () => {
   const detailsRef = useRef(null);
   const galleryRef = useRef(null);
   const pricingRef = useRef(null);
+  // Pas de prix renseigne (liste vide ou seulement des titres de groupe) -> onglet et section Prix masques
+  const hasPricing = pricing.some((item) => !item.is_title);
   const reviewsRef = useRef(null);
   const averageRef = useRef(null);
   const navRef = useRef(null);
@@ -305,7 +307,7 @@ const ProviderDetailPage = () => {
       if (ref.current) observer.observe(ref.current);
     });
     return () => observer.disconnect();
-  }, [provider]);
+  }, [provider, hasPricing]);
 
   const scrollToSection = (ref) => {
     if (!ref.current) return;
@@ -2101,10 +2103,12 @@ const handleContact = () => {
                 onClick={() => scrollToSection(galleryRef)}
               ><ImageIcon size={15} />{t('provider.navGallery')}</button>
             )}
-            <button
-              className={`section-nav-tab${activeSection === 'pricing' ? ' active' : ''}`}
-              onClick={() => scrollToSection(pricingRef)}
-            ><Wallet size={15} />{t('provider.navPricing')}</button>
+            {hasPricing && (
+              <button
+                className={`section-nav-tab${activeSection === 'pricing' ? ' active' : ''}`}
+                onClick={() => scrollToSection(pricingRef)}
+              ><Wallet size={15} />{t('provider.navPricing')}</button>
+            )}
             <button
               className={`section-nav-tab${activeSection === 'details' ? ' active' : ''}`}
               onClick={() => scrollToSection(detailsRef)}
@@ -2314,9 +2318,10 @@ const handleContact = () => {
             )}
 
             {/* Section: מחירים */}
+            {hasPricing && (
             <div ref={pricingRef} data-section="pricing" className="service-details-section">
               <h3 className="details-title" style={{ textAlign: 'start' }}>{t('provider.navPricing')}</h3>
-              {pricing.length > 0 ? (
+              {(
                 <div style={{ borderRadius: '16px', overflow: 'hidden', border: '1px solid #EEF2F6', boxShadow: '0 1px 2px rgba(15, 42, 68, 0.03)' }}>
                   <div style={{
                     display: 'grid', gridTemplateColumns: '1fr auto',
@@ -2363,12 +2368,9 @@ const handleContact = () => {
                     </div>
                   ))}
                 </div>
-              ) : (
-                <div style={{ textAlign: 'center', padding: '3rem 1rem', color: '#9ca3af' }}>
-                  <p style={{ margin: 0 }}>{t('pricing.empty')}</p>
-                </div>
               )}
             </div>
+            )}
 
             {/* Section: פרטים */}
             <div ref={detailsRef} data-section="details">
