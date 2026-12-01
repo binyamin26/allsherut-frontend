@@ -2177,7 +2177,7 @@ const handleContact = () => {
                                                 { key: 'professionalism', score: review.professionalism_rating },
                                               ].filter(({ score }) => score).map(({ key, score }) => (
                                                 <span key={key} className={`text-cat-badge tone-${getScoreTone(score)}`}>
-                                                  <span className="text-cat-score">{score}</span>
+                                                  <span className="text-cat-score">{parseFloat(score)}</span>
                                                   <span className="text-cat-label">{t(`review.categories.${key}`)}</span>
                                                 </span>
                                               ))}
