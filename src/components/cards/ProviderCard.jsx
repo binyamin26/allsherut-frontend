@@ -124,7 +124,15 @@ console.log("ID:", provider.id, "Image calculée:", imageUrl);
             onLoad={(e) => {
               // Logo / image large : on l'affiche en entier (sinon les bords sont rognes)
               const { naturalWidth: w, naturalHeight: h } = e.target;
-              if (w && h && w / h > 1.3) e.target.classList.add('is-wide');
+              if (w && h && w / h > 1.3) {
+                e.target.classList.add('is-wide');
+                // Cloudinary : on complete l'image en carre avec sa couleur dominante (logo sur fond noir -> carre noir,
+                // au lieu d'une bande noire + du blanc). L'image obtenue est carree, donc pas de boucle onLoad.
+                const src = e.target.currentSrc || e.target.src;
+                if (src.includes('res.cloudinary.com') && src.includes('/image/upload/') && !src.includes('/upload/c_pad')) {
+                  e.target.src = src.replace('/image/upload/', '/image/upload/c_pad,ar_1:1,b_auto,w_480/');
+                }
+              }
               // Portrait tres haut (photo en pied) : le visage n'est pas tout en haut, on recadre plus bas
               if (w && h && w / h < 0.6) e.target.classList.add('is-tall');
             }}
