@@ -30,6 +30,28 @@ const getInitial = (name) => {
   return name.trim()[0] || '?';
 };
 
+const isCloudinaryUrl = (u) => typeof u === 'string' && u.includes('res.cloudinary.com') && u.includes('/image/upload/');
+
+// Logo rond enregistre en JPEG : la transparence a ete remplie de noir -> 4 coins noirs autour d'un centre clair.
+// Detection sur une miniature 20x20 (necessite le CORS, que Cloudinary autorise). En cas d'echec : false.
+const hasBlackCornersLightCenter = (img) => {
+  try {
+    const c = document.createElement('canvas');
+    c.width = 20;
+    c.height = 20;
+    const ctx = c.getContext('2d');
+    ctx.drawImage(img, 0, 0, 20, 20);
+    const lum = (x, y) => {
+      const [r, g, b, a] = ctx.getImageData(x, y, 1, 1).data;
+      return a < 200 ? 255 : 0.299 * r + 0.587 * g + 0.114 * b;
+    };
+    const corners = [lum(0, 0), lum(19, 0), lum(0, 19), lum(19, 19)];
+    return corners.every((v) => v < 40) && lum(10, 10) > 150;
+  } catch {
+    return false;
+  }
+};
+
 const ProviderCard = ({ provider, onOpenReviewModal }) => {
   const navigate = useNavigate();
   const { t, isRTL, currentLanguage } = useLanguage();
@@ -121,9 +143,16 @@ console.log("ID:", provider.id, "Image calculée:", imageUrl);
             alt={provider.name || provider.full_name}
             className="provider-avatar-img"
             loading="lazy"
+            crossOrigin={isCloudinaryUrl(imageUrl) ? 'anonymous' : undefined}
             onLoad={(e) => {
               // Logo / image large : on l'affiche en entier (sinon les bords sont rognes)
               const { naturalWidth: w, naturalHeight: h } = e.target;
+              // Logo rond aux coins noirs (JPEG) : on le decoupe en cercle via Cloudinary (PNG transparent)
+              const cur = e.target.currentSrc || e.target.src;
+              if (isCloudinaryUrl(cur) && !cur.includes('/r_max/') && hasBlackCornersLightCenter(e.target)) {
+                e.target.src = cur.replace('/image/upload/', '/image/upload/c_crop,w_0.975,h_0.975,g_center/r_max/w_480/f_png/');
+                return;
+              }
               if (w && h && w / h > 1.3) {
                 e.target.classList.add('is-wide');
                 // Cloudinary : on complete l'image en carre avec sa couleur dominante (logo sur fond noir -> carre noir,
@@ -136,7 +165,18 @@ console.log("ID:", provider.id, "Image calculée:", imageUrl);
               // Portrait tres haut (photo en pied) : le visage n'est pas tout en haut, on recadre plus bas
               if (w && h && w / h < 0.6) e.target.classList.add('is-tall');
             }}
-            onError={(e) => { e.target.style.display = 'none'; e.target.nextSibling.style.display = 'flex'; }}
+            onError={(e) => {
+              // Si le mode CORS echoue, on retente une fois l'image normalement avant d'afficher les initiales
+              if (e.target.crossOrigin && !e.target.dataset.retried) {
+                e.target.dataset.retried = '1';
+                e.target.removeAttribute('crossorigin');
+                const s = e.target.src;
+                e.target.src = s;
+                return;
+              }
+              e.target.style.display = 'none';
+              e.target.nextSibling.style.display = 'flex';
+            }}
           />
         ) : null}
         <div
