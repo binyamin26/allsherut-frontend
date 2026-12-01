@@ -302,7 +302,6 @@ const AdminStatsPage = () => {
   const periodCalls = data ? sum(data.daily, 'calls') : 0;
   const periodWa = data ? sum(data.daily, 'whatsapp') : 0;
   const newProv = data ? sum(data.signups, 'providers') : 0;
-  const newCli = data ? sum(data.signups, 'clients') : 0;
   const pct = (v, t) => (t ? Math.round((v / t) * 100) : 0);
 
   return (
@@ -328,7 +327,7 @@ const AdminStatsPage = () => {
         {error && <div className="as-error text-ui-body">{error}</div>}
 
         {loading && !data && !error && (
-          <div className="as-grid as-kpis">{[0, 1, 2, 3, 4].map((i) => <div key={i} className="as-skel" />)}</div>
+          <div className="as-grid as-kpis">{[0, 1, 2, 3].map((i) => <div key={i} className="as-skel" />)}</div>
         )}
 
         {data && !error && (
@@ -352,9 +351,6 @@ const AdminStatsPage = () => {
               )}
               <Kpi label={t('adminStats.kpi.newProviders')} value={nf(newProv, lang)}>
                 <Delta cur={newProv} prev={data.previous.providers} days={days} />
-              </Kpi>
-              <Kpi label={t('adminStats.kpi.newClients')} value={nf(newCli, lang)}>
-                <Delta cur={newCli} prev={data.previous.clients} days={days} />
               </Kpi>
             </div>
 
