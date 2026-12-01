@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { ClipboardCheck, AlertTriangle, TrendingUp, Inbox, MessageCircle, Phone, RefreshCw, Loader2 } from 'lucide-react';
+import { ClipboardCheck, AlertTriangle, TrendingUp, Inbox, MessageCircle, Phone, RefreshCw, Loader2, Check } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import '../../styles/pages/admin-leads.css';
 
@@ -27,6 +27,16 @@ const AdminLeadReportsTab = ({ apiCall }) => {
   const [data, setData] = useState(null);
   const [filter, setFilter] = useState('overdue'); // all | overdue | ok
 
+  // Raisons des leads non aboutis (notées par l'admin après avoir rappelé le client)
+  const [view, setView] = useState('providers'); // providers | reasons
+  const [leads, setLeads] = useState(null);
+  const [leadsError, setLeadsError] = useState(false);
+  const [reasonFilter, setReasonFilter] = useState('todo'); // todo | done | all
+  const [drafts, setDrafts] = useState({});
+  const [savingId, setSavingId] = useState(null);
+  const [saveErrorId, setSaveErrorId] = useState(null);
+  const [justSaved, setJustSaved] = useState({}); // reste affiché dans « À renseigner » jusqu'à l'actualisation
+
   const load = useCallback(async () => {
     setLoading(true);
     setError(false);
@@ -41,7 +51,35 @@ const AdminLeadReportsTab = ({ apiCall }) => {
     }
   }, [apiCall]);
 
-  useEffect(() => { load(); }, [load]);
+  const loadLeads = useCallback(async () => {
+    setLeadsError(false);
+    try {
+      const res = await apiCall('/admin-stats/failed-leads', 'GET');
+      if (res?.success) { setLeads(res.leads || []); setJustSaved({}); }
+      else setLeadsError(true);
+    } catch (e) {
+      setLeadsError(true);
+    }
+  }, [apiCall]);
+
+  useEffect(() => { load(); loadLeads(); }, [load, loadLeads]);
+
+  const saveReason = async (lead) => {
+    const text = (drafts[lead.id] ?? lead.adminReason ?? '').trim();
+    setSavingId(lead.id);
+    setSaveErrorId(null);
+    try {
+      const res = await apiCall(`/admin-stats/leads/${lead.id}/reason`, 'PATCH', { reason: text });
+      if (!res?.success) throw new Error('save failed');
+      setLeads(prev => prev.map(l => (l.id === lead.id ? { ...l, adminReason: res.adminReason, adminReasonAt: res.adminReasonAt } : l)));
+      setDrafts(prev => { const n = { ...prev }; delete n[lead.id]; return n; });
+      setJustSaved(prev => ({ ...prev, [lead.id]: true }));
+    } catch (e) {
+      setSaveErrorId(lead.id);
+    } finally {
+      setSavingId(null);
+    }
+  };
 
   const fmtDate = (iso, withTime = false) => new Date(iso).toLocaleString(locale, {
     day: '2-digit', month: '2-digit', year: 'numeric',
@@ -64,6 +102,15 @@ const AdminLeadReportsTab = ({ apiCall }) => {
     return `https://wa.me/${toWhatsappNumber(p.phone)}?text=${encodeURIComponent(msg)}`;
   };
 
+  const allLeads = leads || [];
+  const todoCount = allLeads.filter(l => !l.adminReason).length;
+  const reasonCounts = { todo: todoCount, done: allLeads.length - todoCount, all: allLeads.length };
+  const visibleLeads = allLeads.filter(l => (
+    reasonFilter === 'all' ? true
+      : reasonFilter === 'todo' ? (!l.adminReason || justSaved[l.id])
+      : !!l.adminReason
+  ));
+
   const rateTone = (rate) => (rate >= 80 ? 'good' : rate >= 50 ? 'mid' : 'low');
 
   return (
@@ -75,14 +122,112 @@ const AdminLeadReportsTab = ({ apiCall }) => {
             <p className="ad-text-since">{t('adminLeads.since', { date: fmtDate(data.since.replace(' ', 'T') + '+02:00') })}</p>
           )}
         </div>
-        <button type="button" className="ad-text-refresh" onClick={load} disabled={loading}>
+        <button type="button" className="ad-text-refresh" onClick={() => { load(); loadLeads(); }} disabled={loading}>
           <RefreshCw size={15} className={loading ? 'ad-spin' : ''} /> {t('adminLeads.refresh')}
         </button>
       </div>
 
       {error && <p className="ad-text-error">{t('adminLeads.loadError')}</p>}
 
-      {summary && (
+      <div className="ad-filters" role="tablist">
+        <button type="button" role="tab" aria-selected={view === 'providers'}
+          className={`ad-text-chip ${view === 'providers' ? 'is-active' : ''}`} onClick={() => setView('providers')}>
+          {t('adminLeads.viewProviders')}
+        </button>
+        <button type="button" role="tab" aria-selected={view === 'reasons'}
+          className={`ad-text-chip ${view === 'reasons' ? 'is-active' : ''} ${todoCount > 0 ? 'is-alert' : ''}`} onClick={() => setView('reasons')}>
+          {t('adminLeads.viewReasons')} <span className="ad-text-chip-count">{todoCount}</span>
+        </button>
+      </div>
+
+      {view === 'reasons' && (
+        <div className="ad-reasons">
+          <p className="ad-text-since">{t('adminLeads.reasonsIntro')}</p>
+          <div className="ad-filters" role="tablist">
+            {[['todo', 'reasonTodo'], ['done', 'reasonDone'], ['all', 'filterAll']].map(([key, label]) => (
+              <button key={key} type="button" role="tab" aria-selected={reasonFilter === key}
+                className={`ad-text-chip ${reasonFilter === key ? 'is-active' : ''}`} onClick={() => setReasonFilter(key)}>
+                {t(`adminLeads.${label}`)} <span className="ad-text-chip-count">{reasonCounts[key]}</span>
+              </button>
+            ))}
+          </div>
+
+          {leadsError && <p className="ad-text-error">{t('adminLeads.loadError')}</p>}
+          {!leads && !leadsError ? (
+            <div className="ad-loading"><Loader2 size={28} className="ad-spin" /></div>
+          ) : visibleLeads.length === 0 && !leadsError ? (
+            <div className="ad-empty">
+              <p className="ad-text-empty-desc">{t('adminLeads.reasonsEmpty')}</p>
+            </div>
+          ) : (
+            <div className="ad-list">
+              {visibleLeads.map(l => {
+                const draft = drafts[l.id];
+                const value = draft ?? l.adminReason ?? '';
+                const dirty = draft !== undefined && draft.trim() !== (l.adminReason || '');
+                return (
+                  <article key={l.id} className={`ad-card ${l.adminReason ? '' : 'is-overdue'}`}>
+                    <div className="ad-card-top">
+                      <div className="ad-card-who">
+                        <span className="ad-text-name">{l.providerName || `#${l.providerId}`}</span>
+                        <span className="ad-text-service">{t(`services.${l.service}`, l.service)} · #{l.providerId}</span>
+                      </div>
+                      <span className={`ad-text-rate ${l.outcome === 'not_closed' ? 'ad-rate-mid' : 'ad-rate-low'}`}>
+                        {l.outcome === 'not_closed' ? t('adminLeads.notClosed') : t('adminLeads.noContact')}
+                      </span>
+                    </div>
+
+                    <div className="ad-lead-meta">
+                      <span className="ad-text-last">{fmtDate(l.outcomeAt || l.clickedAt, true)}</span>
+                      {l.clientPhone ? (
+                        <a className="ad-text-btn ad-btn-call" href={`tel:${l.clientPhone}`} dir="ltr">
+                          <Phone size={14} /> {t('adminLeads.callClient')} · {l.clientPhone}
+                        </a>
+                      ) : (
+                        <span className="ad-text-last">{t('adminLeads.noClientPhone')}</span>
+                      )}
+                    </div>
+
+                    {l.providerNote && (
+                      <p className="ad-text-note"><b>{t('adminLeads.providerNote')} :</b> {l.providerNote}</p>
+                    )}
+
+                    <label className="ad-text-label" htmlFor={`ad-reason-${l.id}`}>{t('adminLeads.reasonLabel')}</label>
+                    <textarea
+                      id={`ad-reason-${l.id}`}
+                      className="ad-text-textarea"
+                      rows={2}
+                      maxLength={500}
+                      value={value}
+                      placeholder={t('adminLeads.reasonPlaceholder')}
+                      onChange={(e) => setDrafts(prev => ({ ...prev, [l.id]: e.target.value }))}
+                    />
+                    <div className="ad-card-foot">
+                      <span className="ad-text-last">
+                        {saveErrorId === l.id
+                          ? <span className="ad-text-error">{t('adminLeads.saveError')}</span>
+                          : l.adminReason && !dirty
+                            ? <span className="ad-text-saved"><Check size={14} /> {t('adminLeads.saved')}{l.adminReasonAt ? ` · ${fmtDate(l.adminReasonAt, true)}` : ''}</span>
+                            : null}
+                      </span>
+                      <button
+                        type="button"
+                        className="ad-text-btn ad-btn-wa"
+                        onClick={() => saveReason(l)}
+                        disabled={savingId === l.id || !dirty}
+                      >
+                        {savingId === l.id ? <Loader2 size={14} className="ad-spin" /> : <Check size={14} />} {t('adminLeads.save')}
+                      </button>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
+
+      {view === 'providers' && summary && (
         <section className="ad-kpis">
           <div className="ad-kpi ad-kpi-blue">
             <span className="ad-kpi-icon"><Inbox size={20} /></span>
@@ -107,6 +252,7 @@ const AdminLeadReportsTab = ({ apiCall }) => {
         </section>
       )}
 
+      {view === 'providers' && (<>
       <div className="ad-filters" role="tablist">
         {[['overdue', 'filterOverdue'], ['ok', 'filterOk'], ['all', 'filterAll']].map(([key, label]) => (
           <button
@@ -178,6 +324,7 @@ const AdminLeadReportsTab = ({ apiCall }) => {
           ))}
         </div>
       )}
+      </>)}
     </div>
   );
 };

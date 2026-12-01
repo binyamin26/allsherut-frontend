@@ -164,6 +164,27 @@
 .ad-btn-wa { background: #16a34a; color: #fff; }
 .ad-btn-wa:hover { background: #15803d; }
 
+/* Raisons des leads non aboutis (notées par l'admin) */
+.ad-reasons { display: flex; flex-direction: column; gap: 14px; }
+.ad-lead-meta { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+.ad-text-note { margin: 12px 0 0; padding: 10px 12px; border-radius: 10px; background: #f8fafc; border: 1px solid var(--ad-line); font-size: 13.5px; color: var(--ad-slate); line-height: 1.5; }
+.ad-text-label { display: block; margin: 14px 0 6px; font-size: 13px; font-weight: 800; color: var(--ad-ink); }
+.ad-text-textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 11px;
+  border: 1.5px solid var(--ad-line);
+  background: #fff;
+  font: inherit;
+  font-size: 14px;
+  color: var(--ad-ink);
+  resize: vertical;
+  min-height: 60px;
+}
+.ad-text-textarea:focus { outline: none; border-color: var(--ad-blue); box-shadow: 0 0 0 3px rgba(26, 84, 144, 0.15); }
+.ad-text-saved { display: inline-flex; align-items: center; gap: 5px; color: var(--ad-green); font-weight: 700; }
+.ad-btn-wa:disabled { background: #cbd5e1; color: #fff; cursor: not-allowed; }
+
 .ad-loading { display: flex; justify-content: center; padding: 40px 0; color: var(--ad-blue); }
 .ad-empty { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 36px 20px; text-align: center; border-radius: 18px; background: #fff; border: 2px dashed var(--ad-line); }
 .ad-empty-icon { width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #f1f5f9; color: var(--ad-slate); margin-bottom: 4px; }
