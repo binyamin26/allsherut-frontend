@@ -266,6 +266,11 @@ const userData = useMemo(() => {
   const pricingDirty = activeTab === 'pricing' && pricingLoaded && !pricingLoading
     && serializePricing(pricingItems) !== pricingBaseline;
   pricingDirtyRef.current = pricingDirty;
+
+  // L'admin n'a pas de profil personnel (onglet vide) : on l'ouvre directement sur son suivi
+  useEffect(() => {
+    if (userData?.role === 'admin' && activeTab === 'overview') setActiveTab('admin-leads');
+  }, [userData?.role, activeTab]);
   const pricingBarVisible = pricingDirty || pricingSaving || pricingSaved || !!pricingSaveError || pricingUndo.length > 0;
 
   // Fermeture / rechargement de la page avec des modifications en cours
@@ -1972,13 +1977,15 @@ const showPricingPopup = userData?.role === 'provider'
                 <div className="tabs-separator" />
               </div>
             )}
-            <button
-              className={`tab-btn ${activeTab === 'overview' ? 'active' : ''}`}
-              onClick={() => requestTab('overview')}
-            >
-              <BarChart3 size={18} />
-              {t('dashboard.tabs.profile')}
-            </button>
+            {userData?.role !== 'admin' && (
+              <button
+                className={`tab-btn ${activeTab === 'overview' ? 'active' : ''}`}
+                onClick={() => requestTab('overview')}
+              >
+                <BarChart3 size={18} />
+                {t('dashboard.tabs.profile')}
+              </button>
+            )}
 
             {userData?.role === 'admin' && (
               <button
