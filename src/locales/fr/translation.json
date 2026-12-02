@@ -2706,6 +2706,8 @@
   "review.form.detailedReview": "Avis détaillé",
   "review.form.reviewPlaceholder": "Parlez de votre expérience : qualité du service, disponibilité, professionnalisme...",
   "review.form.displayNameLabel": "Nom affiché sur le site",
+  "review.form.displayNamePlaceholder": "Le nom qui apparaîtra avec l'avis",
+  "review.errors.displayNameRequired": "Indiquez un nom à afficher ou choisissez anonyme",
   "review.form.displayPrivate": "Privé (prénom + initiale du nom)",
   "review.form.displayFirstName": "Prénom uniquement",
   "review.form.displayFull": "Nom complet (prénom + nom)",

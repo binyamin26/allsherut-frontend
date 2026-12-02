@@ -7,8 +7,8 @@ const ReviewModal = ({ isOpen, onClose, providerId, providerName, serviceType })
   const { apiCall } = useAuth();
   const { t } = useLanguage();
   
- // Avis saisis par l'admin après appel au client : plus de vérification par email.
- const [step, setStep] = useState('email-verification'); // 'email-verification' (= saisie du nom) | 'review-form' | 'success'
+ // Pas de vérification email ni d'étape « nom » : on arrive directement sur les notes.
+  const [step, setStep] = useState('review-form'); // 'review-form' | 'success'
   const [formData, setFormData] = useState({
     name: '',
     qualityRating: 0,
@@ -16,7 +16,7 @@ const ReviewModal = ({ isOpen, onClose, providerId, providerName, serviceType })
     availabilityRating: 0,
     professionalismRating: 0,
     comment: '',
-    displayNameOption: 'private'
+    anonymous: false
   });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -24,7 +24,7 @@ const ReviewModal = ({ isOpen, onClose, providerId, providerName, serviceType })
   const handleClose = () => {
   const wasSuccess = step === 'success';
 
-  setStep('email-verification');
+  setStep('review-form');
   setFormData({
     name: '',
     qualityRating: 0,
@@ -32,7 +32,7 @@ const ReviewModal = ({ isOpen, onClose, providerId, providerName, serviceType })
     availabilityRating: 0,
     professionalismRating: 0,
     comment: '',
-    displayNameOption: 'private'
+    anonymous: false
   });
   setError('');
   onClose();
@@ -46,17 +46,6 @@ const ReviewModal = ({ isOpen, onClose, providerId, providerName, serviceType })
     setFormData(prev => ({ ...prev, [field]: value }));
     if (error) setError('');
   };
-
-  // Étape 1 : uniquement le nom (plus d email ni de code de vérification)
-  const handleContinue = () => {
-    if (!formData.name.trim()) {
-      setError(t('review.errors.nameRequired'));
-      return;
-    }
-    setError('');
-    setStep('review-form');
-  };
-
 
   const computedGlobal = (() => {
     const scores = [
@@ -80,13 +69,17 @@ const ReviewModal = ({ isOpen, onClose, providerId, providerName, serviceType })
       setError(t('review.errors.commentRequired'));
       return;
     }
+    if (!formData.anonymous && !formData.name.trim()) {
+      setError(t('review.errors.displayNameRequired'));
+      return;
+    }
 
     setLoading(true);
     setError('');
 
     try {
       const response = await apiCall('/reviews/create', 'POST', {
-        name: formData.name,
+        name: formData.anonymous ? 'Anonyme' : formData.name.trim(),
         providerId,
         serviceType,
         qualityRating: qualityRating || null,
@@ -94,7 +87,7 @@ const ReviewModal = ({ isOpen, onClose, providerId, providerName, serviceType })
         availabilityRating: availabilityRating || null,
         professionalismRating: professionalismRating || null,
         comment: formData.comment,
-        displayNameOption: formData.displayNameOption
+        displayNameOption: formData.anonymous ? 'anonymous' : 'full'
       });
 
  if (response.success) {
@@ -144,7 +137,6 @@ const ReviewModal = ({ isOpen, onClose, providerId, providerName, serviceType })
       <div className="review-modal">
         <div className="modal-header">
    <h2 className="modal-title">
-  {step === 'email-verification' && t('review.modal.titleEmail')}
   {step === 'review-form' && `${t('review.modal.titleRating')} ${providerName}`}
   {step === 'success' && t('review.modal.titleSuccess')}
 </h2>
@@ -154,43 +146,6 @@ const ReviewModal = ({ isOpen, onClose, providerId, providerName, serviceType })
         </div>
 
         <div className="modal-content">
-          {/* Step 1: Email Verification */}
-          {step === 'email-verification' && (
-            <div className="email-verification-step">
-              <div className="auth-form">
-                <div className="input-group">
-                <label className="form-label">{t('review.form.fullName')}</label>
-                  <div className="input-wrapper">
-                    <input
-                      type="text"
-                      value={formData.name}
-                      onChange={(e) => handleInputChange('name', e.target.value)}
-                    placeholder={t('review.form.fullNamePlaceholder')}
-                      className="standard-input"
-                      disabled={loading}
-                    />
-                    <User className="input-icon" size={18} />
-                  </div>
-                </div>
-
-                {error && (
-                  <div className="error-message">
-                    <AlertCircle size={16} />
-                    {error}
-                  </div>
-                )}
-
-                <button
-                  className="btn-primary btn-full"
-                  onClick={handleContinue}
-                  disabled={loading}
-                >
-                {t('common.next')}
-                </button>
-              </div>
-            </div>
-          )}
-
           {/* Step 3: Review Form */}
           {step === 'review-form' && (
             <div className="review-form-step">
@@ -226,58 +181,29 @@ placeholder={t('review.form.reviewPlaceholder')}
   />
 </div>
 
-{/* AJOUTER CETTE NOUVELLE SECTION ICI */}
 <div className="input-group">
- <label className="form-label">{t('review.form.displayNameLabel')}</label>
-  <div className="display-name-options">
-    <label className="radio-option">
-      <input
-        type="radio"
-        name="displayName"
-        value="private"
-        checked={formData.displayNameOption === 'private'}
-        onChange={(e) => handleInputChange('displayNameOption', e.target.value)}
-        disabled={loading}
-      />
-    <span>{t('review.form.displayPrivate')}</span>
-    </label>
-    
-    <label className="radio-option">
-      <input
-        type="radio"
-        name="displayName"
-        value="firstname"
-        checked={formData.displayNameOption === 'firstname'}
-        onChange={(e) => handleInputChange('displayNameOption', e.target.value)}
-        disabled={loading}
-      />
-    <span>{t('review.form.displayFirstName')}</span>
-    </label>
-
-    <label className="radio-option">
-  <input
-    type="radio"
-    name="displayName"
-    value="full"
-    checked={formData.displayNameOption === 'full'}
-    onChange={(e) => handleInputChange('displayNameOption', e.target.value)}
-    disabled={loading}
-  />
- <span>{t('review.form.displayFull')}</span>
-</label>
-    
-    <label className="radio-option">
-      <input
-        type="radio"
-        name="displayName"
-        value="anonymous"
-        checked={formData.displayNameOption === 'anonymous'}
-        onChange={(e) => handleInputChange('displayNameOption', e.target.value)}
-        disabled={loading}
-      />
-     <span>{t('review.form.displayAnonymous')}</span>
-    </label>
+  <label className="form-label">{t('review.form.displayNameLabel')}</label>
+  <div className="input-wrapper">
+    <input
+      type="text"
+      value={formData.name}
+      onChange={(e) => handleInputChange('name', e.target.value)}
+      placeholder={t('review.form.displayNamePlaceholder')}
+      className="standard-input"
+      disabled={loading || formData.anonymous}
+      maxLength={60}
+    />
+    <User className="input-icon" size={18} />
   </div>
+  <label className="radio-option">
+    <input
+      type="checkbox"
+      checked={formData.anonymous}
+      onChange={(e) => handleInputChange('anonymous', e.target.checked)}
+      disabled={loading}
+    />
+    <span>{t('review.form.displayAnonymous')}</span>
+  </label>
 </div>
 
                 {error && (
@@ -288,13 +214,6 @@ placeholder={t('review.form.reviewPlaceholder')}
                 )}
 
                 <div className="step-navigation">
-                <button
-  className="btn-back-green"
-  onClick={() => setStep('email-verification')}
-  disabled={loading}
->
-  {t('common.back')}
-</button>
                   <button
                     className="btn-primary"
                     onClick={handleSubmitReview}

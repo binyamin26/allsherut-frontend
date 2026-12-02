@@ -2706,6 +2706,8 @@
   "review.form.detailedReview": "Detailed Review",
   "review.form.reviewPlaceholder": "Tell us about your experience: service quality, availability, professionalism...",
   "review.form.displayNameLabel": "Reviewer name displayed on website",
+  "review.form.displayNamePlaceholder": "The name shown with your review",
+  "review.errors.displayNameRequired": "Enter a display name or choose anonymous",
   "review.form.displayPrivate": "Private (first name + last initial)",
   "review.form.displayFirstName": "First name only",
   "review.form.displayFull": "Full name (first + last name)",
