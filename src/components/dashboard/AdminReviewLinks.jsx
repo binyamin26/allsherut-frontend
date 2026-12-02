@@ -32,6 +32,8 @@ const AdminReviewLinks = ({ apiCall }) => {
       `${p.name} ${p.id} ${p.service} ${p.phone || ''}`.toLowerCase().includes(needle));
   }, [providers, q]);
 
+  const badge = (p) => (p.status === 'rejected' ? t('adminLeads.linksRejected') : !p.active ? t('adminLeads.linksInactive') : p.status === 'pending' ? t('adminLeads.linksPending') : null);
+
   const copy = async (p) => {
     try {
       await navigator.clipboard.writeText(p.link);
@@ -49,7 +51,7 @@ const AdminReviewLinks = ({ apiCall }) => {
 
   return (
     <div className="ad-reasons">
-      <p className="ad-text-since">{t('adminLeads.linksIntro')}</p>
+      <p className="ad-text-since">{t('adminLeads.linksIntro')}{providers ? ` (${visible.length}/${providers.length})` : ''}</p>
       <input
         type="search"
         className="ad-text-textarea"
@@ -73,6 +75,7 @@ const AdminReviewLinks = ({ apiCall }) => {
                     {t(`services.${p.service}`, p.service)} · #{p.id} · {t('adminLeads.linksReviews', { n: p.reviewsCount })}
                   </span>
                 </div>
+                {badge(p) && <span className="ad-text-rate ad-rate-mid">{badge(p)}</span>}
               </div>
               <div className="ad-card-foot">
                 <span className="ad-text-last" dir="ltr">{p.link}</span>
