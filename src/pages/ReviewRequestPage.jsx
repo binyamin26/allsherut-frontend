@@ -16,7 +16,7 @@ const resolveImageUrl = (path) => {
 
 const ReviewRequestPage = () => {
   const { id } = useParams();
-  const { apiCall, user } = useAuth();
+  const { apiCall } = useAuth();
   const { t, direction } = useLanguage();
 
   const [loading, setLoading] = useState(true);
@@ -119,8 +119,6 @@ const ReviewRequestPage = () => {
               <Star key={i} size={22} fill="currentColor" style={{ animationDelay: `${i * 60}ms` }} />
             ))}
           </div>
-
-          {!user && <p className="review-request-subtitle">{t('reviewRequest.adminOnly')}</p>}
 
           <button type="button" className="review-request-cta" onClick={() => setModalOpen(true)}>
             <Star size={18} fill="currentColor" />

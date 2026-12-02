@@ -2726,7 +2726,6 @@
   "reviewRequest.heading": "Laissez un avis pour {name}",
   "reviewRequest.subtitle": "Vous avez été client(e) par le passé ? Partagez votre expérience et aidez les futurs clients.",
   "reviewRequest.cta": "Laisser un avis",
-  "reviewRequest.adminOnly": "Les avis sont saisis uniquement par l'équipe. Connecte-toi avec ton compte admin pour publier.",
   "reviewRequest.backHome": "Retour à l'accueil",
   "dashboard.shareReview.title": "Demandez des avis à vos anciens clients",
   "dashboard.shareReview.description": "Ce lien personnel fonctionne même avant que votre profil soit publié sur le site, vous pouvez donc déjà collecter des avis auprès de vos anciens clients.",
