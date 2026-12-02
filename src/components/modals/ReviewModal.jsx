@@ -246,50 +246,21 @@ const ReviewModal = ({ isOpen, onClose, providerId, providerName, serviceType })
             </div>
           )}
       
-      {/* Step 4: Success */}
-{step === 'success' && (
-  <div className="success-step">
-    <div className="success-box" style={{ flexDirection: 'column', alignItems: 'center', textAlign: 'center', padding: 'var(--space-8)' }}>
-      <div style={{ 
-        width: '80px', 
-        height: '80px', 
-        borderRadius: '50%', 
-        background: 'linear-gradient(135deg, var(--accent-500) 0%, var(--accent-600) 100%)', 
-        display: 'flex', 
-        alignItems: 'center', 
-        justifyContent: 'center',
-        marginBottom: 'var(--space-4)'
-      }}>
-        <Check size={40} color="white" />
-      </div>
-      <h3 style={{ 
-        fontSize: 'var(--text-xl)', 
-        fontWeight: '700', 
-        color: 'var(--accent-700)',
-        marginBottom: 'var(--space-3)'
-      }}>
-      {t('review.success.title')}
-      </h3>
-      <p style={{ 
-        fontSize: 'var(--text-base)', 
-        color: 'var(--neutral-600)',
-        lineHeight: '1.6'
-      }}>
-       {t('review.success.message1')}
-  <br />
-  {t('review.success.message2')}
-</p>
-    </div>
-    
-    <button
-      className="btn-primary btn-full"
-      onClick={handleClose}
-      style={{ marginTop: 'var(--space-6)' }}
-    >
-      {t('common.close')}
-    </button>
-  </div>
-)}  </div>
+          {/* Confirmation */}
+          {step === 'success' && (
+            <div className="rv-success" dir={direction}>
+              <div className="rv-success-icon">
+                <Check size={38} strokeWidth={3} />
+              </div>
+              <span className="rv-text-success-title">{t('review.success.title')}</span>
+              <span className="rv-text-success-msg">{t('review.success.message1')}</span>
+              <span className="rv-text-success-msg">{t('review.success.message2')}</span>
+              <button type="button" className="rv-submit text-rv-submit" onClick={handleClose}>
+                {t('common.close')}
+              </button>
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );
