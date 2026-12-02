@@ -62,7 +62,6 @@ import DeleteAccountModal from '../components/modals/DeleteAccountModal';
 import ServiceDetailsEditor from '../components/dashboard/ServiceDetailsEditor';
 import ProfileCompletionCard, { GALLERY_OPTIONAL_SERVICES } from '../components/dashboard/ProfileCompletionCard';
 import { isPricingRequired } from '../utils/pricingRequirement';
-import ShareReviewLinkCard from '../components/dashboard/ShareReviewLinkCard';
 import LeadReportTab from '../components/dashboard/LeadReportTab';
 import AdminLeadReportsTab from '../components/dashboard/AdminLeadReportsTab';
 import serviceFieldsConfig from '../components/config/serviceFieldsConfig';
@@ -2125,10 +2124,6 @@ const showPricingPopup = userData?.role === 'provider'
                   galleryRequired={!GALLERY_OPTIONAL_SERVICES.includes(activeService || userData?.serviceType)}
                   pricingRequired={pricingRequired}
                 />
-              )}
-
-              {userData?.role === 'provider' && (
-                <ShareReviewLinkCard providerId={userData?.providerProfile?.id} />
               )}
 
 {userData?.role === 'provider' && (

@@ -2726,6 +2726,7 @@
   "reviewRequest.heading": "Leave a review for {name}",
   "reviewRequest.subtitle": "Were you a past client? Share your experience and help future clients.",
   "reviewRequest.cta": "Leave a review",
+  "reviewRequest.adminOnly": "Reviews are entered by the team only. Log in with the admin account to publish.",
   "reviewRequest.backHome": "Back to homepage",
   "dashboard.shareReview.title": "Request reviews from past clients",
   "dashboard.shareReview.description": "This personal link works even before your profile goes live, so you can already start collecting reviews from past clients.",

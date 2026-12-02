@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { ClipboardCheck, AlertTriangle, TrendingUp, Inbox, MessageCircle, Phone, RefreshCw, Loader2, Check } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
+import AdminReviewLinks from './AdminReviewLinks';
 import '../../styles/pages/admin-leads.css';
 
 // Vue admin : comptes rendus des leads, prestataire par prestataire.
@@ -28,7 +29,7 @@ const AdminLeadReportsTab = ({ apiCall }) => {
   const [filter, setFilter] = useState('overdue'); // all | overdue | ok
 
   // Raisons des leads non aboutis (notées par l'admin après avoir rappelé le client)
-  const [view, setView] = useState('providers'); // providers | reasons
+  const [view, setView] = useState('providers'); // providers | reasons | links
   const [leads, setLeads] = useState(null);
   const [leadsError, setLeadsError] = useState(false);
   const [reasonFilter, setReasonFilter] = useState('todo'); // todo | done | all
@@ -138,7 +139,13 @@ const AdminLeadReportsTab = ({ apiCall }) => {
           className={`ad-text-chip ${view === 'reasons' ? 'is-active' : ''} ${todoCount > 0 ? 'is-alert' : ''}`} onClick={() => setView('reasons')}>
           {t('adminLeads.viewReasons')} <span className="ad-text-chip-count">{todoCount}</span>
         </button>
+        <button type="button" role="tab" aria-selected={view === 'links'}
+          className={`ad-text-chip ${view === 'links' ? 'is-active' : ''}`} onClick={() => setView('links')}>
+          {t('adminLeads.viewLinks')}
+        </button>
       </div>
+
+      {view === 'links' && <AdminReviewLinks apiCall={apiCall} />}
 
       {view === 'reasons' && (
         <div className="ad-reasons">

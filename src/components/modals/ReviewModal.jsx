@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { X, User, Mail, MessageCircle, Send, Check, AlertCircle } from 'lucide-react';
+import { X, User, MessageCircle, Check, AlertCircle } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 
@@ -7,11 +7,10 @@ const ReviewModal = ({ isOpen, onClose, providerId, providerName, serviceType })
   const { apiCall } = useAuth();
   const { t } = useLanguage();
   
- const [step, setStep] = useState('email-verification'); // 'email-verification' | 'verification-code' | 'review-form' | 'success'
+ // Avis saisis par l'admin après appel au client : plus de vérification par email.
+ const [step, setStep] = useState('email-verification'); // 'email-verification' (= saisie du nom) | 'review-form' | 'success'
   const [formData, setFormData] = useState({
     name: '',
-    email: '',
-    verificationCode: '',
     qualityRating: 0,
     priceRating: 0,
     availabilityRating: 0,
@@ -28,8 +27,6 @@ const ReviewModal = ({ isOpen, onClose, providerId, providerName, serviceType })
   setStep('email-verification');
   setFormData({
     name: '',
-    email: '',
-    verificationCode: '',
     qualityRating: 0,
     priceRating: 0,
     availabilityRating: 0,
@@ -50,87 +47,16 @@ const ReviewModal = ({ isOpen, onClose, providerId, providerName, serviceType })
     if (error) setError('');
   };
 
-const validateEmailStep = () => {
-  console.log('Validation email - valeur:', JSON.stringify(formData.email), 'longueur:', formData.email.length);
- if (!formData.name.trim()) {
-  setError(t('review.errors.nameRequired'));
-  return false;
-}
-if (!formData.email.trim()) {
-  setError(t('review.errors.emailRequired'));
-  return false;
-}
-if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())) {
-  setError(t('review.errors.emailInvalid'));
-  return false;
-}
-    return true;
-  };
-
-  const handleSendVerification = async () => {
-    if (!validateEmailStep()) return;
-
-    setLoading(true);
+  // Étape 1 : uniquement le nom (plus d email ni de code de vérification)
+  const handleContinue = () => {
+    if (!formData.name.trim()) {
+      setError(t('review.errors.nameRequired'));
+      return;
+    }
     setError('');
-
-    try {
-      console.log('Email envoyé:', JSON.stringify(formData.email), 'Length:', formData.email.length);
-      const response = await apiCall('/reviews/send-verification', 'POST', {
-        name: formData.name,
-      email: formData.email.trim(),
-        providerId,
-        serviceType
-      });
-
-      if (response.success) {
-        setStep('verification-code');
-      } else {
-       setError(response.message || t('review.errors.sendError'));
-      }
-   } catch (error) {
-  // Extraire le message d'erreur spécifique
-  const errorMessage = error?.response?.data?.message || 
-                      error?.message || 
-                      'שגיאה בחיבור לשרת';
-  setError(errorMessage);
-} finally {
-      setLoading(false);
-    }
+    setStep('review-form');
   };
 
-const handleVerifyCode = async () => {
- if (!formData.verificationCode.trim()) {
-  setError(t('review.errors.codeRequired'));
-  return;
-}
-
-  setLoading(true);
-  setError('');
-
-  try {
-    const response = await apiCall('/reviews/verify-code', 'POST', {
-      email: formData.email.trim(),
-      verificationCode: formData.verificationCode.replace(/\D/g, ''),
-      providerId,
-      serviceType
-    });
-
-    if (response.success) {
-      setStep('review-form');
-    } else {
-      // Afficher le message d'erreur spécifique du backend
-    setError(response.message || t('review.errors.codeInvalid'));
-    }
-  } catch (error) {
-    // Essayer d'extraire le message d'erreur du backend
-    const errorMessage = error?.response?.data?.message || 
-                        error?.message || 
-                        'שגיאה בחיבור לשרת';
-    setError(errorMessage);
-  } finally {
-    setLoading(false);
-  }
-};
 
   const computedGlobal = (() => {
     const scores = [
@@ -160,9 +86,7 @@ const handleVerifyCode = async () => {
 
     try {
       const response = await apiCall('/reviews/create', 'POST', {
-        email: formData.email.trim(),
         name: formData.name,
-        verificationCode: formData.verificationCode.replace(/\D/g, ''),
         providerId,
         serviceType,
         qualityRating: qualityRating || null,
@@ -221,7 +145,6 @@ const handleVerifyCode = async () => {
         <div className="modal-header">
    <h2 className="modal-title">
   {step === 'email-verification' && t('review.modal.titleEmail')}
-  {step === 'verification-code' && t('review.modal.titleVerification')}
   {step === 'review-form' && `${t('review.modal.titleRating')} ${providerName}`}
   {step === 'success' && t('review.modal.titleSuccess')}
 </h2>
@@ -234,13 +157,6 @@ const handleVerifyCode = async () => {
           {/* Step 1: Email Verification */}
           {step === 'email-verification' && (
             <div className="email-verification-step">
-              <div className="step-description">
-                <div className="info-box">
-                  <AlertCircle size={20} />
-               <p>{t('review.modal.emailDescription')}</p>
-                </div>
-              </div>
-
               <div className="auth-form">
                 <div className="input-group">
                 <label className="form-label">{t('review.form.fullName')}</label>
@@ -257,22 +173,6 @@ const handleVerifyCode = async () => {
                   </div>
                 </div>
 
-                <div className="input-group">
-                 <label className="form-label">{t('review.form.email')}</label>
-                  <div className="input-wrapper">
-                 <input
-  type="email"
-  value={formData.email}
-  onChange={(e) => handleInputChange('email', e.target.value)}
-  onKeyDown={(e) => e.key === 'Enter' && handleSendVerification()}
-placeholder={t('review.form.emailPlaceholder')}
-  className="standard-input"
-  disabled={loading}
-/>
-                    <Mail className="input-icon" size={18} />
-                  </div>
-                </div>
-
                 {error && (
                   <div className="error-message">
                     <AlertCircle size={16} />
@@ -282,73 +182,11 @@ placeholder={t('review.form.emailPlaceholder')}
 
                 <button
                   className="btn-primary btn-full"
-                  onClick={handleSendVerification}
+                  onClick={handleContinue}
                   disabled={loading}
                 >
-                {loading ? t('review.form.sending') : t('review.form.sendCode')}
-                  <Send size={18} />
+                {t('common.next')}
                 </button>
-              </div>
-            </div>
-          )}
-
-          {/* Step 2: Verification Code */}
-          {step === 'verification-code' && (
-            <div className="verification-code-step">
-              <div className="step-description">
-                <div className="success-box">
-                  <Check size={20} />
-               <p>
-  {t('review.modal.codeSentTo')} <strong>{formData.email}</strong>
-  <br />
-  {t('review.modal.enterCode')}
-</p>
-                </div>
-              </div>
-
-              <div className="auth-form">
-                <div className="input-group">
-              <label className="form-label">{t('review.form.verificationCode')}</label>
-                  <div className="input-wrapper">
-                   <input
-  type="text"
-  inputMode="numeric"
-  autoComplete="one-time-code"
-  value={formData.verificationCode}
-  onChange={(e) => handleInputChange('verificationCode', e.target.value)}
-  onKeyDown={(e) => e.key === 'Enter' && handleVerifyCode()}
-placeholder={t('review.form.codePlaceholder')}
-  className="standard-input verification-input"
-  disabled={loading}
-  maxLength={6}
-/>
-                  </div>
-                </div>
-
-                {error && (
-                  <div className="error-message">
-                    <AlertCircle size={16} />
-                    {error}
-                  </div>
-                )}
-
-                <div className="step-navigation">
-           <button
-  className="btn-back-green"
-  onClick={() => setStep('email-verification')}
-  disabled={loading}
->
-  {t('common.back')}
-</button>
-  <button
-  className="btn-primary"
-  style={{ padding: '16px 32px', borderRadius: '12px', minHeight: '56px' }}
-  onClick={handleVerifyCode}
-  disabled={loading}
->
-                {loading ? t('review.form.verifying') : t('review.form.verifyCode')}
-                  </button>
-                </div>
               </div>
             </div>
           )}
@@ -452,7 +290,7 @@ placeholder={t('review.form.reviewPlaceholder')}
                 <div className="step-navigation">
                 <button
   className="btn-back-green"
-  onClick={() => setStep('verification-code')}
+  onClick={() => setStep('email-verification')}
   disabled={loading}
 >
   {t('common.back')}

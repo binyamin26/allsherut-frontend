@@ -1,5 +1,5 @@
 
-{
+ {
   "services.faqSectionTitle": "Questions fréquentes",
   "services.faqSectionSubtitle": "Les réponses aux questions que se posent le plus souvent nos clients avant de contacter un prestataire",
   "services.infoSectionTitle": "Informations utiles",
@@ -2726,6 +2726,7 @@
   "reviewRequest.heading": "Laissez un avis pour {name}",
   "reviewRequest.subtitle": "Vous avez été client(e) par le passé ? Partagez votre expérience et aidez les futurs clients.",
   "reviewRequest.cta": "Laisser un avis",
+  "reviewRequest.adminOnly": "Les avis sont saisis uniquement par l'équipe. Connecte-toi avec ton compte admin pour publier.",
   "reviewRequest.backHome": "Retour à l'accueil",
   "dashboard.shareReview.title": "Demandez des avis à vos anciens clients",
   "dashboard.shareReview.description": "Ce lien personnel fonctionne même avant que votre profil soit publié sur le site, vous pouvez donc déjà collecter des avis auprès de vos anciens clients.",
@@ -4331,6 +4332,13 @@
   "adminLeads.loadError": "Erreur de chargement, réessayez",
   "adminLeads.viewProviders": "Par prestataire",
   "adminLeads.viewReasons": "Raisons à noter",
+  "adminLeads.viewLinks": "Liens d'avis",
+  "adminLeads.linksIntro": "Lien « laisser un avis » de chaque prestataire. Tu appelles le client et tu saisis l'avis toi-même via ce lien.",
+  "adminLeads.linksSearch": "Rechercher par nom, numéro ou service",
+  "adminLeads.linksReviews": "{n} avis",
+  "adminLeads.linksCopy": "Copier le lien",
+  "adminLeads.linksCopied": "Copié",
+  "adminLeads.linksOpen": "Ouvrir",
   "adminLeads.reasonsIntro": "Leads pas conclus ou sans échange : appelez le client et notez ici la raison qu’il vous donne.",
   "adminLeads.reasonTodo": "À renseigner",
   "adminLeads.reasonDone": "Renseignés",
