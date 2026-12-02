@@ -1847,9 +1847,9 @@ const showPricingPopup = userData?.role === 'provider'
                   Stats
                 </Link>
               )}
-              {userData?.role !== 'provider' && (
+              {userData?.role !== 'provider' && userData?.role !== 'admin' && (
                 <>
-              <Link to="/search" className="btn btn-secondary">
+              <Link to="/" className="btn btn-secondary">
                     <Plus size={18} />
                     {t('dashboard.searchServices')}
                   </Link>
