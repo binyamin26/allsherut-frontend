@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
-import { X, User, MessageCircle, Check, AlertCircle } from 'lucide-react';
+import { X, User, EyeOff, MessageCircle, Check, AlertCircle } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 
 const ReviewModal = ({ isOpen, onClose, providerId, providerName, serviceType }) => {
   const { apiCall } = useAuth();
-  const { t } = useLanguage();
+  const { t, direction } = useLanguage();
   
  // Pas de vérification email ni d'étape « nom » : on arrive directement sur les notes.
   const [step, setStep] = useState('review-form'); // 'review-form' | 'success'
@@ -110,21 +110,27 @@ const ReviewModal = ({ isOpen, onClose, providerId, providerName, serviceType })
   const renderCategoryRating = (field, labelKey) => {
     const value = formData[field];
     return (
-      <div className="category-rating-row">
-        <span className="category-rating-label">{t(labelKey)}</span>
-        <div className="category-rating-buttons">
-          {[1,2,3,4,5,6,7,8,9,10].map(n => (
+      <div className={`rv-card${value > 0 ? ' is-set' : ''}`}>
+        <div className="rv-card-head">
+          <span className="rv-text-label">{t(labelKey)}</span>
+          <span className="rv-text-score" aria-live="polite">
+            {value > 0 ? value : '–'}<small>/10</small>
+          </span>
+        </div>
+        <div className="rv-track" role="radiogroup" aria-label={t(labelKey)}>
+          {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => (
             <button
               key={n}
               type="button"
+              role="radio"
+              aria-checked={value === n}
               disabled={loading}
-              className={`rating-number-btn${value === n ? ' active' : ''}`}
+              className={`rv-cell text-rv-num${n <= value ? ' is-on' : ''}${value === n ? ' is-picked' : ''}`}
               onClick={() => handleInputChange(field, n)}
             >
               {n}
             </button>
           ))}
-          {value > 0 && <span className="category-score-badge">{value}/10</span>}
         </div>
       </div>
     );
@@ -146,84 +152,97 @@ const ReviewModal = ({ isOpen, onClose, providerId, providerName, serviceType })
         </div>
 
         <div className="modal-content">
-          {/* Step 3: Review Form */}
+          {/* Formulaire d'avis */}
           {step === 'review-form' && (
-            <div className="review-form-step">
-              <div className="provider-info">
-               <h3>{t('review.form.rateProvider')} {providerName}</h3>
-<p>{t('review.form.rateDescription')}</p>
+            <div className="rv-form" dir={direction}>
+              <p className="rv-intro"><span className="rv-text-intro">{t('review.form.rateDescription')}</span></p>
+
+              <div className="rv-criteria">
+                {renderCategoryRating('qualityRating',        'review.form.qualityRating')}
+                {renderCategoryRating('priceRating',          'review.form.priceRating')}
+                {renderCategoryRating('availabilityRating',   'review.form.availabilityRating')}
+                {renderCategoryRating('professionalismRating','review.form.professionalismRating')}
               </div>
 
-              <div className="auth-form">
-                <div className="rating-categories-section">
-                  <label className="form-label">{t('review.form.categoriesTitle')}</label>
-                  {renderCategoryRating('qualityRating',        'review.form.qualityRating')}
-                  {renderCategoryRating('priceRating',          'review.form.priceRating')}
-                  {renderCategoryRating('availabilityRating',   'review.form.availabilityRating')}
-                  {renderCategoryRating('professionalismRating','review.form.professionalismRating')}
-                  {computedGlobal && (
-                    <div className="global-score-preview">
-                      <span>{t('review.form.globalScore')}</span>
-                      <strong className="global-score-value">{computedGlobal}/10</strong>
-                    </div>
-                  )}
+              {computedGlobal && (
+                <div className="rv-global">
+                  <span className="rv-text-global-label">{t('review.form.globalScore')}</span>
+                  <span className="rv-text-global-num">{computedGlobal}<small>/10</small></span>
                 </div>
+              )}
 
-             <div className="input-group">
-<label className="form-label">{t('review.form.detailedReview')}</label>
-  <textarea
-    value={formData.comment}
-    onChange={(e) => handleInputChange('comment', e.target.value)}
-placeholder={t('review.form.reviewPlaceholder')}
-    className="review-textarea"
-    rows={4}
-    disabled={loading}
-  />
-</div>
+              <div className="rv-field">
+                <span className="rv-text-field-label">{t('review.form.detailedReview')}</span>
+                <textarea
+                  value={formData.comment}
+                  onChange={(e) => handleInputChange('comment', e.target.value)}
+                  placeholder={t('review.form.reviewPlaceholder')}
+                  className="rv-textarea"
+                  rows={4}
+                  disabled={loading}
+                />
+              </div>
 
-<div className="input-group">
-  <label className="form-label">{t('review.form.displayNameLabel')}</label>
-  <div className="input-wrapper">
-    <input
-      type="text"
-      value={formData.name}
-      onChange={(e) => handleInputChange('name', e.target.value)}
-      placeholder={t('review.form.displayNamePlaceholder')}
-      className="standard-input"
-      disabled={loading || formData.anonymous}
-      maxLength={60}
-    />
-    <User className="input-icon" size={18} />
-  </div>
-  <label className="radio-option">
-    <input
-      type="checkbox"
-      checked={formData.anonymous}
-      onChange={(e) => handleInputChange('anonymous', e.target.checked)}
-      disabled={loading}
-    />
-    <span>{t('review.form.displayAnonymous')}</span>
-  </label>
-</div>
-
-                {error && (
-                  <div className="error-message">
-                    <AlertCircle size={16} />
-                    {error}
-                  </div>
-                )}
-
-                <div className="step-navigation">
+              <div className="rv-field">
+                <span className="rv-text-field-label">{t('review.form.displayNameLabel')}</span>
+                <div className="rv-switch" role="group" aria-label={t('review.form.displayNameLabel')}>
                   <button
-                    className="btn-primary"
-                    onClick={handleSubmitReview}
+                    type="button"
                     disabled={loading}
+                    aria-pressed={!formData.anonymous}
+                    className={`rv-switch-btn text-rv-switch${!formData.anonymous ? ' is-active' : ''}`}
+                    onClick={() => handleInputChange('anonymous', false)}
                   >
-                  {loading ? t('review.form.saving') : t('review.form.publishReview')}
-                    <MessageCircle size={18} />
+                    <User size={16} /> {t('review.form.nameModeNamed')}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={loading}
+                    aria-pressed={formData.anonymous}
+                    className={`rv-switch-btn text-rv-switch${formData.anonymous ? ' is-active' : ''}`}
+                    onClick={() => handleInputChange('anonymous', true)}
+                  >
+                    <EyeOff size={16} /> {t('review.form.nameModeAnonymous')}
                   </button>
                 </div>
+
+                {formData.anonymous ? (
+                  <div className="rv-anon-hint">
+                    <EyeOff size={18} />
+                    <span className="rv-text-hint">{t('review.form.anonymousHint')}</span>
+                  </div>
+                ) : (
+                  <div className="rv-name-panel">
+                    <input
+                      type="text"
+                      value={formData.name}
+                      onChange={(e) => handleInputChange('name', e.target.value)}
+                      placeholder={t('review.form.displayNamePlaceholder')}
+                      className="rv-input"
+                      disabled={loading}
+                      maxLength={60}
+                      autoComplete="off"
+                    />
+                  </div>
+                )}
               </div>
+
+              {error && (
+                <div className="error-message">
+                  <AlertCircle size={16} />
+                  {error}
+                </div>
+              )}
+
+              <button
+                type="button"
+                className="rv-submit text-rv-submit"
+                onClick={handleSubmitReview}
+                disabled={loading}
+              >
+                {loading ? t('review.form.saving') : t('review.form.publishReview')}
+                <MessageCircle size={20} />
+              </button>
             </div>
           )}
       

@@ -21,6 +21,7 @@
 @import './styles/components/filters.css';
 @import './styles/components/filter-bar.css';
 @import './styles/components/review-modal.css';
+@import './styles/components/review-form.css';
 @import './styles/components/language-selector.css';
 @import './styles/components/subscription.css'; /* 🆕 NOUVEAU - Styles abonnements */
 @import './styles/components/response-modal.css';
