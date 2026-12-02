@@ -203,3 +203,117 @@
   .ad-actions { flex-direction: column; }
   .ad-text-btn { justify-content: center; }
 }
+
+/* ====================================
+   Leads par prestataire + saisie du statut (conclu / pas appelé / appelé pas conclu)
+   ==================================== */
+.ad-search { position: relative; display: flex; align-items: center; }
+.ad-search > svg { position: absolute; inset-inline-start: 14px; color: var(--ad-muted); pointer-events: none; }
+.ad-text-search {
+  width: 100%;
+  padding: 12px 14px;
+  padding-inline-start: 42px;
+  border-radius: 14px;
+  border: 1.5px solid var(--ad-line);
+  background: #fff;
+  font: inherit;
+  font-size: 14.5px;
+  color: var(--ad-ink);
+}
+.ad-text-search:focus { outline: none; border-color: var(--ad-blue); box-shadow: 0 0 0 3px rgba(26, 84, 144, 0.15); }
+
+/* En-tête cliquable d'un prestataire */
+.ad-prov-head {
+  all: unset;
+  box-sizing: border-box;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  cursor: pointer;
+}
+.ad-prov-head:focus-visible { outline: 3px solid rgba(26, 84, 144, 0.35); outline-offset: 4px; border-radius: 10px; }
+.ad-prov-chev { flex-shrink: 0; width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #f1f5f9; color: var(--ad-slate); }
+.ad-prov-head:hover .ad-prov-chev { background: #e0f2fe; color: var(--ad-blue); }
+
+/* Compteurs */
+.ad-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.ad-text-pill { display: inline-flex; align-items: center; gap: 5px; padding: 5px 11px; border-radius: 999px; font-size: 12.5px; font-weight: 700; background: #f1f5f9; color: var(--ad-slate); }
+.ad-text-pill b { font-size: 14px; font-weight: 800; }
+.ad-pill-closed { background: #dcfce7; color: var(--ad-green); }
+.ad-pill-no_contact { background: #fee2e2; color: var(--ad-red); }
+.ad-pill-not_closed { background: #fef3c7; color: var(--ad-amber); }
+.ad-pill-pending { background: #e0f2fe; color: var(--ad-blue); }
+.ad-text-pill.is-zero { opacity: 0.45; }
+
+.ad-prov-body { margin-top: 16px; padding-top: 16px; border-top: 1px dashed var(--ad-line); }
+
+/* Liste des leads */
+.ad-leads { display: flex; flex-direction: column; gap: 12px; margin-top: 14px; }
+.ad-prov-body .ad-leads { margin-top: 0; }
+.ad-lead {
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: #fff;
+  border: 1px solid var(--ad-line);
+  border-inline-start: 5px solid #cbd5e1;
+}
+.ad-lead-closed { border-inline-start-color: #22c55e; background: #f7fdf9; }
+.ad-lead-no_contact { border-inline-start-color: #ef4444; background: #fffafa; }
+.ad-lead-not_closed { border-inline-start-color: #f59e0b; background: #fffdf5; }
+.ad-lead-none { border-inline-start-color: #38bdf8; }
+
+.ad-lead-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.ad-text-lead-date { display: inline-flex; align-items: center; gap: 7px; font-size: 13.5px; font-weight: 700; color: var(--ad-slate); }
+.ad-text-lead-phone {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #eff6ff;
+  color: var(--ad-blue);
+  font-size: 14px;
+  font-weight: 800;
+  text-decoration: none;
+}
+.ad-text-lead-q { display: block; margin: 16px 0 8px; font-size: 14px; font-weight: 800; color: var(--ad-ink); }
+
+/* Choix du statut : 3 grandes puces colorées */
+.ad-status-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.ad-text-status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 11px 10px;
+  border-radius: 12px;
+  border: 1.5px solid var(--ad-line);
+  background: #fff;
+  color: var(--ad-slate);
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 800;
+  line-height: 1.2;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.ad-text-status:hover { border-color: #94a3b8; }
+.ad-status-closed.is-on { background: #16a34a; border-color: #16a34a; color: #fff; }
+.ad-status-no_contact.is-on { background: #dc2626; border-color: #dc2626; color: #fff; }
+.ad-status-not_closed.is-on { background: #d97706; border-color: #d97706; color: #fff; }
+.ad-lead-pending { margin: 8px 0 0; }
+
+.ad-lead-foot { display: flex; align-items: center; justify-content: flex-end; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+.ad-lead-foot:empty { display: none; }
+.ad-btn-save { background: var(--ad-blue); color: #fff; cursor: pointer; font-family: inherit; }
+.ad-btn-save:hover:not(:disabled) { background: #14447a; }
+.ad-btn-save:disabled { opacity: 0.6; cursor: wait; }
+
+@media (max-width: 640px) {
+  .ad-status-row { grid-template-columns: 1fr; }
+  .ad-lead-foot { justify-content: stretch; }
+  .ad-lead-foot .ad-btn-save { width: 100%; justify-content: center; }
+}
