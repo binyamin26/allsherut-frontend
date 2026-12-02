@@ -77,7 +77,7 @@ const AdminProviderLeads = ({ providerId, apiCall, onSaved }) => {
         const TypeIcon = l.type === 'whatsapp' ? MessageCircle : PhoneCall;
         return (
           <article key={l.id} className={`ad-lead ad-lead-${outcome || 'none'}`}>
-            <header className="ad-lead-head">
+            <div className="ad-lead-head">
               <span className="ad-text-lead-date">
                 <TypeIcon size={15} /> {fmt(l.clickedAt)} · {l.type === 'whatsapp' ? t('adminLeads.leadTypeWhatsapp') : t('adminLeads.leadTypeCall')}
               </span>
@@ -88,7 +88,7 @@ const AdminProviderLeads = ({ providerId, apiCall, onSaved }) => {
               ) : (
                 <span className="ad-text-last">{t('adminLeads.noClientPhone')}</span>
               )}
-            </header>
+            </div>
 
             {l.providerNote && (
               <p className="ad-text-note"><b>{t('adminLeads.providerNote')} :</b> {l.providerNote}</p>
@@ -123,7 +123,7 @@ const AdminProviderLeads = ({ providerId, apiCall, onSaved }) => {
               </>
             )}
 
-            <footer className="ad-lead-foot">
+            <div className="ad-lead-foot">
               {errorId === l.id && <span className="ad-text-error">{t('adminLeads.saveError')}</span>}
               {!dirty && l.outcome && l.outcomeAt && errorId !== l.id && (
                 <span className="ad-text-saved"><Check size={15} /> {t('adminLeads.reportSaved')} · {fmt(l.outcomeAt)}</span>
@@ -133,7 +133,7 @@ const AdminProviderLeads = ({ providerId, apiCall, onSaved }) => {
                   {savingId === l.id ? <Loader2 size={15} className="ad-spin" /> : <Check size={15} />} {t('adminLeads.save')}
                 </button>
               )}
-            </footer>
+            </div>
           </article>
         );
       })}
