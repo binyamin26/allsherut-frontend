@@ -6,6 +6,7 @@ import { HelmetProvider } from 'react-helmet-async';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { LanguageProvider, useLanguage } from './context/LanguageContext';
 import { SUPPORTED_LANGS, getServiceKeyFromSlug } from './utils/langUtils';
+import { CLEANING_ALL_SLUG, getCleaningSubcategory } from './data/cleaningSubcategories';
 import { HIDDEN_SERVICE_IDS } from './data/categories';
 
 // Layout components
@@ -44,6 +45,7 @@ const PrivacyPolicy = lazyWithRetry(() => import('./pages/PrivacyPolicy'));
 // Pages de services
 const BabysittingPage = lazyWithRetry(() => import("./pages/services/BabysittingPage"));
 const CleaningPage = lazyWithRetry(() => import("./pages/services/CleaningPage"));
+const CleaningHubPage = lazyWithRetry(() => import("./pages/services/CleaningHubPage"));
 const GardeningPage = lazyWithRetry(() => import("./pages/services/GardeningPage"));
 const PetcarePage = lazyWithRetry(() => import("./pages/services/PetcarePage"));
 const TutoringPage = lazyWithRetry(() => import("./pages/services/TutoringPage"));
@@ -109,7 +111,7 @@ const RouteLoadingFallback = () => (
 // Mapping interne: clé de service → composant de page
 const SERVICE_PAGE_MAP = {
   babysitting:           BabysittingPage,
-  cleaning:              CleaningPage,
+  cleaning:              CleaningHubPage,
   gardening:             GardeningPage,
   petcare:               PetcarePage,
   tutoring:              TutoringPage,
@@ -177,6 +179,22 @@ const ServiceRouter = () => {
   const PageComponent = serviceKey ? SERVICE_PAGE_MAP[serviceKey] : null;
   if (!PageComponent) return <NotFoundPage />;
   return <PageComponent />;
+};
+
+// Sous-pages d'un service (/services/cleaning/<sous-catégorie> et /:lang/services/<slug>/<sous-catégorie>)
+const ServiceSubRouter = () => {
+  const { lang, slug, sub } = useParams();
+  const { changeLanguage, currentLanguage } = useLanguage();
+  const effectiveLang = (lang && SUPPORTED_LANGS.includes(lang)) ? lang : 'he';
+
+  useEffect(() => {
+    if (lang && effectiveLang !== currentLanguage) changeLanguage(effectiveLang);
+  }, [effectiveLang]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const serviceKey = getServiceKeyFromSlug(slug, effectiveLang);
+  const valid = serviceKey === 'cleaning' && (sub === CLEANING_ALL_SLUG || getCleaningSubcategory(sub));
+  if (!valid) return <NotFoundPage />;
+  return <CleaningPage key={sub} subcategory={sub} />;
 };
 
 // Page d'accueil pour les URLs avec préfixe de langue (/fr, /en, /ru)
@@ -248,9 +266,11 @@ function App() {
 
                 {/* Pages de services (hébreu — routes racine inchangées) */}
                 <Route path="/services/:slug" element={<ServiceRouter />} />
+                <Route path="/services/:slug/:sub" element={<ServiceSubRouter />} />
 
                 {/* Pages de services avec préfixe de langue (/fr/services/electricien, etc.) */}
                 <Route path="/:lang/services/:slug" element={<ServiceRouter />} />
+                <Route path="/:lang/services/:slug/:sub" element={<ServiceSubRouter />} />
 
                 {/* Pages d'accueil avec préfixe de langue (/fr, /en, /ru) */}
                 <Route path="/:lang" element={<LangHomePage />} />

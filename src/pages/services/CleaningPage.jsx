@@ -1,4 +1,4 @@
-﻿import { useNavigate } from 'react-router-dom';
+﻿import { useNavigate, Link } from 'react-router-dom';
 import SEO from '../../components/common/SEO';
 import { useLocationFilter } from '../../hooks/useLocationFilter';
 import { Home, CheckCircle, Star, Phone, Sparkles, Clock, Shield, MessageCircle } from 'lucide-react';
@@ -17,14 +17,19 @@ import ServiceFaq from '../../components/services/ServiceFaq';
 import { buildServicePageJsonLd } from '../../utils/seoJsonLd';
 import { SERVICE_PAGE_META } from '../../data/servicePageMeta';
 import { buildServicePath, serviceTypeToKey } from '../../utils/langUtils';
+import { getCleaningSubcategory, CLEANING_ALL_SLUG } from '../../data/cleaningSubcategories';
+import './CleaningHubPage.css';
 
-const CleaningPageClean = () => {
+// subcategory : slug d'une sous-catégorie (/services/cleaning/<slug>) ou 'all' ; absent = aucun préselection.
+const CleaningPageClean = ({ subcategory = null }) => {
   const navigate = useNavigate();
   const { isAuthenticated } = useAuth();
-  const { t } = useLanguage();
+  const { t, currentLanguage } = useLanguage();
+  const sub = getCleaningSubcategory(subcategory);
+  const hubPath = buildServicePath('cleaning', currentLanguage);
   
   const [locationFilter, setLocationFilter] = useLocationFilter('cleaning');
-  const [activeFilters, setActiveFilters] = useState({});
+  const [activeFilters, setActiveFilters] = useState(sub ? { cleaningTypes: sub.types } : {});
   const [providers, setProviders] = useState([]);
   const [loading, setLoading] = useState(false);
   const [resultsCount, setResultsCount] = useState(0);
@@ -125,10 +130,10 @@ useEffect(() => {
   return (
     <div className="service-page cleaning-page">
       <SEO
-  title={t('services.cleaning.pageTitle', SERVICE_PAGE_META.cleaning.title)}
-  description={t('services.cleaning.desc', SERVICE_PAGE_META.cleaning.description)}
-  canonicalPath={buildServicePath(serviceTypeToKey('cleaning'), 'he')}
-  jsonLd={buildServicePageJsonLd({ serviceId: 'cleaning', name: t('services.cleaning.pageTitle', SERVICE_PAGE_META.cleaning.title), description: t('services.cleaning.desc', SERVICE_PAGE_META.cleaning.description), t })}
+  title={sub ? `${t(`cleaningHub.${sub.slug}.name`)} – ${t('services.cleaning.pageTitle', SERVICE_PAGE_META.cleaning.title)}` : t('services.cleaning.pageTitle', SERVICE_PAGE_META.cleaning.title)}
+  description={sub ? t(`cleaningHub.${sub.slug}.desc`) : t('services.cleaning.desc', SERVICE_PAGE_META.cleaning.description)}
+  canonicalPath={`${buildServicePath(serviceTypeToKey('cleaning'), 'he')}${subcategory ? `/${subcategory}` : ''}`}
+  jsonLd={sub ? undefined : buildServicePageJsonLd({ serviceId: 'cleaning', name: t('services.cleaning.pageTitle', SERVICE_PAGE_META.cleaning.title), description: t('services.cleaning.desc', SERVICE_PAGE_META.cleaning.description), t })}
       />
       <ServiceBreadcrumb serviceId="cleaning" />
       <section className="service-header">
@@ -140,9 +145,15 @@ useEffect(() => {
                 alt={SERVICE_PAGE_META.cleaning.heroAlt}
               />
             </div>
-            <h1 className="service-title">{t('services.cleaning.pageTitle')}</h1>
+            <h1 className="service-title">{sub ? t(`cleaningHub.${sub.slug}.name`) : t('services.cleaning.pageTitle')}</h1>
           </div>
-          <ServiceHeaderSubtitle serviceId="cleaning" />
+          {sub ? <p className="text-sub-desc">{t(`cleaningHub.${sub.slug}.desc`)}</p> : <ServiceHeaderSubtitle serviceId="cleaning" />}
+          {subcategory && (
+            <div className="text-sub-nav">
+              <Link to={hubPath} className="text-sub-link">{t('cleaningHub.backToAll')}</Link>
+              {sub && <Link to={`${hubPath}/${CLEANING_ALL_SLUG}`} className="text-sub-link">{t('cleaningHub.seeAll')}</Link>}
+            </div>
+          )}
         </div>
       </section>
 

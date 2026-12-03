@@ -1,0 +1,37 @@
+/* Page d'accueil Ménage. Les classes de texte contiennent "text-" (règle AccessibilityWidget). */
+.cleaning-hub { padding-bottom: 48px; }
+.cleaning-hub .text-hub-head { max-width: 960px; margin: 24px auto 8px; padding: 0 16px; text-align: center; }
+.cleaning-hub .text-hub-title { font-size: var(--text-3xl, 1.9rem); font-weight: 800; color: #0f172a; margin: 0 0 8px; }
+.cleaning-hub .text-hub-subtitle { font-size: var(--text-base, 1rem); color: #475569; margin: 0; }
+.cleaning-hub .text-hub-grid {
+  max-width: 960px; margin: 24px auto 0; padding: 0 16px;
+  display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px;
+}
+.cleaning-hub .text-hub-card {
+  display: flex; align-items: center; gap: 14px; padding: 16px 18px;
+  background: #fff; border: 1.5px solid #e2e8f0; border-radius: 16px;
+  text-decoration: none; color: inherit; transition: border-color .15s, box-shadow .15s, transform .15s;
+}
+.cleaning-hub .text-hub-card:hover { border-color: #2b7bbf; box-shadow: 0 6px 18px rgba(26, 84, 144, .12); transform: translateY(-1px); }
+.cleaning-hub .text-hub-card:focus-visible { outline: 3px solid rgba(26, 84, 144, .35); outline-offset: 2px; }
+.cleaning-hub .text-hub-icon {
+  flex-shrink: 0; width: 52px; height: 52px; border-radius: 14px;
+  display: flex; align-items: center; justify-content: center; background: #e0f2fe; color: #1a5490;
+}
+.cleaning-hub .text-hub-card-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.cleaning-hub .text-hub-card-name { font-size: var(--text-lg, 1.1rem); font-weight: 800; color: #0f172a; }
+.cleaning-hub .text-hub-card-desc { font-size: var(--text-sm, .9rem); color: #64748b; line-height: 1.4; }
+.cleaning-hub .text-hub-card-count { font-size: var(--text-sm, .9rem); font-weight: 700; color: #1a5490; }
+.cleaning-hub .text-hub-arrow { flex-shrink: 0; color: #94a3b8; }
+.cleaning-hub .text-hub-card:hover .text-hub-arrow { color: #1a5490; }
+.cleaning-hub .text-hub-all { max-width: 960px; margin: 28px auto 0; padding: 0 16px; text-align: center; }
+.cleaning-hub .text-hub-all-label { font-size: var(--text-base, 1rem); color: #475569; margin: 0 0 8px; }
+.cleaning-hub .text-hub-all-link { font-size: var(--text-base, 1rem); font-weight: 700; color: #1a5490; text-decoration: underline; }
+@media (max-width: 640px) {
+  .cleaning-hub .text-hub-grid { grid-template-columns: 1fr; }
+}
+
+/* Sous-pages Ménage (CleaningPage) */
+.cleaning-page .text-sub-desc { font-size: var(--text-base, 1rem); color: #475569; text-align: center; margin: 6px 0 0; }
+.cleaning-page .text-sub-nav { display: flex; justify-content: center; gap: 18px; flex-wrap: wrap; margin-top: 12px; }
+.cleaning-page .text-sub-link { font-size: var(--text-sm, .95rem); font-weight: 700; color: #1a5490; text-decoration: underline; }
