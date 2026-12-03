@@ -5,6 +5,7 @@ import { useLanguage } from '../../context/LanguageContext';
 import CallLeadModal from '../modals/CallLeadModal';
 import { normalizeSportsSubjects, localizedSportName } from '../../utils/sportsSubjects';
 import { translateFromMultipleCategories } from '../../utils/translationMapper';
+import { getCleaningPrimary } from '../../utils/cleaningPrimary';
 
 const MAX_ACTIVITIES_ON_CARD = 3;
 const MAX_CLEANING_ON_CARD = 3;
@@ -138,9 +139,12 @@ console.log("ID:", provider.id, "Image calculée:", imageUrl);
     const wanted = new Set(
       (Array.isArray(highlightValues) ? highlightValues : String(highlightValues || '').split(',')).map(v => String(v).trim()).filter(Boolean)
     );
+    const primary = getCleaningPrimary(provider.service_details);
     const items = [...new Set(types.map(v => String(v).trim()).filter(Boolean))]
-      .map(value => ({ value, match: wanted.has(value), label: translateFromMultipleCategories(value, CLEANING_CATEGORIES, t) }));
-    return items.sort((a, b) => Number(b.match) - Number(a.match));
+      .map(value => ({ value, match: wanted.has(value), primary: primary.includes(value), label: translateFromMultipleCategories(value, CLEANING_CATEGORIES, t) }));
+    // Ordre : recherchée + spécialité, recherchée, spécialité, le reste
+    const rank = (c) => (c.match ? 0 : 2) + (c.primary ? 0 : 1);
+    return items.sort((a, b) => rank(a) - rank(b));
   };
   const cleaningTypes = getCleaningTypes();
 
@@ -220,7 +224,7 @@ console.log("ID:", provider.id, "Image calculée:", imageUrl);
         {cleaningTypes.length > 0 && (
           <div className="text-card-chips" title={cleaningTypes.map(c => c.label).join(', ')}>
             {cleaningTypes.slice(0, MAX_CLEANING_ON_CARD).map(c => (
-              <span key={c.value} className={`text-card-chip ${c.match ? 'is-match' : ''}`}>{c.label}</span>
+              <span key={c.value} className={`text-card-chip ${c.match ? 'is-match' : ''} ${c.primary ? 'is-primary' : ''}`}>{c.label}</span>
             ))}
             {cleaningTypes.length > MAX_CLEANING_ON_CARD && (
               <span className="text-card-chip is-more">+{cleaningTypes.length - MAX_CLEANING_ON_CARD}</span>

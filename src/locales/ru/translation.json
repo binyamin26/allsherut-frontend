@@ -4341,6 +4341,7 @@
   "cleaningHub.notFound": "Не нашли нужное?",
   "cleaningHub.seeAll": "Все специалисты по уборке",
   "cleaningHub.backToAll": "Все виды уборки",
+  "cleaningHub.rankNote": "Специалисты показаны по данным из их профиля. Те, кто указал эту услугу как основную специализацию, отображаются первыми.",
   "cleaningHub.home.name": "Уборка дома",
   "cleaningHub.home.desc": "Регулярная уборка и уборка к Песаху",
   "cleaningHub.sofas.name": "Чистка диванов",

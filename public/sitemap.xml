@@ -102,6 +102,105 @@
     <priority>0.9</priority>
   </url>
   <url>
+    <loc>https://allsherut.com/services/cleaning/home</loc>
+    <xhtml:link rel="alternate" hreflang="he-IL" href="https://allsherut.com/services/cleaning/home"/>
+    <xhtml:link rel="alternate" hreflang="en-IL" href="https://allsherut.com/en/services/cleaning/home"/>
+    <xhtml:link rel="alternate" hreflang="fr-IL" href="https://allsherut.com/fr/services/menage/home"/>
+    <xhtml:link rel="alternate" hreflang="ru-IL" href="https://allsherut.com/ru/services/uborka/home"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://allsherut.com/services/cleaning/home"/>
+    <lastmod>2026-12-03</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://allsherut.com/services/cleaning/sofas</loc>
+    <xhtml:link rel="alternate" hreflang="he-IL" href="https://allsherut.com/services/cleaning/sofas"/>
+    <xhtml:link rel="alternate" hreflang="en-IL" href="https://allsherut.com/en/services/cleaning/sofas"/>
+    <xhtml:link rel="alternate" hreflang="fr-IL" href="https://allsherut.com/fr/services/menage/sofas"/>
+    <xhtml:link rel="alternate" hreflang="ru-IL" href="https://allsherut.com/ru/services/uborka/sofas"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://allsherut.com/services/cleaning/sofas"/>
+    <lastmod>2026-12-03</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://allsherut.com/services/cleaning/carpets</loc>
+    <xhtml:link rel="alternate" hreflang="he-IL" href="https://allsherut.com/services/cleaning/carpets"/>
+    <xhtml:link rel="alternate" hreflang="en-IL" href="https://allsherut.com/en/services/cleaning/carpets"/>
+    <xhtml:link rel="alternate" hreflang="fr-IL" href="https://allsherut.com/fr/services/menage/carpets"/>
+    <xhtml:link rel="alternate" hreflang="ru-IL" href="https://allsherut.com/ru/services/uborka/carpets"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://allsherut.com/services/cleaning/carpets"/>
+    <lastmod>2026-12-03</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://allsherut.com/services/cleaning/post-renovation</loc>
+    <xhtml:link rel="alternate" hreflang="he-IL" href="https://allsherut.com/services/cleaning/post-renovation"/>
+    <xhtml:link rel="alternate" hreflang="en-IL" href="https://allsherut.com/en/services/cleaning/post-renovation"/>
+    <xhtml:link rel="alternate" hreflang="fr-IL" href="https://allsherut.com/fr/services/menage/post-renovation"/>
+    <xhtml:link rel="alternate" hreflang="ru-IL" href="https://allsherut.com/ru/services/uborka/post-renovation"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://allsherut.com/services/cleaning/post-renovation"/>
+    <lastmod>2026-12-03</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://allsherut.com/services/cleaning/offices</loc>
+    <xhtml:link rel="alternate" hreflang="he-IL" href="https://allsherut.com/services/cleaning/offices"/>
+    <xhtml:link rel="alternate" hreflang="en-IL" href="https://allsherut.com/en/services/cleaning/offices"/>
+    <xhtml:link rel="alternate" hreflang="fr-IL" href="https://allsherut.com/fr/services/menage/offices"/>
+    <xhtml:link rel="alternate" hreflang="ru-IL" href="https://allsherut.com/ru/services/uborka/offices"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://allsherut.com/services/cleaning/offices"/>
+    <lastmod>2026-12-03</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://allsherut.com/services/cleaning/buildings</loc>
+    <xhtml:link rel="alternate" hreflang="he-IL" href="https://allsherut.com/services/cleaning/buildings"/>
+    <xhtml:link rel="alternate" hreflang="en-IL" href="https://allsherut.com/en/services/cleaning/buildings"/>
+    <xhtml:link rel="alternate" hreflang="fr-IL" href="https://allsherut.com/fr/services/menage/buildings"/>
+    <xhtml:link rel="alternate" hreflang="ru-IL" href="https://allsherut.com/ru/services/uborka/buildings"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://allsherut.com/services/cleaning/buildings"/>
+    <lastmod>2026-12-03</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://allsherut.com/services/cleaning/windows</loc>
+    <xhtml:link rel="alternate" hreflang="he-IL" href="https://allsherut.com/services/cleaning/windows"/>
+    <xhtml:link rel="alternate" hreflang="en-IL" href="https://allsherut.com/en/services/cleaning/windows"/>
+    <xhtml:link rel="alternate" hreflang="fr-IL" href="https://allsherut.com/fr/services/menage/windows"/>
+    <xhtml:link rel="alternate" hreflang="ru-IL" href="https://allsherut.com/ru/services/uborka/windows"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://allsherut.com/services/cleaning/windows"/>
+    <lastmod>2026-12-03</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://allsherut.com/services/cleaning/other</loc>
+    <xhtml:link rel="alternate" hreflang="he-IL" href="https://allsherut.com/services/cleaning/other"/>
+    <xhtml:link rel="alternate" hreflang="en-IL" href="https://allsherut.com/en/services/cleaning/other"/>
+    <xhtml:link rel="alternate" hreflang="fr-IL" href="https://allsherut.com/fr/services/menage/other"/>
+    <xhtml:link rel="alternate" hreflang="ru-IL" href="https://allsherut.com/ru/services/uborka/other"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://allsherut.com/services/cleaning/other"/>
+    <lastmod>2026-12-03</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://allsherut.com/services/cleaning/all</loc>
+    <xhtml:link rel="alternate" hreflang="he-IL" href="https://allsherut.com/services/cleaning/all"/>
+    <xhtml:link rel="alternate" hreflang="en-IL" href="https://allsherut.com/en/services/cleaning/all"/>
+    <xhtml:link rel="alternate" hreflang="fr-IL" href="https://allsherut.com/fr/services/menage/all"/>
+    <xhtml:link rel="alternate" hreflang="ru-IL" href="https://allsherut.com/ru/services/uborka/all"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://allsherut.com/services/cleaning/all"/>
+    <lastmod>2026-12-03</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://allsherut.com/services/gardening</loc>
     <xhtml:link rel="alternate" hreflang="he-IL" href="https://allsherut.com/services/gardening"/>
     <xhtml:link rel="alternate" hreflang="en-IL" href="https://allsherut.com/en/services/gardening"/>

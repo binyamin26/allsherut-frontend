@@ -5,11 +5,13 @@ import { SERVICE_SLUGS, buildServicePath } from '../../utils/langUtils';
 const BASE_URL = 'https://allsherut.com';
 const DEFAULT_IMAGE = `${BASE_URL}/images/og-image.jpg`;
 
-// Derive service key from a Hebrew canonical path like /services/electrician
-function serviceKeyFromCanonical(canonicalPath) {
+// Derive service key from a Hebrew canonical path like /services/electrician,
+// or /services/cleaning/sofas (sous-page : le suffixe "/sofas" est le même dans toutes les langues).
+function parseServiceCanonical(canonicalPath) {
   if (!canonicalPath?.startsWith('/services/')) return null;
-  const slug = canonicalPath.replace('/services/', '');
-  return Object.keys(SERVICE_SLUGS).includes(slug) ? slug : null;
+  const [slug, ...rest] = canonicalPath.replace('/services/', '').split('/');
+  if (!Object.keys(SERVICE_SLUGS).includes(slug)) return null;
+  return { key: slug, suffix: rest.length ? `/${rest.join('/')}` : '' };
 }
 
 // Google truncates titles/descriptions past these lengths in the SERP — keep our own
@@ -34,14 +36,16 @@ export default function SEO({ title, description, canonicalPath, image, noindex 
   const ogImage = image || DEFAULT_IMAGE;
 
   // Build hreflang URLs
-  const serviceKey = serviceKeyFromCanonical(canonicalPath);
+  const parsed = parseServiceCanonical(canonicalPath);
+  const serviceKey = parsed?.key || null;
+  const suffix = parsed?.suffix || '';
   const sameUrl = `${BASE_URL}${canonicalPath || '/'}`;
   const hreflang = serviceKey
     ? {
-        he: `${BASE_URL}${buildServicePath(serviceKey, 'he')}`,
-        fr: `${BASE_URL}${buildServicePath(serviceKey, 'fr')}`,
-        en: `${BASE_URL}${buildServicePath(serviceKey, 'en')}`,
-        ru: `${BASE_URL}${buildServicePath(serviceKey, 'ru')}`,
+        he: `${BASE_URL}${buildServicePath(serviceKey, 'he')}${suffix}`,
+        fr: `${BASE_URL}${buildServicePath(serviceKey, 'fr')}${suffix}`,
+        en: `${BASE_URL}${buildServicePath(serviceKey, 'en')}${suffix}`,
+        ru: `${BASE_URL}${buildServicePath(serviceKey, 'ru')}${suffix}`,
       }
     : sameUrlForAllLangs
     ? { he: sameUrl, fr: sameUrl, en: sameUrl, ru: sameUrl }
@@ -55,7 +59,7 @@ export default function SEO({ title, description, canonicalPath, image, noindex 
   // Canonical URL reflects the current language version
   let canonical;
   if (serviceKey) {
-    canonical = `${BASE_URL}${buildServicePath(serviceKey, currentLanguage)}`;
+    canonical = `${BASE_URL}${buildServicePath(serviceKey, currentLanguage)}${suffix}`;
   } else if (sameUrlForAllLangs) {
     // One URL for every language (e.g. /provider/:id): canonical must match the hreflang set,
     // otherwise a non-Hebrew render points at /fr/... while hreflang says /...

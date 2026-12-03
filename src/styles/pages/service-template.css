@@ -504,6 +504,8 @@
   background: var(--primary-600, #1d4ed8);
   color: #fff;
 }
+.card-vertical-info .text-card-chip.is-primary { font-weight: 800; }
+.card-vertical-info .text-card-chip.is-primary::before { content: '★ '; }
 .card-vertical-info .text-card-chip.is-more {
   background: transparent;
   color: var(--neutral-500, #64748b);

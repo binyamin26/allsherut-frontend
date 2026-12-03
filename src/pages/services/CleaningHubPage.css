@@ -35,3 +35,4 @@
 .cleaning-page .text-sub-desc { font-size: var(--text-base, 1rem); color: #475569; text-align: center; margin: 6px 0 0; }
 .cleaning-page .text-sub-nav { display: flex; justify-content: center; gap: 18px; flex-wrap: wrap; margin-top: 12px; }
 .cleaning-page .text-sub-link { font-size: var(--text-sm, .95rem); font-weight: 700; color: #1a5490; text-decoration: underline; }
+.cleaning-page .text-sub-rank { font-size: var(--text-sm, .95rem); color: #475569; text-align: center; margin: 0 0 14px; }
