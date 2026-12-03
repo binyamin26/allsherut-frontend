@@ -2851,6 +2851,8 @@
   "serviceForm.cleaning.company": "Компания",
   "serviceForm.cleaning.selfEmployed": "Самозанятый",
   "serviceForm.cleaning.cleaningCategories": "Категории уборки",
+  "serviceForm.cleaning.primaryTitle": "Мои основные специализации (до 3)",
+  "serviceForm.cleaning.primaryHint": "Из отмеченных выше услуг выберите те, которые действительно являются вашим основным занятием. Клиенты, ищущие эту услугу, увидят вас первыми. Остальные будут показаны как дополнительные услуги.",
   "serviceForm.cleaning.homeCleaning": "Домашняя уборка",
   "serviceForm.cleaning.officeCleaning": "Уборка офисов и зданий",
   "serviceForm.cleaning.specialCleaning": "Специальная уборка",

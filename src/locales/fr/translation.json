@@ -2874,6 +2874,8 @@
   "serviceForm.cleaning.company": "Entreprise",
   "serviceForm.cleaning.selfEmployed": "Indépendant",
   "serviceForm.cleaning.cleaningCategories": "Catégories de nettoyage",
+  "serviceForm.cleaning.primaryTitle": "Mes spécialités principales (3 maximum)",
+  "serviceForm.cleaning.primaryHint": "Parmi les prestations cochées ci-dessus, choisissez celles qui sont vraiment votre métier. Les clients qui cherchent cette prestation vous verront en premier. Les autres restent affichées comme services complémentaires.",
   "serviceForm.cleaning.homeCleaning": "Nettoyage domestique",
   "serviceForm.cleaning.officeCleaning": "Nettoyage bureaux & bâtiments",
   "serviceForm.cleaning.specialCleaning": "Nettoyage spécial",

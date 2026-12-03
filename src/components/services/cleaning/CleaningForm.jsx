@@ -2,6 +2,7 @@ import React from 'react';
 import { useLanguage } from '../../../context/LanguageContext';
 import CustomDropdown from '../../common/CustomDropdown';
 import LanguagesCheckboxGroup from '../common/LanguagesCheckboxGroup';
+import CleaningPrimarySelector from './CleaningPrimarySelector';
 
 const CleaningForm = ({ serviceDetails, errors, handleServiceDetailsChange, handleExclusiveCheckbox }) => {
     const { t } = useLanguage();
@@ -165,6 +166,11 @@ const CleaningForm = ({ serviceDetails, errors, handleServiceDetailsChange, hand
 </div>
           </div>
           
+          <CleaningPrimarySelector
+            serviceDetails={serviceDetails}
+            onChange={(list) => handleServiceDetailsChange('cleaningPrimary', list)}
+          />
+
           {errors['serviceDetails.cleaningTypes'] && <span className="error-text">{errors['serviceDetails.cleaningTypes']}</span>}
         </div>
 

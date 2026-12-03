@@ -4,8 +4,11 @@ import { Phone, MapPin } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import CallLeadModal from '../modals/CallLeadModal';
 import { normalizeSportsSubjects, localizedSportName } from '../../utils/sportsSubjects';
+import { translateFromMultipleCategories } from '../../utils/translationMapper';
 
 const MAX_ACTIVITIES_ON_CARD = 3;
+const MAX_CLEANING_ON_CARD = 3;
+const CLEANING_CATEGORIES = ['cleaningHome', 'cleaningOffice', 'cleaningSpecial', 'cleaningAdditional'];
 
 const AVATAR_GRADIENTS = [
   'linear-gradient(145deg, #2563EB 0%, #1E3A8A 100%)',
@@ -52,7 +55,7 @@ const hasBlackCornersLightCenter = (img) => {
   }
 };
 
-const ProviderCard = ({ provider, onOpenReviewModal }) => {
+const ProviderCard = ({ provider, onOpenReviewModal, highlightValues }) => {
   const navigate = useNavigate();
   const { t, isRTL, currentLanguage } = useLanguage();
   const [callModal, setCallModal] = useState({ open: false, action: 'call' });
@@ -125,6 +128,22 @@ console.log("ID:", provider.id, "Image calculée:", imageUrl);
   };
   const sportsActivities = getSportsActivities();
 
+  // Ménage : prestations proposées, affichées sur la carte pour que le client voie ce que fait le prestataire.
+  // highlightValues = prestations recherchées par le client (filtre actif) : elles passent en premier et sont mises en avant.
+  const getCleaningTypes = () => {
+    if ((provider.serviceType || provider.service_type) !== 'cleaning') return [];
+    let types = provider.service_details?.cleaningTypes;
+    if (typeof types === 'string') { try { types = JSON.parse(types); } catch (e) { types = []; } }
+    if (!Array.isArray(types)) return [];
+    const wanted = new Set(
+      (Array.isArray(highlightValues) ? highlightValues : String(highlightValues || '').split(',')).map(v => String(v).trim()).filter(Boolean)
+    );
+    const items = [...new Set(types.map(v => String(v).trim()).filter(Boolean))]
+      .map(value => ({ value, match: wanted.has(value), label: translateFromMultipleCategories(value, CLEANING_CATEGORIES, t) }));
+    return items.sort((a, b) => Number(b.match) - Number(a.match));
+  };
+  const cleaningTypes = getCleaningTypes();
+
  return (
   <>
   <div
@@ -196,6 +215,16 @@ console.log("ID:", provider.id, "Image calculée:", imageUrl);
           <div className="text-card-activities" title={sportsActivities.join(', ')}>
             {sportsActivities.slice(0, MAX_ACTIVITIES_ON_CARD).join(' · ')}
             {sportsActivities.length > MAX_ACTIVITIES_ON_CARD && ` +${sportsActivities.length - MAX_ACTIVITIES_ON_CARD}`}
+          </div>
+        )}
+        {cleaningTypes.length > 0 && (
+          <div className="text-card-chips" title={cleaningTypes.map(c => c.label).join(', ')}>
+            {cleaningTypes.slice(0, MAX_CLEANING_ON_CARD).map(c => (
+              <span key={c.value} className={`text-card-chip ${c.match ? 'is-match' : ''}`}>{c.label}</span>
+            ))}
+            {cleaningTypes.length > MAX_CLEANING_ON_CARD && (
+              <span className="text-card-chip is-more">+{cleaningTypes.length - MAX_CLEANING_ON_CARD}</span>
+            )}
           </div>
         )}
         <div className="rating-stars">

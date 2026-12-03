@@ -209,6 +209,9 @@ const fieldToMultipleCategories = {
                'glassWorkTypes', 'locksmithWorkTypes', 'metalworkWorkTypes'],
 };
 
+import CleaningPrimarySelector from '../services/cleaning/CleaningPrimarySelector';
+import { getCleaningPrimary } from '../../utils/cleaningPrimary';
+
 const ServiceDetailsEditor = ({
   serviceType,
   serviceDetails,
@@ -713,13 +716,29 @@ if (field.type === 'select') {
           .filter(field => !excludeFields.includes(field.name))
           .filter(field => !field.visibleWhen || (serviceDetails?.[field.visibleWhen.field] || []).includes(field.visibleWhen.value))
           .map(field => (
+          <React.Fragment key={field.name}>
           <div
-            key={field.name}
             className={`professional-item ${field.type === 'json-array' || field.type === 'checkbox' || field.type === 'radio' || (serviceType === 'tutoring' && field.name === 'subjects') ? 'full-width' : ''}`}
           >
             <label>{t(field.label)}:</label>
             {renderField(field)}
           </div>
+          {serviceType === 'cleaning' && field.name === 'cleaningTypes' && (isEditMode ? (
+            <div className="professional-item full-width">
+              <CleaningPrimarySelector
+                serviceDetails={serviceDetails}
+                onChange={(list) => onFieldChange('cleaningPrimary', list)}
+              />
+            </div>
+          ) : getCleaningPrimary(serviceDetails).length > 0 && (
+            <div className="professional-item full-width">
+              <label>{t('serviceForm.cleaning.primaryTitle')}:</label>
+              <div className="tags-list">
+                {translateFieldArray('cleaningTypes', getCleaningPrimary(serviceDetails))}
+              </div>
+            </div>
+          ))}
+          </React.Fragment>
         ))}
       </div>
     </div>

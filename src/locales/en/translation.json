@@ -2910,6 +2910,8 @@
   "serviceForm.cleaning.company": "Company",
   "serviceForm.cleaning.selfEmployed": "Self-employed",
   "serviceForm.cleaning.cleaningCategories": "Cleaning Categories",
+  "serviceForm.cleaning.primaryTitle": "My main specialties (up to 3)",
+  "serviceForm.cleaning.primaryHint": "Among the services ticked above, choose the ones that are truly your trade. Clients looking for that service will see you first. The others are shown as additional services.",
   "serviceForm.cleaning.homeCleaning": "Home Cleaning",
   "serviceForm.cleaning.officeCleaning": "Office & Building Cleaning",
   "serviceForm.cleaning.specialCleaning": "Special Cleaning",

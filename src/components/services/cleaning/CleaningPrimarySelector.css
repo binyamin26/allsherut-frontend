@@ -1,0 +1,4 @@
+/* Les noms de classe contiennent "text-" pour échapper à la règle de l'AccessibilityWidget. */
+.text-cleaning-primary { margin-top: 18px; padding-top: 14px; border-top: 1px dashed #cbd5e1; }
+.text-cleaning-primary-hint { margin: 4px 0 10px; font-size: var(--text-sm, 0.9rem); line-height: 1.45; color: #64748b; }
+.text-cleaning-primary .checkbox-item.is-disabled { opacity: 0.5; cursor: not-allowed; }

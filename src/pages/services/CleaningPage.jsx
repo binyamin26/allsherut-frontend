@@ -192,6 +192,7 @@ useEffect(() => {
     key={provider.id}
     provider={provider}
     onOpenReviewModal={handleOpenReviewModal}
+    highlightValues={activeFilters.cleaningTypes}
   />
 ))}
             </div>

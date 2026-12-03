@@ -2153,6 +2153,8 @@
   "serviceForm.cleaning.company": "חברה",
   "serviceForm.cleaning.selfEmployed": "עצמאי",
   "serviceForm.cleaning.cleaningCategories": "קטגוריות ניקיון",
+  "serviceForm.cleaning.primaryTitle": "ההתמחויות העיקריות שלי (עד 3)",
+  "serviceForm.cleaning.primaryHint": "מתוך השירותים שסימנתם למעלה, בחרו את אלה שהם באמת העיסוק שלכם. לקוחות שמחפשים שירות זה יראו אתכם ראשונים. שאר השירותים יוצגו כשירותים משלימים.",
   "serviceForm.cleaning.homeCleaning": "ניקיון ביתי",
   "serviceForm.cleaning.officeCleaning": "ניקיון משרדים ומבנים",
   "serviceForm.cleaning.specialCleaning": "ניקיון מיוחד",
