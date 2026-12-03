@@ -1,6 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
-import { Copy, Check, ExternalLink, Loader2, ChevronDown, ChevronUp } from 'lucide-react';
-import AdminProviderLeads from './AdminProviderLeads';
+import { Copy, Check, ExternalLink, Loader2 } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 
 // Vue admin : lien « laisser un avis » de chaque prestataire.
@@ -13,7 +12,6 @@ const AdminReviewLinks = ({ apiCall }) => {
   const [error, setError] = useState(false);
   const [q, setQ] = useState('');
   const [copiedId, setCopiedId] = useState(null);
-  const [openId, setOpenId] = useState(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -88,13 +86,8 @@ const AdminReviewLinks = ({ apiCall }) => {
                   <a className="ad-text-btn ad-btn-call" href={p.link} target="_blank" rel="noopener noreferrer">
                     <ExternalLink size={14} /> {t('adminLeads.linksOpen')}
                   </a>
-                  <button type="button" className="ad-text-btn ad-btn-wa" aria-expanded={openId === p.id}
-                    onClick={() => setOpenId((c) => (c === p.id ? null : p.id))}>
-                    {openId === p.id ? <ChevronUp size={14} /> : <ChevronDown size={14} />} {openId === p.id ? t('adminLeads.linksLeadsHide') : t('adminLeads.linksLeads')}
-                  </button>
                 </div>
               </div>
-              {openId === p.id && <AdminProviderLeads providerId={p.id} apiCall={apiCall} />}
             </article>
           ))}
         </div>

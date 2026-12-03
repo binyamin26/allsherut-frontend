@@ -317,3 +317,19 @@
   .ad-lead-foot { justify-content: stretch; }
   .ad-lead-foot .ad-btn-save { width: 100%; justify-content: center; }
 }
+
+/* Anciens clients à rappeler (AdminCallbacks) */
+.ad-cb-form { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; align-items: center; margin-bottom: 14px; }
+.ad-cb-status-row { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); margin-bottom: 10px; }
+.ad-cb-s-to_call.is-on { background: #1a5490; border-color: #1a5490; color: #fff; }
+.ad-cb-s-no_answer.is-on { background: #d97706; border-color: #d97706; color: #fff; }
+.ad-cb-s-call_later.is-on { background: #7c3aed; border-color: #7c3aed; color: #fff; }
+.ad-cb-s-wrong_number.is-on { background: #64748b; border-color: #64748b; color: #fff; }
+.ad-cb-s-refused.is-on { background: #dc2626; border-color: #dc2626; color: #fff; }
+.ad-cb-foot { justify-content: space-between; }
+.ad-cb-done { background: #fff; border-color: #fca5a5; color: #dc2626; cursor: pointer; font-family: inherit; }
+.ad-cb-done:hover:not(:disabled) { background: #fef2f2; }
+@media (max-width: 640px) {
+  .ad-cb-form { grid-template-columns: 1fr; }
+  .ad-cb-status-row { grid-template-columns: 1fr 1fr; }
+}

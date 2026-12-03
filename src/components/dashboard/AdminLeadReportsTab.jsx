@@ -3,6 +3,7 @@ import { ClipboardCheck, AlertTriangle, TrendingUp, Inbox, MessageCircle, Phone,
 import { useLanguage } from '../../context/LanguageContext';
 import AdminReviewLinks from './AdminReviewLinks';
 import AdminLeadsByProvider from './AdminLeadsByProvider';
+import AdminCallbacks from './AdminCallbacks';
 import '../../styles/pages/admin-leads.css';
 
 // Vue admin : comptes rendus des leads, prestataire par prestataire.
@@ -30,7 +31,7 @@ const AdminLeadReportsTab = ({ apiCall }) => {
   const [filter, setFilter] = useState('overdue'); // all | overdue | ok
 
   // Raisons des leads non aboutis (notées par l'admin après avoir rappelé le client)
-  const [view, setView] = useState('providers'); // providers | reasons | links | leads
+  const [view, setView] = useState('providers'); // providers | reasons | links | leads | callbacks
   const [leads, setLeads] = useState(null);
   const [leadsError, setLeadsError] = useState(false);
   const [reasonFilter, setReasonFilter] = useState('todo'); // todo | done | all
@@ -148,10 +149,15 @@ const AdminLeadReportsTab = ({ apiCall }) => {
           className={`ad-text-chip ${view === 'leads' ? 'is-active' : ''}`} onClick={() => setView('leads')}>
           {t('adminLeads.viewLeads')}
         </button>
+        <button type="button" role="tab" aria-selected={view === 'callbacks'}
+          className={`ad-text-chip ${view === 'callbacks' ? 'is-active' : ''}`} onClick={() => setView('callbacks')}>
+          {t('adminLeads.viewCallbacks')}
+        </button>
       </div>
 
       {view === 'links' && <AdminReviewLinks apiCall={apiCall} />}
       {view === 'leads' && <AdminLeadsByProvider apiCall={apiCall} />}
+      {view === 'callbacks' && <AdminCallbacks apiCall={apiCall} />}
 
       {view === 'reasons' && (
         <div className="ad-reasons">
