@@ -97,10 +97,7 @@ const CleaningHubPage = () => {
         {GROUPS.map((group) => (
           <section key={group.key} className="text-hub-section">
             <h2 className="text-hub-section-title">{t(`cleaningHub.group.${group.key}`)}</h2>
-            <div
-              className={`text-hub-grid${group.key === 'home' && PHOTOS.home ? ' is-bento' : ''}`}
-              style={{ '--hub-cols': group.key === 'home' && PHOTOS.home ? 4 : group.slugs.length }}
-            >
+            <div className={`text-hub-grid${group.slugs.some((s) => PHOTOS[s]) ? ' has-photos' : ''}`} style={{ '--hub-cols': group.slugs.length }}>
               {group.slugs.map((slug) => {
                 const sub = bySlug[slug];
                 const Icon = ICONS[sub.icon] || Sparkles;
@@ -110,25 +107,31 @@ const CleaningHubPage = () => {
                   <Link
                     key={slug}
                     to={`${basePath}/${slug}`}
-                    className={`text-hub-card${PHOTOS[slug] ? ' has-photo' : ''}`}
+                    className={`text-hub-card${PHOTOS[slug] ? ' is-photo' : ''}`}
                     style={{ '--hub-c1': c1, '--hub-c2': c2 }}
                   >
-                    <span className="text-hub-head">
-                      <span className="text-hub-icon"><Icon size={28} strokeWidth={2} /></span>
-                      <span className="text-hub-card-name">{t(`cleaningHub.${slug}.name`)}</span>
-                      <span className="text-hub-card-desc">{t(`cleaningHub.${slug}.desc`)}</span>
-                    </span>
-                    {PHOTOS[slug] && (
-                      <span className="text-hub-photo-wrap">
-                        <img className="text-hub-photo" src={PHOTOS[slug]} alt="" width="900" height="1200" loading="lazy" decoding="async" />
-                      </span>
+                    {PHOTOS[slug] ? (
+                      <>
+                        <span className="text-hub-photo-wrap">
+                          <img className="text-hub-photo" src={PHOTOS[slug]} alt="" width="900" height="1200" loading="lazy" decoding="async" />
+                        </span>
+                        <span className="text-hub-photo-title">{t(`cleaningHub.${slug}.name`)}</span>
+                      </>
+                    ) : (
+                      <>
+                        <span className="text-hub-head">
+                          <span className="text-hub-icon"><Icon size={28} strokeWidth={2} /></span>
+                          <span className="text-hub-card-name">{t(`cleaningHub.${slug}.name`)}</span>
+                          <span className="text-hub-card-desc">{t(`cleaningHub.${slug}.desc`)}</span>
+                        </span>
+                        <span className="text-hub-card-foot">
+                          {n > 0
+                            ? <span className="text-hub-count">{t('cleaningHub.count', { n })}</span>
+                            : <span className={`text-hub-count ${n === undefined ? 'is-loading' : 'is-empty'}`}>&nbsp;</span>}
+                          <span className="text-hub-go"><Arrow size={18} /></span>
+                        </span>
+                      </>
                     )}
-                    <span className="text-hub-card-foot">
-                      {n > 0
-                        ? <span className="text-hub-count">{t('cleaningHub.count', { n })}</span>
-                        : <span className={`text-hub-count ${n === undefined ? 'is-loading' : 'is-empty'}`}>&nbsp;</span>}
-                      <span className="text-hub-go"><Arrow size={18} /></span>
-                    </span>
                   </Link>
                 );
               })}
