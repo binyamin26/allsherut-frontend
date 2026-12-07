@@ -25,7 +25,11 @@ const TONES = {
 };
 
 // Photo de fond des cartes (public/images/menage/<slug>.jpg). Une carte sans photo garde l'affichage couleur.
-const PHOTOS = { home: '/images/menage/home.jpg' };
+const PHOTOS = {
+  home: '/images/menage/home.jpg',
+  sofas: '/images/menage/sofas.jpg',
+  'post-renovation': '/images/menage/post-renovation.jpg',
+};
 
 // Sections : pour le logement / bureaux, immeubles et le reste.
 const GROUPS = [
