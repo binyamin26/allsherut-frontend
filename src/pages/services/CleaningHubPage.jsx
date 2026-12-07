@@ -24,6 +24,9 @@ const TONES = {
   other: ['#f472b6', '#db2777'],
 };
 
+// Photo de fond des cartes (public/images/menage/<slug>.jpg). Une carte sans photo garde l'affichage couleur.
+const PHOTOS = { home: '/images/menage/home.jpg' };
+
 // Sections : pour le logement / bureaux, immeubles et le reste.
 const GROUPS = [
   { key: 'home', slugs: ['home', 'sofas', 'carpets', 'post-renovation', 'windows'] },
@@ -104,9 +107,12 @@ const CleaningHubPage = () => {
                   <Link
                     key={slug}
                     to={`${basePath}/${slug}`}
-                    className="text-hub-card"
+                    className={`text-hub-card${PHOTOS[slug] ? ' has-photo' : ''}`}
                     style={{ '--hub-c1': c1, '--hub-c2': c2 }}
                   >
+                    {PHOTOS[slug] && (
+                      <img className="text-hub-photo" src={PHOTOS[slug]} alt="" width="900" height="600" loading="lazy" decoding="async" />
+                    )}
                     <span className="text-hub-icon"><Icon size={28} strokeWidth={2} /></span>
                     <span className="text-hub-card-name">{t(`cleaningHub.${slug}.name`)}</span>
                     <span className="text-hub-card-desc">{t(`cleaningHub.${slug}.desc`)}</span>
