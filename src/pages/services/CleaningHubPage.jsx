@@ -97,7 +97,10 @@ const CleaningHubPage = () => {
         {GROUPS.map((group) => (
           <section key={group.key} className="text-hub-section">
             <h2 className="text-hub-section-title">{t(`cleaningHub.group.${group.key}`)}</h2>
-            <div className="text-hub-grid" style={{ '--hub-cols': group.slugs.length }}>
+            <div
+              className={`text-hub-grid${group.key === 'home' && PHOTOS.home ? ' is-bento' : ''}`}
+              style={{ '--hub-cols': group.key === 'home' && PHOTOS.home ? 4 : group.slugs.length }}
+            >
               {group.slugs.map((slug) => {
                 const sub = bySlug[slug];
                 const Icon = ICONS[sub.icon] || Sparkles;

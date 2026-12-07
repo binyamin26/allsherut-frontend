@@ -103,6 +103,14 @@
 .cleaning-hub .text-hub-card.has-photo .text-hub-count { background: rgba(255, 255, 255, .95); box-shadow: 0 2px 8px rgba(15, 40, 70, .18); }
 .cleaning-hub .text-hub-card.has-photo .text-hub-go { background: rgba(255, 255, 255, .95); color: var(--hub-c2); box-shadow: 0 2px 8px rgba(15, 40, 70, .18); }
 
+/* Mise en page « vedette » : grande carte photo à gauche/droite, les autres cartes compactes à côté */
+.cleaning-hub .text-hub-grid.is-bento > .text-hub-card.has-photo:first-child { grid-column: span 2; grid-row: span 2; flex-direction: row; }
+.cleaning-hub .is-bento > .has-photo:first-child .text-hub-head { flex: 1 1 50%; justify-content: center; padding: 28px 26px; gap: 10px; }
+.cleaning-hub .is-bento > .has-photo:first-child .text-hub-icon { width: 66px; height: 66px; border-radius: 20px; }
+.cleaning-hub .is-bento > .has-photo:first-child .text-hub-card-name { font-size: var(--text-2xl, 1.6rem); }
+.cleaning-hub .is-bento > .has-photo:first-child .text-hub-card-desc { font-size: var(--text-base, 1rem); }
+.cleaning-hub .is-bento > .has-photo:first-child .text-hub-photo-wrap { flex: 1 1 50%; min-height: 100%; }
+
 /* ── Bloc final ── */
 .cleaning-hub .text-hub-cta {
   max-width: 1040px; margin: 44px auto 0; width: calc(100% - 40px);
@@ -124,6 +132,8 @@
 /* ── Tablette ── */
 @media (max-width: 1023px) {
   .cleaning-hub .text-hub-grid { grid-template-columns: repeat(3, 1fr); }
+  .cleaning-hub .text-hub-grid.is-bento { grid-template-columns: repeat(2, 1fr); }
+  .cleaning-hub .text-hub-grid.is-bento > .text-hub-card.has-photo:first-child { grid-row: auto; min-height: 300px; }
 }
 
 /* ── Mobile ── */
@@ -137,6 +147,11 @@
   .cleaning-hub .text-hub-icon { width: 48px; height: 48px; border-radius: 15px; }
   .cleaning-hub .text-hub-card.has-photo .text-hub-head { padding: 16px 14px 12px; }
   .cleaning-hub .text-hub-photo-wrap { min-height: 170px; }
+  .cleaning-hub .text-hub-grid.is-bento > .text-hub-card.has-photo:first-child { grid-column: 1 / -1; flex-direction: column; min-height: 0; }
+  .cleaning-hub .is-bento > .has-photo:first-child .text-hub-head { flex: 0 0 auto; padding: 18px 16px 12px; }
+  .cleaning-hub .is-bento > .has-photo:first-child .text-hub-icon { width: 52px; height: 52px; border-radius: 16px; }
+  .cleaning-hub .is-bento > .has-photo:first-child .text-hub-card-name { font-size: var(--text-xl, 1.3rem); }
+  .cleaning-hub .is-bento > .has-photo:first-child .text-hub-photo-wrap { min-height: 240px; }
   .cleaning-hub .text-hub-cta { padding: 22px 20px; }
   .cleaning-hub .text-hub-cta-btn { width: 100%; justify-content: center; }
 }
