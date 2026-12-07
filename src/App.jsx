@@ -37,6 +37,7 @@ const AdminVerifyProviderPage = lazyWithRetry(() => import('./pages/AdminVerifyP
 const AdminStatsPage = lazyWithRetry(() => import('./pages/AdminStatsPage'));
 // PAIEMENT DÉSACTIVÉ - RÉACTIVER QUAND SITE PAYANT
 // import BillingPage from './pages/BillingPage';
+const RegisterPage = lazyWithRetry(() => import('./pages/RegisterPage'));
 const HowItWorksPage = lazyWithRetry(() => import('./pages/HowItWorksPage'));
 // import PricingPage from './pages/PricingPage';
 const TermsOfService = lazyWithRetry(() => import('./pages/TermsOfService'));
@@ -301,6 +302,7 @@ function App() {
                 {/* PAIEMENT DÉSACTIVÉ - RÉACTIVER QUAND SITE PAYANT
                 <Route path="/billing" element={<BillingPage />} />
                 */}
+                <Route path="/register" element={<RegisterPage />} />
                 <Route path="/how-it-works" element={<HowItWorksPage />} />
                 {/* PAIEMENT DÉSACTIVÉ - RÉACTIVER QUAND SITE PAYANT
                 <Route path="/pricing" element={<PricingPage />} />
