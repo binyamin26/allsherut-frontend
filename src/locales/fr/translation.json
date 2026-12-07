@@ -579,7 +579,7 @@
   "filters.cleaning.buildings": "Immeubles",
   "filters.cleaning.educationalInstitutions": "Établissements scolaires",
   "filters.cleaning.factories": "Usines",
-  "filters.cleaning.highWindows": "Nettoyage vitres en hauteur",
+  "filters.cleaning.highWindows": "Nettoyage de vitres (y compris en hauteur)",
   "filters.cleaning.carpets": "Nettoyage tapis",
   "filters.cleaning.sofas": "Nettoyage canapés",
   "filters.cleaning.curtains": "Nettoyage rideaux",
@@ -4497,7 +4497,7 @@
   "cleaningHub.buildings.name": "Immeubles",
   "cleaningHub.buildings.desc": "Nettoyage d'immeubles",
   "cleaningHub.windows.name": "Vitres",
-  "cleaningHub.windows.desc": "Nettoyage de vitres en hauteur",
+  "cleaningHub.windows.desc": "Nettoyage de vitres, y compris en hauteur",
   "cleaningHub.other.name": "Autres services",
   "cleaningHub.other.desc": "Airbnb, haute pression, toitures, panneaux solaires, climatiseurs, voiture et plus"
 }

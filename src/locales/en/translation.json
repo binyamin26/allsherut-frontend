@@ -579,7 +579,7 @@
   "filters.cleaning.buildings": "Buildings",
   "filters.cleaning.educationalInstitutions": "Educational institutions",
   "filters.cleaning.factories": "Factories",
-  "filters.cleaning.highWindows": "High window cleaning",
+  "filters.cleaning.highWindows": "Window cleaning (including high-rise)",
   "filters.cleaning.carpets": "Carpet cleaning",
   "filters.cleaning.sofas": "Sofa cleaning",
   "filters.cleaning.curtains": "Curtain cleaning",
@@ -4385,7 +4385,7 @@
   "cleaningHub.buildings.name": "Buildings",
   "cleaningHub.buildings.desc": "Building cleaning",
   "cleaningHub.windows.name": "Windows",
-  "cleaningHub.windows.desc": "High window cleaning",
+  "cleaningHub.windows.desc": "Window cleaning, including high-rise",
   "cleaningHub.other.name": "Other services",
   "cleaningHub.other.desc": "Airbnb, pressure washing, roofs, solar panels, air conditioners, cars and more"
 }

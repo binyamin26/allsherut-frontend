@@ -23,7 +23,7 @@ const searchableServices = [
   { label: 'ניקיון בניינים', labelEn: 'Building cleaning', labelFr: 'Nettoyage immeubles', labelRu: 'Уборка зданий', href: '/services/cleaning', type: 'specialty' },
   { label: 'ניקיון מוסדות חינוך', labelEn: 'School cleaning', labelFr: 'Nettoyage établissements scolaires', labelRu: 'Уборка учебных заведений', href: '/services/cleaning', type: 'specialty' },
   { label: 'ניקיון מפעלים', labelEn: 'Factory cleaning', labelFr: 'Nettoyage usines', labelRu: 'Уборка заводов', href: '/services/cleaning', type: 'specialty' },
-  { label: 'ניקוי חלונות בגובה', labelEn: 'High-rise window cleaning', labelFr: 'Nettoyage vitres en hauteur', labelRu: 'Мытье окон на высоте', href: '/services/cleaning', type: 'specialty' },
+  { label: 'ניקוי חלונות (כולל בגובה)', labelEn: 'Window cleaning (including high-rise)', labelFr: 'Nettoyage de vitres (y compris en hauteur)', labelRu: 'Мойка окон (в том числе на высоте)', href: '/services/cleaning', type: 'specialty' },
   { label: 'ניקוי שטיחים', labelEn: 'Carpet cleaning', labelFr: 'Nettoyage tapis', labelRu: 'Чистка ковров', href: '/services/cleaning', type: 'specialty' },
   { label: 'ניקוי ספות', labelEn: 'Sofa cleaning', labelFr: 'Nettoyage canapés', labelRu: 'Чистка диванов', href: '/services/cleaning', type: 'specialty' },
   { label: 'ניקוי וילונות', labelEn: 'Curtain cleaning', labelFr: 'Nettoyage rideaux', labelRu: 'Чистка штор', href: '/services/cleaning', type: 'specialty' },

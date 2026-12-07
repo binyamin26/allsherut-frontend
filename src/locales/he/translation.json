@@ -550,7 +550,7 @@
   "filters.cleaning.buildings": "בניינים",
   "filters.cleaning.educationalInstitutions": "מוסדות חינוך",
   "filters.cleaning.factories": "מפעלים",
-  "filters.cleaning.highWindows": "ניקוי חלונות בגובה",
+  "filters.cleaning.highWindows": "ניקוי חלונות (כולל בגובה)",
   "filters.cleaning.carpets": "ניקוי שטיחים",
   "filters.cleaning.sofas": "ניקוי ספות",
   "filters.cleaning.curtains": "ניקוי וילונות",
@@ -4555,7 +4555,7 @@
   "cleaningHub.buildings.name": "בניינים",
   "cleaningHub.buildings.desc": "ניקיון בניינים",
   "cleaningHub.windows.name": "ניקוי חלונות",
-  "cleaningHub.windows.desc": "ניקוי חלונות בגובה",
+  "cleaningHub.windows.desc": "ניקוי חלונות וזכוכיות, כולל בגובה",
   "cleaningHub.other.name": "שירותים נוספים",
   "cleaningHub.other.desc": "Airbnb, ניקוי בלחץ מים, גגות, פאנלים סולאריים, מזגנים, רכב ועוד"
 }

@@ -578,7 +578,7 @@
   "filters.cleaning.buildings": "Здания",
   "filters.cleaning.educationalInstitutions": "Учебные заведения",
   "filters.cleaning.factories": "Заводы",
-  "filters.cleaning.highWindows": "Мойка окон на высоте",
+  "filters.cleaning.highWindows": "Мойка окон (в том числе на высоте)",
   "filters.cleaning.carpets": "Чистка ковров",
   "filters.cleaning.sofas": "Чистка диванов",
   "filters.cleaning.curtains": "Чистка штор",
@@ -4361,7 +4361,7 @@
   "cleaningHub.buildings.name": "Здания",
   "cleaningHub.buildings.desc": "Уборка зданий",
   "cleaningHub.windows.name": "Окна",
-  "cleaningHub.windows.desc": "Мытьё окон на высоте",
+  "cleaningHub.windows.desc": "Мытьё окон, в том числе на высоте",
   "cleaningHub.other.name": "Другие услуги",
   "cleaningHub.other.desc": "Airbnb, мойка под давлением, крыши, солнечные панели, кондиционеры, автомобили и другое"
 }
