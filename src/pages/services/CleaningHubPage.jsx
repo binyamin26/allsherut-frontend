@@ -110,12 +110,16 @@ const CleaningHubPage = () => {
                     className={`text-hub-card${PHOTOS[slug] ? ' has-photo' : ''}`}
                     style={{ '--hub-c1': c1, '--hub-c2': c2 }}
                   >
+                    <span className="text-hub-head">
+                      <span className="text-hub-icon"><Icon size={28} strokeWidth={2} /></span>
+                      <span className="text-hub-card-name">{t(`cleaningHub.${slug}.name`)}</span>
+                      <span className="text-hub-card-desc">{t(`cleaningHub.${slug}.desc`)}</span>
+                    </span>
                     {PHOTOS[slug] && (
-                      <img className="text-hub-photo" src={PHOTOS[slug]} alt="" width="900" height="600" loading="lazy" decoding="async" />
+                      <span className="text-hub-photo-wrap">
+                        <img className="text-hub-photo" src={PHOTOS[slug]} alt="" width="900" height="1200" loading="lazy" decoding="async" />
+                      </span>
                     )}
-                    <span className="text-hub-icon"><Icon size={28} strokeWidth={2} /></span>
-                    <span className="text-hub-card-name">{t(`cleaningHub.${slug}.name`)}</span>
-                    <span className="text-hub-card-desc">{t(`cleaningHub.${slug}.desc`)}</span>
                     <span className="text-hub-card-foot">
                       {n > 0
                         ? <span className="text-hub-count">{t('cleaningHub.count', { n })}</span>

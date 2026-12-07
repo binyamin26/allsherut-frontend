@@ -85,23 +85,23 @@
 .cleaning-hub .text-hub-card:hover .text-hub-go { background: linear-gradient(145deg, var(--hub-c1), var(--hub-c2)); color: #fff; transform: translateX(3px); }
 [dir="rtl"] .cleaning-hub .text-hub-card:hover .text-hub-go { transform: translateX(-3px); }
 
-/* Carte avec photo : photo plein cadre, dégradé sombre en bas, texte blanc par-dessus */
-.cleaning-hub .text-hub-card.has-photo { min-height: 270px; justify-content: flex-end; border-color: transparent; color: #fff; }
-.cleaning-hub .text-hub-card.has-photo::before { z-index: 2; }
-.cleaning-hub .text-hub-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; z-index: 0; transition: transform .4s ease; }
-.cleaning-hub .text-hub-card.has-photo:hover .text-hub-photo { transform: scale(1.06); }
-.cleaning-hub .text-hub-card.has-photo > :not(.text-hub-photo) { position: relative; z-index: 1; }
-.cleaning-hub .text-hub-card.has-photo::after {
-  content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
-  background: linear-gradient(180deg, rgba(8, 25, 48, 0) 25%, rgba(8, 25, 48, .55) 60%, rgba(8, 25, 48, .9) 100%);
+/* Texte regroupé en tête de carte (même rendu qu'avant pour les cartes sans photo) */
+.cleaning-hub .text-hub-head { display: flex; flex-direction: column; gap: 6px; flex: 1; }
+
+/* Carte avec photo : texte au-dessus, photo entièrement visible en dessous (puces compteur/flèche posées sur le bas de la photo) */
+.cleaning-hub .text-hub-card.has-photo { padding: 0; }
+.cleaning-hub .text-hub-card.has-photo .text-hub-head { flex: 0 0 auto; padding: 22px 20px 14px; }
+.cleaning-hub .text-hub-photo-wrap { position: relative; display: block; flex: 1 1 auto; min-height: 210px; overflow: hidden; background: #e8eef5; }
+.cleaning-hub .text-hub-photo-wrap::after {
+  content: ''; position: absolute; inset-inline: 0; bottom: 0; height: 70px; pointer-events: none;
+  background: linear-gradient(180deg, rgba(15, 40, 70, 0), rgba(15, 40, 70, .28));
 }
-.cleaning-hub .text-hub-card.has-photo .text-hub-icon { width: 42px; height: 42px; border-radius: 13px; margin-bottom: 4px; }
-.cleaning-hub .text-hub-card.has-photo .text-hub-card-name { color: #fff; text-shadow: 0 1px 6px rgba(0, 0, 0, .4); }
-.cleaning-hub .text-hub-card.has-photo .text-hub-card-desc { color: rgba(255, 255, 255, .9); flex: 0 0 auto; }
-.cleaning-hub .text-hub-card.has-photo .text-hub-count { background: rgba(255, 255, 255, .92); }
-.cleaning-hub .text-hub-card.has-photo .text-hub-go { background: rgba(255, 255, 255, .22); color: #fff; }
-.cleaning-hub .text-hub-card.has-photo > .text-hub-icon, .cleaning-hub .text-hub-card.has-photo > .text-hub-card-name,
-.cleaning-hub .text-hub-card.has-photo > .text-hub-card-desc, .cleaning-hub .text-hub-card.has-photo > .text-hub-card-foot { z-index: 3; }
+.cleaning-hub .text-hub-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 38%; display: block; transition: transform .5s ease; }
+.cleaning-hub .text-hub-card.has-photo:hover .text-hub-photo { transform: scale(1.05); }
+.cleaning-hub .text-hub-card.has-photo .text-hub-card-desc { flex: 0 0 auto; }
+.cleaning-hub .text-hub-card.has-photo .text-hub-card-foot { position: absolute; z-index: 2; inset-inline: 12px; bottom: 12px; margin: 0; }
+.cleaning-hub .text-hub-card.has-photo .text-hub-count { background: rgba(255, 255, 255, .95); box-shadow: 0 2px 8px rgba(15, 40, 70, .18); }
+.cleaning-hub .text-hub-card.has-photo .text-hub-go { background: rgba(255, 255, 255, .95); color: var(--hub-c2); box-shadow: 0 2px 8px rgba(15, 40, 70, .18); }
 
 /* ── Bloc final ── */
 .cleaning-hub .text-hub-cta {
@@ -135,8 +135,8 @@
   .cleaning-hub .text-hub-grid { grid-template-columns: 1fr 1fr; gap: 12px; }
   .cleaning-hub .text-hub-card { padding: 16px 14px 12px; border-radius: 18px; }
   .cleaning-hub .text-hub-icon { width: 48px; height: 48px; border-radius: 15px; }
-  .cleaning-hub .text-hub-card.has-photo { min-height: 220px; }
-  .cleaning-hub .text-hub-card.has-photo .text-hub-icon { width: 38px; height: 38px; border-radius: 12px; }
+  .cleaning-hub .text-hub-card.has-photo .text-hub-head { padding: 16px 14px 12px; }
+  .cleaning-hub .text-hub-photo-wrap { min-height: 170px; }
   .cleaning-hub .text-hub-cta { padding: 22px 20px; }
   .cleaning-hub .text-hub-cta-btn { width: 100%; justify-content: center; }
 }
