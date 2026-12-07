@@ -28,6 +28,7 @@ const TONES = {
 const PHOTOS = {
   home: '/images/menage/home.jpg',
   sofas: '/images/menage/sofas.jpg',
+  carpets: '/images/menage/carpets.jpg',
   'post-renovation': '/images/menage/post-renovation.jpg',
 };
 
