@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { ArrowLeft, ArrowRight, MousePointerClick, Star, PhoneCall } from 'lucide-react';
 import SEO from '../../components/common/SEO';
 import ServiceBreadcrumb from '../../components/services/ServiceBreadcrumb';
 import { useLanguage } from '../../context/LanguageContext';
@@ -33,7 +33,11 @@ const CleaningHubPage = () => {
   const Arrow = isRTL ? ArrowLeft : ArrowRight;
   const basePath = buildServicePath('cleaning', currentLanguage);
 
-  const steps = [t('cleaningHub.step1'), t('cleaningHub.step2'), t('cleaningHub.step3')];
+  const steps = [
+    { Icon: MousePointerClick, label: t('cleaningHub.step1') },
+    { Icon: Star, label: t('cleaningHub.step2') },
+    { Icon: PhoneCall, label: t('cleaningHub.step3') },
+  ];
 
   return (
     <div className="service-page cleaning-hub">
@@ -46,21 +50,19 @@ const CleaningHubPage = () => {
 
       <div className="text-hub-hero">
         <div className="text-hub-hero-inner">
-          <div className="text-hub-hero-copy">
-            <h1 className="text-hub-title">{t('cleaningHub.title')}</h1>
-            <p className="text-hub-subtitle">{t('cleaningHub.subtitle')}</p>
-            <ol className="text-hub-steps">
-              {steps.map((label, i) => (
-                <li key={i} className="text-hub-step">
+          <h1 className="text-hub-title">{t('cleaningHub.title')}</h1>
+          <p className="text-hub-subtitle">{t('cleaningHub.subtitle')}</p>
+          <ol className="text-hub-steps">
+            {steps.map(({ Icon, label }, i) => (
+              <li key={i} className="text-hub-step">
+                <span className="text-hub-step-icon">
+                  <Icon size={24} strokeWidth={1.8} />
                   <span className="text-hub-step-num">{i + 1}</span>
-                  <span className="text-hub-step-label">{label}</span>
-                </li>
-              ))}
-            </ol>
-          </div>
-          <div className="text-hub-hero-media" aria-hidden="true">
-            <img src="/images/kit-nettoyage-bleu-lumineux.png" alt="" width="360" height="360" />
-          </div>
+                </span>
+                <span className="text-hub-step-label">{label}</span>
+              </li>
+            ))}
+          </ol>
         </div>
       </div>
 
