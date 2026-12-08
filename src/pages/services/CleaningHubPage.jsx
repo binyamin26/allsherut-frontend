@@ -30,6 +30,7 @@ const PHOTOS = {
   sofas: '/images/menage/sofas.jpg',
   carpets: '/images/menage/carpets.jpg',
   'post-renovation': '/images/menage/post-renovation.jpg',
+  windows: '/images/menage/windows.jpg',
 };
 
 // Sections : logement (mosaïque) et bureaux / immeubles / reste (cartes larges).
