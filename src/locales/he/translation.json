@@ -3125,8 +3125,8 @@
   "services.cleaning.card1Desc": "תחזוקה שוטפת, ניקיון פסח או ניקיון אחרי שיפוץ.",
   "services.cleaning.card2Title": "ניקיון מקצועי למוסדות",
   "services.cleaning.card2Desc": "משרדים, חנויות, בניינים, מוסדות חינוך או מפעלים - אצל ספקים המתמחים במקומות מסוג זה.",
-  "services.cleaning.card3Title": "חלונות, מזגנים וגגות",
-  "services.cleaning.card3Desc": "ניקוי חלונות, ניקוי מזגן או ניקיון גגות רעפים, בהתאם לשירותים המוצעים.",
+  "services.cleaning.card3Title": "חלונות וגגות",
+  "services.cleaning.card3Desc": "ניקוי חלונות או ניקיון גגות רעפים, בהתאם לשירותים המוצעים.",
   "services.cleaning.card4Title": "שטיחים, ספות ווילונות",
   "services.cleaning.card4Desc": "ניקוי יסודי של שטיחים, ספות או וילונות בבית.",
   "services.cleaning.card5Title": "ניקיון אחרי נזק",
@@ -4557,5 +4557,5 @@
   "cleaningHub.windows.name": "ניקוי חלונות",
   "cleaningHub.windows.desc": "ניקוי חלונות וזכוכיות, כולל בגובה",
   "cleaningHub.other.name": "שירותים נוספים",
-  "cleaningHub.other.desc": "Airbnb, ניקוי בלחץ מים, גגות, פאנלים סולאריים, מזגנים, רכב ועוד"
+  "cleaningHub.other.desc": "Airbnb, ניקוי בלחץ מים, גגות, פאנלים סולאריים, רכב ועוד"
 }

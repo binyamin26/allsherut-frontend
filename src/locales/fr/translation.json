@@ -1834,8 +1834,8 @@
   "services.cleaning.card1Desc": "Entretien courant, ménage de Pessah ou nettoyage après travaux.",
   "services.cleaning.card2Title": "Nettoyage professionnel",
   "services.cleaning.card2Desc": "Bureaux, commerces, immeubles, écoles ou usines — pour les prestataires spécialisés dans ce type de lieux.",
-  "services.cleaning.card3Title": "Vitres, climatiseurs et toitures",
-  "services.cleaning.card3Desc": "Nettoyage de vitres, de climatiseurs ou de toits en tuiles, selon les services proposés.",
+  "services.cleaning.card3Title": "Vitres et toitures",
+  "services.cleaning.card3Desc": "Nettoyage de vitres ou de toits en tuiles, selon les services proposés.",
   "services.cleaning.card4Title": "Tapis, canapés et rideaux",
   "services.cleaning.card4Desc": "Nettoyage en profondeur de tapis, canapés ou rideaux à domicile.",
   "services.cleaning.card5Title": "Nettoyage après sinistre",
@@ -4499,5 +4499,5 @@
   "cleaningHub.windows.name": "Vitres",
   "cleaningHub.windows.desc": "Nettoyage de vitres, y compris en hauteur",
   "cleaningHub.other.name": "Autres services",
-  "cleaningHub.other.desc": "Airbnb, haute pression, toitures, panneaux solaires, climatiseurs, voiture et plus"
+  "cleaningHub.other.desc": "Airbnb, haute pression, toitures, panneaux solaires, voiture et plus"
 }

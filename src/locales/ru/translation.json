@@ -1811,8 +1811,8 @@
   "services.cleaning.card1Desc": "Обычная уборка, уборка перед Песахом или уборка после ремонта.",
   "services.cleaning.card2Title": "Профессиональная уборка помещений",
   "services.cleaning.card2Desc": "Офисы, магазины, жилые дома, школы или производственные помещения — для исполнителей, специализирующихся на таких объектах.",
-  "services.cleaning.card3Title": "Окна, кондиционеры и крыши",
-  "services.cleaning.card3Desc": "Мытьё окон, чистка кондиционеров или черепичных крыш — в зависимости от набора услуг.",
+  "services.cleaning.card3Title": "Окна и крыши",
+  "services.cleaning.card3Desc": "Мытьё окон или черепичных крыш — в зависимости от набора услуг.",
   "services.cleaning.card4Title": "Ковры, диваны и шторы",
   "services.cleaning.card4Desc": "Глубокая чистка ковров, диванов или штор на дому.",
   "services.cleaning.card5Title": "Уборка после аварий",
@@ -4363,5 +4363,5 @@
   "cleaningHub.windows.name": "Окна",
   "cleaningHub.windows.desc": "Мытьё окон, в том числе на высоте",
   "cleaningHub.other.name": "Другие услуги",
-  "cleaningHub.other.desc": "Airbnb, мойка под давлением, крыши, солнечные панели, кондиционеры, автомобили и другое"
+  "cleaningHub.other.desc": "Airbnb, мойка под давлением, крыши, солнечные панели, автомобили и другое"
 }

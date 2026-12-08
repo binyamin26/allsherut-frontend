@@ -1834,8 +1834,8 @@
   "services.cleaning.card1Desc": "Regular upkeep, a deep clean before Passover, or a clean-up after renovation work.",
   "services.cleaning.card2Title": "Commercial cleaning",
   "services.cleaning.card2Desc": "Offices, shops, apartment buildings, schools or factories — for cleaners who specialize in these kinds of spaces.",
-  "services.cleaning.card3Title": "Windows, AC units and roofs",
-  "services.cleaning.card3Desc": "Window cleaning, AC unit cleaning or tile roof cleaning, depending on what's offered.",
+  "services.cleaning.card3Title": "Windows and roofs",
+  "services.cleaning.card3Desc": "Window cleaning or tile roof cleaning, depending on what's offered.",
   "services.cleaning.card4Title": "Carpets, sofas and curtains",
   "services.cleaning.card4Desc": "Deep cleaning of carpets, sofas or curtains, done at your home.",
   "services.cleaning.card5Title": "Cleaning after damage",
@@ -4387,5 +4387,5 @@
   "cleaningHub.windows.name": "Windows",
   "cleaningHub.windows.desc": "Window cleaning, including high-rise",
   "cleaningHub.other.name": "Other services",
-  "cleaningHub.other.desc": "Airbnb, pressure washing, roofs, solar panels, air conditioners, cars and more"
+  "cleaningHub.other.desc": "Airbnb, pressure washing, roofs, solar panels, cars and more"
 }
