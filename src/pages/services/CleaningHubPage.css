@@ -84,8 +84,8 @@
 .cleaning-hub .text-hub-card-desc { font-size: var(--text-sm, .9rem); line-height: 1.45; color: rgba(255,255,255,.85); }
 .cleaning-hub .text-hub-card.is-home .text-hub-card-name { font-size: clamp(1.6rem, 3vw, 2.2rem); }
 .cleaning-hub .text-hub-card.is-home .text-hub-card-desc { font-size: var(--text-base, 1rem); max-width: 360px; }
-.cleaning-hub .text-hub-card.is-photo:not(.is-home) .text-hub-card-desc { display: none; }
-.cleaning-hub .text-hub-card.is-photo:not(.is-home) .text-hub-icon { display: none; }
+.cleaning-hub .text-hub-grid.is-home .text-hub-card.is-photo:not(.is-home) .text-hub-card-desc { display: none; }
+.cleaning-hub .text-hub-grid.is-home .text-hub-card.is-photo:not(.is-home) .text-hub-icon { display: none; }
 
 .cleaning-hub .text-hub-go {
   position: absolute; bottom: 22px; inset-inline-end: 22px; width: 40px; height: 40px; border-radius: 50%;
