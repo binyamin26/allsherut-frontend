@@ -53,46 +53,30 @@
 .cleaning-hub .text-hub-card {
   position: relative; display: flex; flex-direction: column; justify-content: flex-end; isolation: isolate;
   padding: 22px; border-radius: 26px; overflow: hidden; text-decoration: none; color: #fff;
-  background: linear-gradient(145deg, var(--hub-c1), var(--hub-c2));
+  background: #0f2742;
   box-shadow: 0 1px 2px rgba(11, 31, 58, .08), 0 12px 28px -12px rgba(11, 31, 58, .35);
   transition: transform .3s cubic-bezier(.2,.7,.2,1), box-shadow .3s ease;
 }
-.cleaning-hub .text-hub-card:hover { transform: translateY(-6px); box-shadow: 0 2px 4px rgba(11, 31, 58, .08), 0 28px 44px -16px color-mix(in srgb, var(--hub-c2) 70%, #0b1f3a); }
-.cleaning-hub .text-hub-card:focus-visible { outline: 3px solid var(--hub-c1); outline-offset: 3px; }
+.cleaning-hub .text-hub-card:hover { transform: translateY(-6px); box-shadow: 0 2px 4px rgba(11, 31, 58, .08), 0 28px 44px -16px rgba(11, 31, 58, .55); }
+.cleaning-hub .text-hub-card:focus-visible { outline: 3px solid #1a5490; outline-offset: 3px; }
 
 .cleaning-hub .text-hub-photo { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .8s cubic-bezier(.2,.7,.2,1); }
 .cleaning-hub .text-hub-card:hover .text-hub-photo { transform: scale(1.07); }
 .cleaning-hub .text-hub-shade { position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(7,20,40,0) 28%, rgba(7,20,40,.45) 62%, rgba(7,20,40,.88) 100%); }
-.cleaning-hub .text-hub-card:not(.is-photo) .text-hub-shade { background: linear-gradient(180deg, rgba(255,255,255,.1), rgba(0,0,0,.22)); }
-.cleaning-hub .text-hub-ghost-icon { position: absolute; z-index: -1; inset-inline-end: -26px; top: -18px; color: rgba(255,255,255,.2); transform: rotate(-12deg); transition: transform .5s ease; }
-.cleaning-hub .text-hub-card:hover .text-hub-ghost-icon { transform: rotate(-4deg) scale(1.08); }
-
-.cleaning-hub .text-hub-badge {
-  position: absolute; top: 16px; inset-inline-start: 16px; padding: 6px 13px; border-radius: 999px;
-  font-size: var(--text-xs, .8rem); font-weight: 800; color: #fff; letter-spacing: .01em;
-  background: rgba(255,255,255,.2); border: 1px solid rgba(255,255,255,.35);
-  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-}
 
 .cleaning-hub .text-hub-body { display: flex; flex-direction: column; gap: 6px; padding-inline-end: 52px; }
-.cleaning-hub .text-hub-icon {
-  width: 42px; height: 42px; border-radius: 13px; margin-bottom: 6px; display: flex; align-items: center; justify-content: center;
-  background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.32);
-  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-}
 .cleaning-hub .text-hub-card-name { font-size: var(--text-xl, 1.3rem); font-weight: 800; line-height: 1.2; color: #fff; text-shadow: 0 1px 12px rgba(0,0,0,.25); }
 .cleaning-hub .text-hub-card-desc { font-size: var(--text-sm, .9rem); line-height: 1.45; color: rgba(255,255,255,.85); }
 .cleaning-hub .text-hub-card.is-home .text-hub-card-name { font-size: clamp(1.6rem, 3vw, 2.2rem); }
 .cleaning-hub .text-hub-card.is-home .text-hub-card-desc { font-size: var(--text-base, 1rem); max-width: 360px; }
 .cleaning-hub .text-hub-grid.is-home .text-hub-card.is-photo:not(.is-home) .text-hub-card-desc { display: none; }
-.cleaning-hub .text-hub-grid.is-home .text-hub-card.is-photo:not(.is-home) .text-hub-icon { display: none; }
 
 .cleaning-hub .text-hub-go {
   position: absolute; bottom: 22px; inset-inline-end: 22px; width: 40px; height: 40px; border-radius: 50%;
   display: flex; align-items: center; justify-content: center; background: #fff; color: #0b1f3a;
   box-shadow: 0 6px 16px rgba(0,0,0,.25); transition: transform .3s cubic-bezier(.2,.7,.2,1), background .2s, color .2s;
 }
-.cleaning-hub .text-hub-card:hover .text-hub-go { transform: translateX(4px); background: var(--hub-c1); color: #fff; }
+.cleaning-hub .text-hub-card:hover .text-hub-go { transform: translateX(4px); background: #0b1f3a; color: #fff; }
 [dir="rtl"] .cleaning-hub .text-hub-card:hover .text-hub-go { transform: translateX(-4px); }
 
 /* ── Bloc final ── */
@@ -137,7 +121,6 @@
   .cleaning-hub .text-hub-grid.is-home .text-hub-card.is-home { grid-column: span 2; grid-row: span 1; }
   .cleaning-hub .text-hub-grid.is-pro { grid-template-columns: 1fr; grid-auto-rows: 200px; }
   .cleaning-hub .text-hub-card { padding: 16px; border-radius: 22px; }
-  .cleaning-hub .text-hub-badge { top: 12px; inset-inline-start: 12px; }
   .cleaning-hub .text-hub-go { bottom: 16px; inset-inline-end: 16px; width: 36px; height: 36px; }
   .cleaning-hub .text-hub-body { padding-inline-end: 44px; }
   .cleaning-hub .text-hub-card-name { font-size: var(--text-lg, 1.1rem); }
@@ -149,8 +132,7 @@
   .cleaning-hub .text-hub-grid.is-home .text-hub-card.is-home { grid-column: auto; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .cleaning-hub .text-hub-card, .cleaning-hub .text-hub-photo, .cleaning-hub .text-hub-ghost-icon, .cleaning-hub .text-hub-go, .cleaning-hub .text-hub-cta-btn { transition: none; }
-}
+  .cleaning-hub .text-hub-card, .cleaning-hub .text-hub-photo, }
 
 /* Sous-pages Ménage (CleaningPage) */
 .cleaning-page .text-sub-desc { font-size: var(--text-base, 1rem); color: #475569; text-align: center; margin: 6px 0 0; }

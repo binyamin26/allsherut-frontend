@@ -1,28 +1,12 @@
-import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Home, Sofa, Layers, Hammer, Briefcase, Building2, AppWindow, Sparkles, ArrowLeft, ArrowRight } from 'lucide-react';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
 import SEO from '../../components/common/SEO';
 import ServiceBreadcrumb from '../../components/services/ServiceBreadcrumb';
 import { useLanguage } from '../../context/LanguageContext';
-import apiService from '../../services/api';
-import { CLEANING_SUBCATEGORIES, CLEANING_ALL_SLUG } from '../../data/cleaningSubcategories';
+import { CLEANING_ALL_SLUG } from '../../data/cleaningSubcategories';
 import { SERVICE_PAGE_META } from '../../data/servicePageMeta';
 import { buildServicePath } from '../../utils/langUtils';
 import './CleaningHubPage.css';
-
-const ICONS = { Home, Sofa, Layers, Hammer, Briefcase, Building2, AppWindow, Sparkles };
-
-// Couleur de chaque carte (dégradé du fond sans photo, de la pastille d'icône et du halo au survol).
-const TONES = {
-  home: ['#2b7bbf', '#1a5490'],
-  sofas: ['#8b5cf6', '#6d28d9'],
-  carpets: ['#14b8a6', '#0f766e'],
-  'post-renovation': ['#fb923c', '#ea580c'],
-  windows: ['#38bdf8', '#0284c7'],
-  offices: ['#6366f1', '#4338ca'],
-  buildings: ['#64748b', '#334155'],
-  other: ['#f472b6', '#db2777'],
-};
 
 // Photo de fond des cartes (public/images/menage/<slug>.jpg). Une carte sans photo garde un fond couleur.
 const PHOTOS = {
@@ -31,6 +15,7 @@ const PHOTOS = {
   carpets: '/images/menage/carpets.jpg',
   'post-renovation': '/images/menage/post-renovation.jpg',
   windows: '/images/menage/windows.jpg',
+  buildings: '/images/menage/buildings.jpg',
   offices: '/images/menage/offices.jpg',
   other: '/images/menage/other.jpg',
 };
@@ -45,25 +30,8 @@ const GROUPS = [
 // NB : classes de texte en « text- » pour échapper à la règle font-size de l'AccessibilityWidget.
 const CleaningHubPage = () => {
   const { t, currentLanguage, isRTL } = useLanguage();
-  const [counts, setCounts] = useState({});
   const Arrow = isRTL ? ArrowLeft : ArrowRight;
   const basePath = buildServicePath('cleaning', currentLanguage);
-  const bySlug = Object.fromEntries(CLEANING_SUBCATEGORIES.map((s) => [s.slug, s]));
-
-  // Nombre exact de prestataires par sous-catégorie (une requête légère chacune, limit=1).
-  useEffect(() => {
-    let cancelled = false;
-    CLEANING_SUBCATEGORIES.forEach(async (sub) => {
-      try {
-        const res = await apiService.searchProviders({ service: 'cleaning', cleaningTypes: sub.types.join(','), page: 1, limit: 1 });
-        const n = res?.data?.pagination?.totalResults;
-        if (!cancelled && res?.success && Number.isFinite(n)) setCounts((c) => ({ ...c, [sub.slug]: n }));
-      } catch (e) {
-        // le compteur est facultatif
-      }
-    });
-    return () => { cancelled = true; };
-  }, []);
 
   const steps = [t('cleaningHub.step1'), t('cleaningHub.step2'), t('cleaningHub.step3')];
 
@@ -102,24 +70,16 @@ const CleaningHubPage = () => {
             <h2 className="text-hub-section-title">{t(`cleaningHub.group.${group.key}`)}</h2>
             <div className={`text-hub-grid is-${group.key}`}>
               {group.slugs.map((slug) => {
-                const sub = bySlug[slug];
-                const Icon = ICONS[sub.icon] || Sparkles;
-                const [c1, c2] = TONES[slug] || TONES.home;
-                const n = counts[slug];
                 return (
                   <Link
                     key={slug}
                     to={`${basePath}/${slug}`}
                     className={`text-hub-card is-${slug}${PHOTOS[slug] ? ' is-photo' : ''}`}
-                    style={{ '--hub-c1': c1, '--hub-c2': c2 }}
+                   
                   >
-                    {PHOTOS[slug]
-                      ? <img className="text-hub-photo" src={PHOTOS[slug]} alt="" width="900" height="1200" loading="lazy" decoding="async" />
-                      : <span className="text-hub-ghost-icon" aria-hidden="true"><Icon size={160} strokeWidth={1.1} /></span>}
+                    {PHOTOS[slug] && <img className="text-hub-photo" src={PHOTOS[slug]} alt="" width="900" height="1200" loading="lazy" decoding="async" />}
                     <span className="text-hub-shade" />
-                    {n > 0 && <span className="text-hub-badge">{t('cleaningHub.count', { n })}</span>}
                     <span className="text-hub-body">
-                      <span className="text-hub-icon"><Icon size={22} strokeWidth={2} /></span>
                       <span className="text-hub-card-name">{t(`cleaningHub.${slug}.name`)}</span>
                       <span className="text-hub-card-desc">{t(`cleaningHub.${slug}.desc`)}</span>
                     </span>
