@@ -466,6 +466,7 @@
   "filters.requiredFeatures": "מאפיינים נדרשים",
   "filters.optionalFeatures": "מאפיינים נוספים",
   "filters.selectLocation": "בחר מיקום",
+  "filters.cityHint": "ירושלים נבחרה כברירת מחדל. לחצו כאן לבחירת עיר אחרת.",
   "filters.priceRange": "טווח מחירים",
   "filters.experienceLevel": "רמת ניסיון",
   "filters.ratingFilter": "סינון לפי דירוג",

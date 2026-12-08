@@ -494,6 +494,7 @@
   "filters.requiredFeatures": "Обязательные характеристики",
   "filters.optionalFeatures": "Дополнительные характеристики",
   "filters.selectLocation": "Выбрать местоположение",
+  "filters.cityHint": "По умолчанию выбран Иерусалим. Нажмите здесь, чтобы выбрать другой город.",
   "filters.priceRange": "Диапазон цен",
   "filters.experienceLevel": "Уровень опыта",
   "filters.ratingFilter": "Фильтр по рейтингу",

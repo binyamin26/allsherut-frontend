@@ -495,6 +495,7 @@
   "filters.requiredFeatures": "Required features",
   "filters.optionalFeatures": "Additional features",
   "filters.selectLocation": "Select location",
+  "filters.cityHint": "Jerusalem is selected by default. Click here to choose another city.",
   "filters.priceRange": "Price range",
   "filters.experienceLevel": "Experience level",
   "filters.ratingFilter": "Filter by rating",

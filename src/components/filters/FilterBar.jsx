@@ -25,6 +25,9 @@ import {
   getCommonHours
 } from './../config/filterConfig';
 
+const CITY_HINT_KEY = 'cityHintDismissed';
+const DEFAULT_CITY = 'ירושלים';
+
 const formatRating = (v) => {
   const n = parseFloat(parseFloat(v).toFixed(2));
   return n.toString();
@@ -34,10 +37,23 @@ const FilterBar = ({
   serviceType,
   onFiltersChange,
   activeFilters = {},
-  onLocationChange,
+  onLocationChange: onLocationChangeProp,
   selectedLocation = {}
 }) => {
-  const { t } = useLanguage();
+  const { t, isRTL } = useLanguage();
+
+  // Bulle d'aide : la ville par défaut (Jérusalem) est sélectionnée, on l'explique une fois par session.
+  const [cityHintDismissed, setCityHintDismissed] = useState(() => {
+    try { return sessionStorage.getItem(CITY_HINT_KEY) === '1'; } catch { return false; }
+  });
+  const dismissCityHint = useCallback(() => {
+    setCityHintDismissed(true);
+    try { sessionStorage.setItem(CITY_HINT_KEY, '1'); } catch { /* stockage indisponible */ }
+  }, []);
+  const onLocationChange = useCallback((value) => {
+    dismissCityHint();
+    onLocationChangeProp(value);
+  }, [dismissCityHint, onLocationChangeProp]);
   const [activeFilter, setActiveFilter] = useState(null);
   const [tempFilters, setTempFilters] = useState(activeFilters);
 
@@ -63,8 +79,11 @@ const FilterBar = ({
   }, [activeFilters, selectedLocation]);
 
   const handleFilterClick = useCallback((filterType) => {
+    if (filterType === 'location') dismissCityHint();
     setActiveFilter(activeFilter === filterType ? null : filterType);
-  }, [activeFilter]);
+  }, [activeFilter, dismissCityHint]);
+
+  const showCityHint = !cityHintDismissed && !activeFilter && selectedLocation.city === DEFAULT_CITY && !selectedLocation.neighborhood;
 
   const closePanel = useCallback(() => {
     setActiveFilter(null);
@@ -88,20 +107,33 @@ const FilterBar = ({
       <div className="filter-bar">
         <div className="filter-bar-container">
           
-          {/* Filtre Localisation */}
-          <button
-            className={`filter-pill ${activeFilter === 'location' ? 'active' : ''}`}
-            onClick={() => handleFilterClick('location')}
-          >
-            <MapPin size={16} />
-            <span className="filter-pill-text">
-              {selectedLocation.city || t('filters.location')}
-            </span>
-            {getActiveCount('location') > 0 && (
-              <span className="filter-pill-badge">{getActiveCount('location')}</span>
+          {/* Filtre Localisation (+ bulle d'aide sur la ville par défaut) */}
+          <div className="text-city-wrap">
+            <button
+              className={`filter-pill ${activeFilter === 'location' ? 'active' : ''}`}
+              onClick={() => handleFilterClick('location')}
+            >
+              <MapPin size={16} />
+              <span className="filter-pill-text">
+                {selectedLocation.city || t('filters.location')}
+              </span>
+              {getActiveCount('location') > 0 && (
+                <span className="filter-pill-badge">{getActiveCount('location')}</span>
+              )}
+              <ChevronDown size={14} className="filter-pill-arrow" />
+            </button>
+            {showCityHint && (
+              <div className="text-city-hint" dir={isRTL ? 'rtl' : 'ltr'} role="status">
+                <button type="button" className="text-city-hint-body" onClick={() => handleFilterClick('location')}>
+                  <MapPin size={18} className="text-city-hint-icon" />
+                  <span className="text-city-hint-msg">{t('filters.cityHint')}</span>
+                </button>
+                <button type="button" className="text-city-hint-close" onClick={dismissCityHint} aria-label={t('common.close', 'Close')}>
+                  <X size={14} />
+                </button>
+              </div>
             )}
-            <ChevronDown size={14} className="filter-pill-arrow" />
-          </button>
+          </div>
 
           {/* Filtre Langue parlée */}
           <button

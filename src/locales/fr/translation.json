@@ -495,6 +495,7 @@
   "filters.requiredFeatures": "Caractéristiques requises",
   "filters.optionalFeatures": "Caractéristiques supplémentaires",
   "filters.selectLocation": "Sélectionner la localisation",
+  "filters.cityHint": "Jérusalem est sélectionnée par défaut. Cliquez ici pour choisir une autre ville.",
   "filters.priceRange": "Fourchette de prix",
   "filters.experienceLevel": "Niveau d'expérience",
   "filters.ratingFilter": "Filtrer par note",
