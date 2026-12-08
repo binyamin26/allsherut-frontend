@@ -303,6 +303,7 @@ function App() {
                 <Route path="/billing" element={<BillingPage />} />
                 */}
                 <Route path="/register" element={<RegisterPage />} />
+                <Route path="/:lang/register" element={<RegisterPage />} />
                 <Route path="/how-it-works" element={<HowItWorksPage />} />
                 {/* PAIEMENT DÉSACTIVÉ - RÉACTIVER QUAND SITE PAYANT
                 <Route path="/pricing" element={<PricingPage />} />
