@@ -113,12 +113,16 @@
 .cleaning-hub .text-hub-cta-btn:hover { transform: translateY(-2px); box-shadow: 0 14px 28px rgba(0, 0, 0, .3); }
 .cleaning-hub .text-hub-cta-btn:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 
-/* ── Tablette ── */
+/* ── Tablette : on garde la mosaïque 4 colonnes et les 3 cartes larges, avec des cartes plus hautes ── */
 @media (max-width: 1023px) {
   .cleaning-hub .text-hub-hero-media { width: 260px; height: 230px; }
-  .cleaning-hub .text-hub-grid.is-home { grid-template-columns: repeat(2, 1fr); grid-auto-rows: 240px; }
-  .cleaning-hub .text-hub-grid.is-home .text-hub-card.is-home { grid-column: span 2; grid-row: span 1; }
-  .cleaning-hub .text-hub-grid.is-pro { grid-template-columns: 1fr; grid-auto-rows: 170px; }
+  .cleaning-hub .text-hub-main { padding-inline: 20px; }
+  .cleaning-hub .text-hub-grid { gap: 14px; }
+  .cleaning-hub .text-hub-grid.is-home { grid-auto-rows: 230px; }
+  .cleaning-hub .text-hub-grid.is-pro { grid-auto-rows: 250px; }
+  .cleaning-hub .text-hub-card { padding: 18px; }
+  .cleaning-hub .text-hub-body { padding-inline-end: 46px; }
+  .cleaning-hub .text-hub-go { bottom: 18px; inset-inline-end: 18px; width: 38px; height: 38px; }
 }
 
 /* ── Mobile ── */
@@ -129,7 +133,9 @@
   .cleaning-hub .text-hub-main { padding: 36px 16px 0; }
   .cleaning-hub .text-hub-section + .text-hub-section { margin-top: 40px; }
   .cleaning-hub .text-hub-grid { gap: 12px; }
-  .cleaning-hub .text-hub-grid.is-home { grid-auto-rows: 210px; }
+  .cleaning-hub .text-hub-grid.is-home { grid-template-columns: repeat(2, 1fr); grid-auto-rows: 210px; }
+  .cleaning-hub .text-hub-grid.is-home .text-hub-card.is-home { grid-column: span 2; grid-row: span 1; }
+  .cleaning-hub .text-hub-grid.is-pro { grid-template-columns: 1fr; grid-auto-rows: 200px; }
   .cleaning-hub .text-hub-card { padding: 16px; border-radius: 22px; }
   .cleaning-hub .text-hub-badge { top: 12px; inset-inline-start: 12px; }
   .cleaning-hub .text-hub-go { bottom: 16px; inset-inline-end: 16px; width: 36px; height: 36px; }
