@@ -33,6 +33,7 @@ const DashboardPage = lazyWithRetry(() => import('./pages/DashboardPage'));
 const CategoryPage = lazyWithRetry(() => import('./pages/CategoryPage'));
 const ContactPage = lazyWithRetry(() => import('./pages/ContactPage'));
 const ResetPasswordPage = lazyWithRetry(() => import('./pages/ResetPasswordPage'));
+const MagicLoginPage = lazyWithRetry(() => import('./pages/MagicLoginPage'));
 const AdminVerifyProviderPage = lazyWithRetry(() => import('./pages/AdminVerifyProviderPage'));
 const AdminStatsPage = lazyWithRetry(() => import('./pages/AdminStatsPage'));
 // PAIEMENT DÉSACTIVÉ - RÉACTIVER QUAND SITE PAYANT
@@ -288,6 +289,7 @@ function App() {
                 {/* Pages d'authentification */}
                 <Route path="/forgot-password" element={<ForgotPasswordPage />} />
                 <Route path="/reset-password/:token" element={<ResetPasswordPage />} />
+                <Route path="/m/:token" element={<MagicLoginPage />} />
                 <Route path="/admin/verify-provider/:token" element={<AdminVerifyProviderPage />} />
                 <Route path="/admin/stats" element={<AdminStatsPage />} />
              
