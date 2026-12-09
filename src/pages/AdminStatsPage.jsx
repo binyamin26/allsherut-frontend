@@ -64,13 +64,110 @@ const Delta = ({ cur, prev, days }) => {
   );
 };
 
-const Kpi = ({ label, value, children, hero }) => (
-  <div className={`as-card as-kpi${hero ? ' as-kpi-hero' : ''}`}>
+const Kpi = ({ label, value, children, hero, onClick }) => (
+  <div className={`as-card as-kpi${hero ? ' as-kpi-hero' : ''}${onClick ? ' as-kpi-click' : ''}`}
+    {...(onClick ? { role: 'button', tabIndex: 0, onClick, onKeyDown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onClick(); } } } : {})}>
     <div className="text-ui-label">{label}</div>
     <div className={hero ? 'text-ui-hero' : 'text-ui-kpi'}>{value}</div>
     {children}
   </div>
 );
+
+const OUTCOME_KEY = { closed: 'closed', not_closed: 'notClosed', no_contact: 'noContact' };
+const fmtDateTime = (at, lang) => new Date(at).toLocaleString(loc(lang), { timeZone: 'Asia/Jerusalem', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+
+// Fenêtre de détail d'une carte : leads, clients uniques, conclusions ou nouveaux prestataires
+const KpiDetailModal = ({ kind, days, onClose }) => {
+  const { t, currentLanguage: lang } = useLanguage();
+  const [rows, setRows] = useState(null);
+  const [err, setErr] = useState('');
+
+  useEffect(() => {
+    let cancelled = false;
+    apiService.getAdminKpiDetails(kind, days).then((res) => {
+      if (cancelled) return;
+      if (res.success) setRows(res.rows); else setErr(res.message || t('adminStats.loadError'));
+    });
+    return () => { cancelled = true; };
+  }, [kind, days]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    const onKey = (e) => { if (e.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
+
+  const phone = (p) => (p
+    ? <a className="as-link text-ui-cell" dir="ltr" href={phoneHref(p)}>{p}</a>
+    : <span className="text-ui-muted">{t('adminStats.leads.notProvided')}</span>);
+  const outcome = (o) => (o ? t(`adminStats.detail.outcome.${OUTCOME_KEY[o] || o}`) : <span className="text-ui-muted">{t('adminStats.detail.outcome.pending')}</span>);
+  const typeBadge = (r) => (
+    <span className="as-badge text-ui-small">
+      {r.type === 'call' ? <Phone size={12} /> : <MessageCircle size={12} />}
+      {r.type === 'call' ? t('adminStats.leads.typeCall') : t('adminStats.leads.typeWa')}
+    </span>
+  );
+
+  const H = ({ k }) => <th className="text-ui-head">{t(`adminStats.detail.col.${k}`)}</th>;
+  let table = null;
+  if (rows && kind === 'unique') {
+    table = (
+      <table className="as-table"><thead><tr><H k="client" /><H k="leadsCount" /><H k="providers" /><H k="closed" /><H k="last" /></tr></thead>
+        <tbody>{rows.map((r) => (
+          <tr key={r.phone}>
+            <td className="text-ui-cell">{phone(r.phone)}</td>
+            <td className="text-ui-cell">{r.leads}</td>
+            <td className="text-ui-cell">{r.providers.map((p) => `${p.name || '—'} (${serviceLabel(p.service, t)})`).join(' · ') || '—'}</td>
+            <td className="text-ui-cell">{r.closed || '—'}</td>
+            <td className="text-ui-cell">{fmtDateTime(r.lastAt, lang)}</td>
+          </tr>))}</tbody></table>
+    );
+  } else if (rows && kind === 'providers') {
+    table = (
+      <table className="as-table"><thead><tr><H k="provider" /><H k="category" /><H k="phone" /><H k="status" /><H k="signup" /></tr></thead>
+        <tbody>{rows.map((r) => (
+          <tr key={r.userId}>
+            <td className="text-ui-cell">{r.name || '—'}</td>
+            <td className="text-ui-cell">{r.service ? serviceLabel(r.service, t) : '—'}</td>
+            <td className="text-ui-cell">{phone(r.phone)}</td>
+            <td className="text-ui-cell">{STATUS[r.status] ? t(`adminStats.${STATUS[r.status].label}`) : (r.status || '—')}</td>
+            <td className="text-ui-cell">{fmtDateTime(r.at, lang)}</td>
+          </tr>))}</tbody></table>
+    );
+  } else if (rows) {
+    const closings = kind === 'closings';
+    table = (
+      <table className="as-table"><thead><tr><H k="date" /><H k="type" /><H k="provider" /><H k="category" /><H k="client" />{closings ? <H k="closedAt" /> : <H k="status" />}</tr></thead>
+        <tbody>{rows.map((r) => (
+          <tr key={r.id}>
+            <td className="text-ui-cell">{fmtDateTime(r.at, lang)}</td>
+            <td className="text-ui-cell">{typeBadge(r)}</td>
+            <td className="text-ui-cell">{r.provider || '—'}</td>
+            <td className="text-ui-cell">{serviceLabel(r.service, t)}</td>
+            <td className="text-ui-cell">{phone(r.clientPhone)}</td>
+            <td className="text-ui-cell">{closings ? (r.outcomeAt ? fmtDateTime(r.outcomeAt, lang) : '—') : outcome(r.outcome)}</td>
+          </tr>))}</tbody></table>
+    );
+  }
+
+  return (
+    <div className="as-modal-back" onClick={onClose}>
+      <div className="as-card as-modal" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
+        <div className="as-card-head">
+          <div>
+            <div className="text-ui-card-title">{t(`adminStats.detail.title.${kind}`, { days })}</div>
+            {rows && <div className="text-ui-small">{t('adminStats.detail.count', { n: nf(rows.length, lang) })}</div>}
+          </div>
+          <button className="as-btn text-ui-btn" onClick={onClose}>{t('adminStats.detail.close')}</button>
+        </div>
+        {err && <div className="as-error text-ui-body">{err}</div>}
+        {!rows && !err && <div className="text-ui-muted" style={{ padding: 24 }}>{t('adminStats.detail.loading')}</div>}
+        {rows && !rows.length && <div className="text-ui-muted" style={{ padding: 24, textAlign: 'center' }}>{t('adminStats.detail.empty')}</div>}
+        {rows && rows.length > 0 && <div className="as-table-wrap as-modal-body">{table}</div>}
+      </div>
+    </div>
+  );
+};
 
 const Legend = ({ items }) => {
   const { t } = useLanguage();
@@ -285,6 +382,7 @@ const AdminStatsPage = () => {
   const [loading, setLoading] = useState(true);
   const [reload, setReload] = useState(0);
   const [tableView, setTableView] = useState(false);
+  const [detail, setDetail] = useState(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -333,14 +431,14 @@ const AdminStatsPage = () => {
         {data && !error && (
           <div style={{ opacity: loading ? 0.6 : 1, transition: 'opacity .15s' }}>
             <div className="as-grid as-kpis">
-              <Kpi hero label={t('adminStats.kpi.leads', { days })} value={nf(periodLeads, lang)}>
+              <Kpi hero onClick={() => setDetail('leads')} label={t('adminStats.kpi.leads', { days })} value={nf(periodLeads, lang)}>
                 <Delta cur={periodLeads} prev={data.previous.leads} days={days} />
               </Kpi>
-              <Kpi label={t('adminStats.kpi.unique')} value={nf(data.uniqueClients, lang)}>
+              <Kpi onClick={() => setDetail('unique')} label={t('adminStats.kpi.unique')} value={nf(data.uniqueClients, lang)}>
                 <span className="text-ui-small">{t('adminStats.kpi.uniqueSub')}</span>
               </Kpi>
               {data.closings && (
-                <Kpi label={t('adminStats.kpi.closings')} value={nf(data.closings.closed, lang)}>
+                <Kpi onClick={() => setDetail('closings')} label={t('adminStats.kpi.closings')} value={nf(data.closings.closed, lang)}>
                   <Delta cur={data.closings.closed} prev={data.previous.closed || 0} days={days} />
                   <span className="text-ui-small">
                     {data.closings.reported > 0
@@ -349,7 +447,7 @@ const AdminStatsPage = () => {
                   </span>
                 </Kpi>
               )}
-              <Kpi label={t('adminStats.kpi.newProviders')} value={nf(newProv, lang)}>
+              <Kpi onClick={() => setDetail('providers')} label={t('adminStats.kpi.newProviders')} value={nf(newProv, lang)}>
                 <Delta cur={newProv} prev={data.previous.providers} days={days} />
               </Kpi>
             </div>
@@ -444,6 +542,7 @@ const AdminStatsPage = () => {
             <LeadsTable recent={data.recent} />
           </div>
         )}
+        {detail && <KpiDetailModal kind={detail} days={days} onClose={() => setDetail(null)} />}
       </div>
     </div>
   );

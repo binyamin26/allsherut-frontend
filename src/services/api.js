@@ -244,6 +244,10 @@ class ApiService {
     return this.request(`/admin-stats?days=${days}`);
   }
 
+  async getAdminKpiDetails(kind, days = 30) {
+    return this.request(`/admin-stats/kpi-details?kind=${kind}&days=${days}`);
+  }
+
   async testConnection() {
     return this.request('/health');
   }
