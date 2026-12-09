@@ -4511,7 +4511,7 @@
   "cleaningHub.group.home": "Pour votre logement",
   "cleaningHub.group.pro": "Bureaux, immeubles et autres",
   "cleaningHub.home.name": "Ménage à domicile",
-  "cleaningHub.home.desc": "Ménage régulier et ménage de Pessah",
+  "cleaningHub.home.desc": "Ménage régulier à domicile",
   "cleaningHub.sofas.name": "Canapés",
   "cleaningHub.sofas.desc": "Nettoyage de canapés",
   "cleaningHub.carpets.name": "Tapis",
@@ -4525,5 +4525,5 @@
   "cleaningHub.windows.name": "Vitres",
   "cleaningHub.windows.desc": "Nettoyage de vitres, y compris en hauteur",
   "cleaningHub.other.name": "Autres services",
-  "cleaningHub.other.desc": "Airbnb, haute pression, toitures, panneaux solaires, voiture et plus"
+  "cleaningHub.other.desc": "Ménage de Pessah, Airbnb, haute pression, toitures, panneaux solaires, voiture et plus"
 }

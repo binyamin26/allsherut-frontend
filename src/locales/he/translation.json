@@ -4569,7 +4569,7 @@
   "cleaningHub.group.home": "לבית ולדירה",
   "cleaningHub.group.pro": "משרדים, בניינים ועוד",
   "cleaningHub.home.name": "ניקיון לבית",
-  "cleaningHub.home.desc": "ניקיון שוטף וניקיון לפסח",
+  "cleaningHub.home.desc": "ניקיון שוטף לבית",
   "cleaningHub.sofas.name": "ניקוי ספות",
   "cleaningHub.sofas.desc": "ניקוי ספות",
   "cleaningHub.carpets.name": "ניקוי שטיחים",
@@ -4583,5 +4583,5 @@
   "cleaningHub.windows.name": "ניקוי חלונות",
   "cleaningHub.windows.desc": "ניקוי חלונות וזכוכיות, כולל בגובה",
   "cleaningHub.other.name": "שירותים נוספים",
-  "cleaningHub.other.desc": "Airbnb, ניקוי בלחץ מים, גגות, פאנלים סולאריים, רכב ועוד"
+  "cleaningHub.other.desc": "ניקיון לפסח, Airbnb, ניקוי בלחץ מים, גגות, פאנלים סולאריים, רכב ועוד"
 }

@@ -2,7 +2,7 @@
 // Chaque sous-catégorie = un groupe de prestations (valeurs de service_details.cleaningTypes, en hébreu).
 // Le slug est le même dans toutes les langues : /services/cleaning/<slug>.
 export const CLEANING_SUBCATEGORIES = [
-  { slug: 'home',            icon: 'Home',      types: ['ניקיון שוטף', 'ניקיון פסח'] },
+  { slug: 'home',            icon: 'Home',      types: ['ניקיון שוטף'] },
   { slug: 'sofas',           icon: 'Sofa',      types: ['ניקוי ספות'] },
   { slug: 'carpets',         icon: 'Layers',    types: ['ניקוי שטיחים', 'ניקוי וילונות'] },
   { slug: 'post-renovation', icon: 'Hammer',    types: ['ניקיון אחרי שיפוץ'] },
@@ -12,7 +12,7 @@ export const CLEANING_SUBCATEGORIES = [
   {
     slug: 'other', icon: 'Sparkles',
     types: [
-      'ניקיון לדירות Airbnb', 'ניקוי בלחץ מים (טרסות, חזיתות)', 'ניקיון גגות רעפים', 'ניקוי פאנלים סולאריים',
+      'ניקיון פסח', 'ניקיון לדירות Airbnb', 'ניקוי בלחץ מים (טרסות, חזיתות)', 'ניקיון גגות רעפים', 'ניקוי פאנלים סולאריים',
       'חיטוי וניקיון אחרי נזק (שריפה / הצפה)', 'ניקוי ותחזוקת אקווריומים',
       'ניקוי רכב בבית הלקוח', 'גיהוץ בבית הלקוח', 'קיפול כביסה',
     ],

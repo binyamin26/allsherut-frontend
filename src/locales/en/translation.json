@@ -4374,7 +4374,7 @@
   "cleaningHub.group.home": "For your home",
   "cleaningHub.group.pro": "Offices, buildings & more",
   "cleaningHub.home.name": "Home cleaning",
-  "cleaningHub.home.desc": "Regular cleaning and Passover cleaning",
+  "cleaningHub.home.desc": "Regular home cleaning",
   "cleaningHub.sofas.name": "Sofa cleaning",
   "cleaningHub.sofas.desc": "Sofa cleaning",
   "cleaningHub.carpets.name": "Carpets",
@@ -4388,5 +4388,5 @@
   "cleaningHub.windows.name": "Windows",
   "cleaningHub.windows.desc": "Window cleaning, including high-rise",
   "cleaningHub.other.name": "Other services",
-  "cleaningHub.other.desc": "Airbnb, pressure washing, roofs, solar panels, cars and more"
+  "cleaningHub.other.desc": "Passover cleaning, Airbnb, pressure washing, roofs, solar panels, cars and more"
 }

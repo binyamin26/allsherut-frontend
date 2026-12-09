@@ -4350,7 +4350,7 @@
   "cleaningHub.group.home": "Для вашего дома",
   "cleaningHub.group.pro": "Офисы, здания и другое",
   "cleaningHub.home.name": "Уборка дома",
-  "cleaningHub.home.desc": "Регулярная уборка и уборка к Песаху",
+  "cleaningHub.home.desc": "Регулярная уборка дома",
   "cleaningHub.sofas.name": "Чистка диванов",
   "cleaningHub.sofas.desc": "Чистка диванов",
   "cleaningHub.carpets.name": "Чистка ковров",
@@ -4364,5 +4364,5 @@
   "cleaningHub.windows.name": "Окна",
   "cleaningHub.windows.desc": "Мытьё окон, в том числе на высоте",
   "cleaningHub.other.name": "Другие услуги",
-  "cleaningHub.other.desc": "Airbnb, мойка под давлением, крыши, солнечные панели, автомобили и другое"
+  "cleaningHub.other.desc": "Уборка к Песаху, Airbnb, мойка под давлением, крыши, солнечные панели, автомобили и другое"
 }
