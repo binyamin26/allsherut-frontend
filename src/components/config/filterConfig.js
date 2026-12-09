@@ -111,7 +111,6 @@ export const FILTER_CONFIG = {
     ],
     homeCleaning: [
       { value: 'ניקיון שוטף', key: 'filters.cleaning.regularCleaning' },
-      { value: 'ניקיון פסח', key: 'filters.cleaning.passoverCleaning' },
       { value: 'ניקיון אחרי שיפוץ', key: 'filters.cleaning.postRenovation' },
       { value: 'ניקיון לדירות Airbnb', key: 'filters.cleaning.airbnb' }
     ],
@@ -123,6 +122,7 @@ export const FILTER_CONFIG = {
       { value: 'מפעלים', key: 'filters.cleaning.factories' }
     ],
     specialCleaning: [
+      { value: 'ניקיון פסח', key: 'filters.cleaning.passoverCleaning' },
       { value: 'ניקוי חלונות', key: 'filters.cleaning.highWindows' },
       { value: 'ניקוי שטיחים', key: 'filters.cleaning.carpets' },
       { value: 'ניקוי ספות', key: 'filters.cleaning.sofas' },

@@ -37,7 +37,6 @@ const CleaningForm = ({ serviceDetails, errors, handleServiceDetailsChange, hand
 <div className="checkbox-group">
   {[
     { value: 'ניקיון שוטף', label: t('filters.cleaning.regularCleaning') },
-    { value: 'ניקיון פסח', label: t('filters.cleaning.passoverCleaning') },
     { value: 'ניקיון אחרי שיפוץ', label: t('filters.cleaning.postRenovation') },
     { value: 'ניקיון לדירות Airbnb', label: t('filters.cleaning.airbnb') }
   ].map(type => (
@@ -91,6 +90,7 @@ const CleaningForm = ({ serviceDetails, errors, handleServiceDetailsChange, hand
        <h5 className="category-title">{t('serviceForm.cleaning.specialCleaning')}</h5>
 <div className="checkbox-group">
   {[
+    { value: 'ניקיון פסח', label: t('filters.cleaning.passoverCleaning') },
     { value: 'ניקוי חלונות', label: t('filters.cleaning.highWindows') },
     { value: 'ניקיון גגות רעפים', label: t('filters.cleaning.roofCleaning') },
     { value: 'ניקוי שטיחים', label: t('filters.cleaning.carpets') },
