@@ -332,3 +332,52 @@ for (const category of CATEGORY_DEFINITIONS) {
 }
 
 console.log(`✓ Prerendered ${serviceCount} service pages + ${categoryCount} category pages into dist/`);
+
+// --- 4. Sitemap généré depuis les mêmes sources que les pages -------------------------
+// Remplace public/sitemap.xml (écrit à la main, périmé : services récents absents, aucune
+// variante /fr /en /ru des pages service, lastmod figé). Les fiches prestataires restent
+// dans /sitemap-providers.xml (dynamique, servi par le backend).
+{
+  const today = new Date().toISOString().slice(0, 10);
+  const alt = (paths) => [
+    ['he-IL', paths.he], ['fr-IL', paths.fr], ['en-IL', paths.en], ['ru-IL', paths.ru], ['x-default', paths.he],
+  ].map(([l, p]) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${BASE_URL}${p}"/>`).join('\n');
+  const entry = (loc, priority, freq, paths) => `  <url>
+    <loc>${BASE_URL}${loc}</loc>
+${paths ? alt(paths) + '\n' : ''}    <lastmod>${today}</lastmod>
+    <changefreq>${freq}</changefreq>
+    <priority>${priority}</priority>
+  </url>`;
+
+  const entries = [];
+  const home = { he: '/', fr: '/fr', en: '/en', ru: '/ru' };
+  for (const p of Object.values(home)) entries.push(entry(p, p === '/' ? '1.0' : '0.9', 'weekly', home));
+  for (const p of ['/how-it-works', '/contact', '/privacy', '/terms']) entries.push(entry(p, p === '/how-it-works' ? '0.8' : '0.5', 'monthly'));
+  for (const category of CATEGORY_DEFINITIONS) {
+    if (category.hidden) continue;
+    entries.push(entry(`/categories/${category.id}`, '0.8', 'weekly'));
+  }
+  for (const serviceId of Object.keys(SERVICE_PAGE_META)) {
+    if (HIDDEN_SERVICE_IDS.includes(serviceId)) continue;
+    const key = serviceTypeToKey(serviceId);
+    const paths = {};
+    for (const l of ['he', 'fr', 'en', 'ru']) paths[l] = buildServicePath(key, l);
+    for (const l of ['he', 'fr', 'en', 'ru']) entries.push(entry(paths[l], l === 'he' ? '0.9' : '0.8', 'weekly', paths));
+  }
+  // Sous-pages ménage (/services/cleaning/<type>) conservées depuis l'ancien sitemap statique.
+  try {
+    const old = readFileSync(resolve(ROOT, 'public/sitemap.xml'), 'utf-8');
+    for (const m of old.matchAll(/<loc>https:\/\/allsherut\.com(\/services\/cleaning\/[^<]+)<\/loc>/g)) {
+      entries.push(entry(m[1], '0.7', 'weekly'));
+    }
+  } catch { /* ancien sitemap absent : rien à conserver */ }
+
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xhtml="http://www.w3.org/1999/xhtml">
+${entries.join('\n')}
+</urlset>
+`;
+  writeFileSync(resolve(DIST, 'sitemap.xml'), xml, 'utf-8');
+  console.log(`✓ Sitemap généré : ${entries.length} URLs`);
+}
