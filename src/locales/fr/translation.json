@@ -4525,5 +4525,6 @@
   "cleaningHub.windows.name": "Vitres",
   "cleaningHub.windows.desc": "Nettoyage de vitres, y compris en hauteur",
   "cleaningHub.other.name": "Autres services",
-  "cleaningHub.other.desc": "Ménage de Pessah, Airbnb, haute pression, toitures, panneaux solaires, voiture et plus"
+  "cleaningHub.other.desc": "Ménage de Pessah, Airbnb, haute pression, toitures, panneaux solaires, voiture et plus",
+  "adminPendingBadge": "En attente de validation (visible uniquement par l'admin)"
 }

@@ -4364,5 +4364,6 @@
   "cleaningHub.windows.name": "Окна",
   "cleaningHub.windows.desc": "Мытьё окон, в том числе на высоте",
   "cleaningHub.other.name": "Другие услуги",
-  "cleaningHub.other.desc": "Уборка к Песаху, Airbnb, мойка под давлением, крыши, солнечные панели, автомобили и другое"
+  "cleaningHub.other.desc": "Уборка к Песаху, Airbnb, мойка под давлением, крыши, солнечные панели, автомобили и другое",
+  "adminPendingBadge": "Ожидает одобрения (виден только администратору)"
 }

@@ -77,8 +77,10 @@ class ApiService {
     const fullURL = this.buildURL(endpoint);
 
     try {
-      const response = await fetch(fullURL);
-      
+      // Le token (si connecté) permet à l'admin de voir aussi les profils en attente
+      const token = this.getAuthToken();
+      const response = await fetch(fullURL, token ? { headers: { Authorization: `Bearer ${token}` } } : undefined);
+
       if (!response.ok) {
         return { success: false, providers: [] };
       }

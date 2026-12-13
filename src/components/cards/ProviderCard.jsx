@@ -158,6 +158,14 @@ console.log("ID:", provider.id, "Image calculée:", imageUrl);
     onClick={handleViewProfile}
     onKeyDown={(e) => { if (e.key === 'Enter') handleViewProfile(); }}
   >
+    {(provider.verificationStatus || provider.verification_status) === 'pending' && (
+      <div
+        className="text-admin-pending-badge"
+        style={{ background: '#FEF3C7', color: '#92400E', borderBottom: '1px solid #F59E0B', padding: '6px 10px', fontSize: '13px', fontWeight: 600, textAlign: 'center' }}
+      >
+        ⏳ {t('adminPendingBadge')}
+      </div>
+    )}
     <div className="card-vertical-body">
       <div className="card-avatar">
         {imageUrl ? (

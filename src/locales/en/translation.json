@@ -4388,5 +4388,6 @@
   "cleaningHub.windows.name": "Windows",
   "cleaningHub.windows.desc": "Window cleaning, including high-rise",
   "cleaningHub.other.name": "Other services",
-  "cleaningHub.other.desc": "Passover cleaning, Airbnb, pressure washing, roofs, solar panels, cars and more"
+  "cleaningHub.other.desc": "Passover cleaning, Airbnb, pressure washing, roofs, solar panels, cars and more",
+  "adminPendingBadge": "Pending approval (visible to admin only)"
 }
