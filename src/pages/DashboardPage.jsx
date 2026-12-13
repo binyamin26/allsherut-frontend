@@ -48,6 +48,7 @@ import {
   Bone,
   Pin,
   Hand,
+  Droplet,
   Undo2,
   CheckCircle2,
 } from 'lucide-react';
@@ -78,7 +79,7 @@ const ALL_SERVICE_KEYS = [
   'aluminum','metalwork','glass_works','gas_technician','waterproofing','carpentry','handyman','mechanic','contractor',
   'moving','gardening','pest_control','cleaning','laundry','property_management',
   'home_organization','event_decoration','event_entertainment','event_equipment_rental','event_food_stands','dj','private_chef','catering','pastry',
-  'photographer','tutoring','sports_activities','babysitting','petcare','eldercare','driver','doula','art_therapy','kinesiology','accountant','osteopath','acupuncture','massage',
+  'photographer','tutoring','sports_activities','babysitting','petcare','eldercare','driver','doula','art_therapy','kinesiology','accountant','osteopath','acupuncture','massage','water_systems',
   'security_cameras','security_alarms','intercom_access','networking','audio_systems','smart_home'
 ];
 
@@ -88,6 +89,7 @@ const serviceIcons = {
   osteopath: Bone,
   acupuncture: Pin,
   massage: Hand,
+  water_systems: Droplet,
   babysitting: Baby,
   cleaning: Home,
   gardening: Scissors,
@@ -1750,6 +1752,7 @@ const getServiceName = (serviceType) => {
       osteopath: 'services.osteopath',
       acupuncture: 'services.acupuncture',
       massage: 'services.massage',
+      water_systems: 'services.water_systems',
       security_cameras: 'services.security_cameras',
       security_alarms: 'services.security_alarms',
       intercom_access: 'services.intercom_access',

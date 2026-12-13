@@ -16,7 +16,7 @@ export const CATEGORY_DEFINITIONS = [
     image: '/images/Espace de travail rénovation moderne.png',
     gradient: 'from-orange-500 to-amber-600',
     serviceIds: [
-      'electrician', 'plumbing', 'air_conditioning', 'gas_technician',
+      'electrician', 'plumbing', 'water_systems', 'air_conditioning', 'gas_technician',
       'drywall', 'carpentry', 'painting', 'waterproofing', 'contractor',
       'aluminum', 'glass_works', 'locksmith', 'metalwork', 'handyman',
     ],
@@ -198,6 +198,7 @@ export const VISIBLE_CATEGORY_DEFINITIONS = CATEGORY_DEFINITIONS.filter(cat => !
 // All individual services with their metadata
 export const SERVICES_META = {
   plumbing:           { image: '/images/plombier.jpg',        href: '/services/plumbing',           nameKey: 'services.plumbing' },
+  water_systems:      { icon: '💧', href: '/services/water-systems', nameKey: 'services.water_systems' },
   electrician:        { image: '/images/electrician.jpg',     href: '/services/electrician',        nameKey: 'services.electrician' },
   locksmith:          { image: '/images/serrure.png',         href: '/services/locksmith',          nameKey: 'services.locksmith' },
   painting:           { image: '/images/peinture.jpg',        href: '/services/painting',           nameKey: 'services.painting' },

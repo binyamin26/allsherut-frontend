@@ -220,6 +220,7 @@ const SERVICE_CARD_DEFS = [
   { key: 'osteopath', icon: '🦴', gradient: 'eldercare-gradient' },
   { key: 'acupuncture', icon: '🪡', gradient: 'eldercare-gradient' },
   { key: 'massage', icon: '💆', gradient: 'eldercare-gradient' },
+  { key: 'water_systems', icon: '💧', gradient: 'locksmith-gradient' },
   { key: 'accountant', icon: '🧾', gradient: 'locksmith-gradient' },
   { key: 'security_cameras', icon: '📹', gradient: 'locksmith-gradient' },
   { key: 'security_alarms', icon: '🚨', gradient: 'locksmith-gradient' },

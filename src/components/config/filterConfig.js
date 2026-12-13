@@ -521,7 +521,6 @@ laundry: {
       { value: 'התקנת מזח', key: 'filters.plumbing.pierInstallation' }
     ],
     fixtureTypes: [
-      { value: 'התקנת בר מים', key: 'filters.plumbing.waterBar' },
       { value: 'ניאגרה סמויה', key: 'filters.plumbing.concealedCistern' },
       { value: 'ברזים', key: 'filters.plumbing.faucets' },
       { value: 'ניאגרות ואסלות', key: 'filters.plumbing.toilets' },

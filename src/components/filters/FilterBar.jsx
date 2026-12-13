@@ -17,6 +17,7 @@ import { ACCOUNTANT_GROUPS, ACCOUNTANT_HOURS } from '../../data/accountant';
 import { OSTEOPATH_GROUPS, OSTEOPATH_HOURS } from '../../data/osteopath';
 import { ACUPUNCTURE_GROUPS, ACUPUNCTURE_HOURS } from '../../data/acupuncture';
 import { MASSAGE_GROUPS, MASSAGE_HOURS } from '../../data/massage';
+import { WATER_SYSTEMS_GROUPS, WATER_SYSTEMS_HOURS } from '../../data/waterSystems';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import {
@@ -603,6 +604,7 @@ const ServicePanel = ({ serviceType, filters, onChange }) => {
     osteopath: OsteopathFilters,
     acupuncture: AcupunctureFilters,
     massage: MassageFilters,
+    water_systems: WaterSystemsFilters,
     laundry: LaundryFilters,
     electrician: ElectricianFilters,
     plumbing: PlumbingFilters,
@@ -1026,6 +1028,33 @@ const ArtTherapyFilters = ({ filters, handleCheckboxChange }) => {
       <CheckboxSection
         title={t('serviceForm.common.availabilityHours')}
         options={ART_THERAPY_HOURS.map(o => ({ value: o.value, label: t(o.key) }))}
+        filterKey="availability_hours"
+        filters={filters}
+        onCheckboxChange={handleCheckboxChange}
+      />
+    </div>
+  );
+};
+
+// EAU & FILTRATION (config dans data/waterSystems.js)
+const WaterSystemsFilters = ({ filters, handleCheckboxChange }) => {
+  const { t } = useLanguage();
+
+  return (
+    <div className="service-panel">
+      {WATER_SYSTEMS_GROUPS.map(group => (
+        <CheckboxSection
+          key={group.field}
+          title={t(group.titleKey)}
+          options={group.options.map(o => ({ value: o.value, label: t(o.key) }))}
+          filterKey={group.field}
+          filters={filters}
+          onCheckboxChange={handleCheckboxChange}
+        />
+      ))}
+      <CheckboxSection
+        title={t('serviceForm.common.availabilityHours')}
+        options={WATER_SYSTEMS_HOURS.map(o => ({ value: o.value, label: t(o.key) }))}
         filterKey="availability_hours"
         filters={filters}
         onCheckboxChange={handleCheckboxChange}

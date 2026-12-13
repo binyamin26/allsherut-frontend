@@ -45,6 +45,7 @@ const SERVICE_URLS = {
   osteopath: '/services/osteopath',
   acupuncture: '/services/acupuncture',
   massage: '/services/massage',
+  water_systems: '/services/water-systems',
   security_cameras: '/services/security-cameras',
   security_alarms: '/services/security-alarms',
   intercom_access: '/services/intercom-access',

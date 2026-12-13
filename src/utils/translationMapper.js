@@ -7,16 +7,22 @@ import { ACCOUNTANT_GROUPS } from '../data/accountant';
 import { OSTEOPATH_GROUPS } from '../data/osteopath';
 import { ACUPUNCTURE_GROUPS } from '../data/acupuncture';
 import { MASSAGE_GROUPS } from '../data/massage';
+import { WATER_SYSTEMS_GROUPS } from '../data/waterSystems';
 
 const artMap = (field) => Object.fromEntries(ART_THERAPY_GROUPS.find(g => g.field === field).options.map(o => [o.value, o.key]));
 
 const accMap = (field) => Object.fromEntries(ACCOUNTANT_GROUPS.find(g => g.field === field).options.map(o => [o.value, o.key]));
+const wsMap = (field) => Object.fromEntries(WATER_SYSTEMS_GROUPS.find(g => g.field === field).options.map(o => [o.value, o.key]));
 const masMap = (field) => Object.fromEntries(MASSAGE_GROUPS.find(g => g.field === field).options.map(o => [o.value, o.key]));
 const acuMap = (field) => Object.fromEntries(ACUPUNCTURE_GROUPS.find(g => g.field === field).options.map(o => [o.value, o.key]));
 const osteoMap = (field) => Object.fromEntries(OSTEOPATH_GROUPS.find(g => g.field === field).options.map(o => [o.value, o.key]));
 const kineMap = (field) => Object.fromEntries(KINESIOLOGY_GROUPS.find(g => g.field === field).options.map(o => [o.value, o.key]));
 
 const translationMappings = {
+  waterSystemsProducts: wsMap('ws_product_types'),
+  waterSystemsServices: wsMap('ws_service_types'),
+  waterSystemsCustomers: wsMap('ws_customer_types'),
+  waterSystemsFeatures: wsMap('ws_feature_types'),
   massageTypes: masMap('mas_massage_types'),
   massageConditions: masMap('mas_condition_types'),
   massageAudience: masMap('mas_audience_types'),

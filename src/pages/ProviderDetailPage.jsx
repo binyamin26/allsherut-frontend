@@ -22,6 +22,7 @@ import { ACCOUNTANT_GROUPS } from '../data/accountant';
 import { OSTEOPATH_GROUPS } from '../data/osteopath';
 import { ACUPUNCTURE_GROUPS } from '../data/acupuncture';
 import { MASSAGE_GROUPS } from '../data/massage';
+import { WATER_SYSTEMS_GROUPS } from '../data/waterSystems';
 import {
   MapPin, Clock, Phone, Mail, Award,
   Calendar, MessageCircle, ThumbsUp, User, Shield,
@@ -1485,6 +1486,18 @@ const handleContact = () => {
             <span>{details.qualifications}</span>
           </div>
         )}
+
+        {/* EAU & FILTRATION - champs spécifiques (voir data/waterSystems.js) */}
+        {provider.serviceType === 'water_systems' && WATER_SYSTEMS_GROUPS.map(group => {
+          const values = details[group.field];
+          if (!Array.isArray(values) || values.length === 0) return null;
+          return (
+            <div key={group.field} className="detail-item" style={{ gridColumn: '1 / -1' }}>
+              <IconLabel icon={Sparkles}>{t(group.titleKey)}:</IconLabel>
+              <span>{values.map(v => { const o = group.options.find(opt => opt.value === v); return o ? t(o.key) : v; }).join(', ')}</span>
+            </div>
+          );
+        })}
 
         {/* MASSAGE - champs spécifiques (voir data/massage.js) */}
         {provider.serviceType === 'massage' && MASSAGE_GROUPS.map(group => {

@@ -45,6 +45,7 @@ import AccountantForm from './accountant/AccountantForm';
 import OsteopathForm from './osteopath/OsteopathForm';
 import AcupunctureForm from './acupuncture/AcupunctureForm';
 import MassageForm from './massage/MassageForm';
+import WaterSystemsForm from './waterSystems/WaterSystemsForm';
 import SecurityServiceForm from './security/SecurityServiceForm';
 import { SECURITY_SERVICE_KEYS } from '../../data/securityServices';
 
@@ -101,6 +102,7 @@ const ServiceDetailsForm = ({
     osteopath: OsteopathForm,
     acupuncture: AcupunctureForm,
     massage: MassageForm,
+    water_systems: WaterSystemsForm,
     // Catégorie Sécurité : un seul formulaire générique piloté par data/securityServices.js
     ...Object.fromEntries(SECURITY_SERVICE_KEYS.map(key => [key, SecurityServiceForm]))
   };

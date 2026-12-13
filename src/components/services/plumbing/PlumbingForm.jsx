@@ -201,7 +201,6 @@ const PlumbingForm = ({ serviceDetails, errors, handleServiceDetailsChange, hand
               <div style={{marginRight: '30px', marginTop: '10px'}}>
                 <div className="checkbox-group" data-field="fixture_types">
                {[
-  { value: 'התקנת בר מים', label: t('filters.plumbing.waterBar') },
   { value: 'ניאגרה סמויה', label: t('filters.plumbing.concealedCistern') },
   { value: 'ברזים', label: t('filters.plumbing.faucets') },
   { value: 'ניאגרות ואסלות', label: t('filters.plumbing.toilets') },

@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import { Link, useNavigate, useLocation } from 'react-router-dom'
-import { Menu, X, Home, Users, BookOpen, UserCheck, Sparkles, Baby, LogOut, Shirt, Zap, Wrench, Wind, Flame, Package, Layers, Hammer, PartyPopper, ChefHat, Paintbrush, Droplets, HardHat, Frame, Square, Key, Leaf, PawPrint, ChevronDown, Phone, Truck, Camera, Wand2, Bug, Cog, Dumbbell, Music2, Car, Shield, Navigation, Soup, Croissant, Castle, Popcorn, HeartPulse, Palette, Brain, Video, Siren, BellRing, Network, Volume2, Cpu, Calculator, Bone, Pin, Hand } from 'lucide-react'
+import { Menu, X, Home, Users, BookOpen, UserCheck, Sparkles, Baby, LogOut, Shirt, Zap, Wrench, Wind, Flame, Package, Layers, Hammer, PartyPopper, ChefHat, Paintbrush, Droplets, HardHat, Frame, Square, Key, Leaf, PawPrint, ChevronDown, Phone, Truck, Camera, Wand2, Bug, Cog, Dumbbell, Music2, Car, Shield, Navigation, Soup, Croissant, Castle, Popcorn, HeartPulse, Palette, Brain, Video, Siren, BellRing, Network, Volume2, Cpu, Calculator, Bone, Pin, Hand, Droplet } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 import AuthModal from '../auth/AuthModal'
 import ServiceSearchBar from './ServiceSearchBar'
@@ -104,6 +104,7 @@ const Header = () => {
     { icon: <Cpu className="w-5 h-5" />, nameKey: 'services.smart_home', descKey: 'services.smart_home.desc', serviceKey: 'smart-home' },
     // Bloc "Maison & Travaux" déplacé en dernier (de plombier à kablan/contractor)
     { icon: <Wrench className="w-5 h-5" />, nameKey: 'services.plumbing', descKey: 'services.plumbing.desc', serviceKey: 'plumbing' },
+    { icon: <Droplet className="w-5 h-5" />, nameKey: 'services.water_systems', descKey: 'services.water_systems.desc', serviceKey: 'water-systems' },
     { icon: <Zap className="w-5 h-5" />, nameKey: 'services.electrician', descKey: 'services.electrician.desc', serviceKey: 'electrician' },
     { icon: <Key className="w-5 h-5" />, nameKey: 'services.locksmith', descKey: 'services.locksmith.desc', serviceKey: 'locksmith' },
     { icon: <Paintbrush className="w-5 h-5" />, nameKey: 'services.painting', descKey: 'services.painting.desc', serviceKey: 'painting' },
