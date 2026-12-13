@@ -1,4 +1,4 @@
-// Eau & filtration / מערכות מים וסינון (service_type: water_systems) — options des cases à cocher,
+// Fontaines & filtres à eau / מערכות מים וסינון (service_type: water_systems) — options des cases à cocher,
 // partagées entre le formulaire d'inscription, les filtres, la fiche prestataire et la validation.
 // `value` = valeur hébraïque stockée en base (stable) ; `key` = clé de traduction.
 // Les noms de champs finissent par "_types" : le filtre générique de backend/routes/search.js
