@@ -68,7 +68,7 @@ function buildSeo(provider) {
         '@type': 'BreadcrumbList',
         itemListElement: [
           { '@type': 'ListItem', position: 1, name: 'AllSherut', item: `${BASE_URL}/` },
-          { '@type': 'ListItem', position: 2, name: service },
+          { '@type': 'ListItem', position: 2, name: service, item: `${BASE_URL}/services/${String(provider.serviceType || '').replace(/_/g, '-')}` },
           { '@type': 'ListItem', position: 3, name: provider.name },
         ],
       },
