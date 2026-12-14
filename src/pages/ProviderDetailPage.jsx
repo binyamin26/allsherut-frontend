@@ -205,7 +205,7 @@ const ProviderDetailPage = () => {
     osteopath: '/images/osteopath-logo.jpg',
     acupuncture: '/images/acupuncture-logo-gold.jpg',
     massage: '/images/massage-logo.jpg',
-    water_systems: '/images/water-systems-logo.jpg',
+    water_systems: '/images/water-systems-kitchen.jpg',
     smart_home: '/images/Gemini_Generated_Image_fd1bjpfd1bjpfd1b (1).jpg',
     security_cameras: '/images/Gemini_Generated_Image_aecn7caecn7caecn (1).jpg',
     security_alarms: '/images/Gemini_Generated_Image_2mk58u2mk58u2mk5 (1).jpg',
