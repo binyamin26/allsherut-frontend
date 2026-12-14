@@ -1,6 +1,8 @@
 import { Helmet } from 'react-helmet-async';
+import { useParams } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext';
 import { SERVICE_SLUGS, buildServicePath } from '../../utils/langUtils';
+import { getEligibleCityPage, buildCityServiceTitle } from '../../data/serviceCityPages';
 
 const BASE_URL = 'https://allsherut.com';
 const DEFAULT_IMAGE = `${BASE_URL}/images/og-image.jpg`;
@@ -24,8 +26,21 @@ function truncate(str, maxLength) {
   return `${str.slice(0, maxLength - 1).trimEnd()}…`;
 }
 
-export default function SEO({ title, description, canonicalPath, image, noindex = false, jsonLd = null, sameUrlForAllLangs = false }) {
-  const { currentLanguage } = useLanguage();
+export default function SEO({ title: baseTitle, description, canonicalPath: baseCanonicalPath, image, noindex = false, jsonLd = null, sameUrlForAllLangs = false }) {
+  const { currentLanguage, t } = useLanguage();
+  const { sub } = useParams();
+
+  // URL "service + ville" (/services/plumbing/jerusalem) : titre et canonical propres à la ville,
+  // hreflang inclus (le suffixe de ville est identique dans toutes les langues).
+  let title = baseTitle;
+  let canonicalPath = baseCanonicalPath;
+  const baseParsed = parseServiceCanonical(baseCanonicalPath);
+  const cityPage = baseParsed && !baseParsed.suffix ? getEligibleCityPage(baseParsed.key, sub) : null;
+  if (cityPage) {
+    const lang = currentLanguage || 'he';
+    title = buildCityServiceTitle(t(`services.${cityPage.serviceType}`), cityPage.city[lang] || cityPage.city.he, lang);
+    canonicalPath = `${baseCanonicalPath}/${cityPage.citySlug}`;
+  }
 
   const rawTitle = title ? `${title} | AllSherut` : 'AllSherut - כל השירותים לבית בישראל';
   const fullTitle = truncate(rawTitle, MAX_TITLE_LENGTH);

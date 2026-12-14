@@ -50,6 +50,7 @@ import { fileURLToPath } from 'url';
 import { CATEGORY_DEFINITIONS, SERVICES_META, getCategoryForService, HIDDEN_SERVICE_IDS } from '../src/data/categories.js';
 import { buildServicePath, serviceTypeToKey } from '../src/utils/langUtils.js';
 import { SERVICE_PAGE_META } from '../src/data/servicePageMeta.js';
+import { CITY_SERVICE_PAGES } from '../src/data/serviceCityPages.js';
 import { buildServicePageJsonLd, getServiceFaqItems } from '../src/utils/seoJsonLd.js';
 import { getFirstSentence } from '../src/utils/textUtils.js';
 import { getServiceCards, getServiceChecklist, getServiceTransition } from '../src/utils/serviceUsefulInfo.js';
@@ -363,6 +364,16 @@ ${paths ? alt(paths) + '\n' : ''}    <lastmod>${today}</lastmod>
     const paths = {};
     for (const l of ['he', 'fr', 'en', 'ru']) paths[l] = buildServicePath(key, l);
     for (const l of ['he', 'fr', 'en', 'ru']) entries.push(entry(paths[l], l === 'he' ? '0.9' : '0.8', 'weekly', paths));
+  }
+  // URLs service + ville (ex. /services/plumbing/jerusalem) : couples éligibles de src/data/serviceCityPages.js
+  for (const [citySlug, serviceIds] of Object.entries(CITY_SERVICE_PAGES)) {
+    for (const serviceId of serviceIds) {
+      if (HIDDEN_SERVICE_IDS.includes(serviceId)) continue;
+      const key = serviceTypeToKey(serviceId);
+      const paths = {};
+      for (const l of ['he', 'fr', 'en', 'ru']) paths[l] = `${buildServicePath(key, l)}/${citySlug}`;
+      for (const l of ['he', 'fr', 'en', 'ru']) entries.push(entry(paths[l], l === 'he' ? '0.8' : '0.7', 'weekly', paths));
+    }
   }
   // Sous-pages ménage (/services/cleaning/<type>) conservées depuis l'ancien sitemap statique.
   try {

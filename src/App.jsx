@@ -6,6 +6,7 @@ import { HelmetProvider } from 'react-helmet-async';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { LanguageProvider, useLanguage } from './context/LanguageContext';
 import { SUPPORTED_LANGS, getServiceKeyFromSlug } from './utils/langUtils';
+import { getEligibleCityPage } from './data/serviceCityPages';
 import { CLEANING_ALL_SLUG, getCleaningSubcategory } from './data/cleaningSubcategories';
 import { HIDDEN_SERVICE_IDS } from './data/categories';
 
@@ -166,9 +167,12 @@ const SERVICE_PAGE_MAP = {
   'smart-home':          SmartHomePage,
 };
 
-// Route universelle pour les pages de service (Hebrew root + /:lang/services/:slug)
+// Route universelle pour les pages de service (Hebrew root + /:lang/services/:slug[/:sub])
+// :sub = sous-catégorie du ménage (/services/cleaning/sofas) OU ville éligible
+// (/services/plumbing/jerusalem : même page que le service, filtre ville présélectionné, voir useLocationFilter).
+// Une seule route pour les deux cas : changer de ville ne remonte pas la page.
 const ServiceRouter = () => {
-  const { lang, slug } = useParams();
+  const { lang, slug, sub } = useParams();
   const { changeLanguage, currentLanguage } = useLanguage();
   const effectiveLang = (lang && SUPPORTED_LANGS.includes(lang)) ? lang : 'he';
 
@@ -180,25 +184,14 @@ const ServiceRouter = () => {
   const serviceKey = getServiceKeyFromSlug(slug, effectiveLang);
   // Service rattaché à une catégorie masquée → 404 (masqué jusqu'à nouvel ordre).
   if (serviceKey && HIDDEN_SERVICE_IDS.includes(serviceKey.replace(/-/g, '_'))) return <NotFoundPage />;
+  if (sub && serviceKey === 'cleaning') {
+    const valid = sub === CLEANING_ALL_SLUG || getCleaningSubcategory(sub);
+    return valid ? <CleaningPage key={sub} subcategory={sub} /> : <NotFoundPage />;
+  }
+  if (sub && !getEligibleCityPage(serviceKey, sub)) return <NotFoundPage />;
   const PageComponent = serviceKey ? SERVICE_PAGE_MAP[serviceKey] : null;
   if (!PageComponent) return <NotFoundPage />;
   return <PageComponent />;
-};
-
-// Sous-pages d'un service (/services/cleaning/<sous-catégorie> et /:lang/services/<slug>/<sous-catégorie>)
-const ServiceSubRouter = () => {
-  const { lang, slug, sub } = useParams();
-  const { changeLanguage, currentLanguage } = useLanguage();
-  const effectiveLang = (lang && SUPPORTED_LANGS.includes(lang)) ? lang : 'he';
-
-  useEffect(() => {
-    if (lang && effectiveLang !== currentLanguage) changeLanguage(effectiveLang);
-  }, [effectiveLang]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  const serviceKey = getServiceKeyFromSlug(slug, effectiveLang);
-  const valid = serviceKey === 'cleaning' && (sub === CLEANING_ALL_SLUG || getCleaningSubcategory(sub));
-  if (!valid) return <NotFoundPage />;
-  return <CleaningPage key={sub} subcategory={sub} />;
 };
 
 // Page d'accueil pour les URLs avec préfixe de langue (/fr, /en, /ru)
@@ -269,12 +262,10 @@ function App() {
                 <Route path="/categories/:slug" element={<CategoryPage />} />
 
                 {/* Pages de services (hébreu — routes racine inchangées) */}
-                <Route path="/services/:slug" element={<ServiceRouter />} />
-                <Route path="/services/:slug/:sub" element={<ServiceSubRouter />} />
+                <Route path="/services/:slug/:sub?" element={<ServiceRouter />} />
 
                 {/* Pages de services avec préfixe de langue (/fr/services/electricien, etc.) */}
-                <Route path="/:lang/services/:slug" element={<ServiceRouter />} />
-                <Route path="/:lang/services/:slug/:sub" element={<ServiceSubRouter />} />
+                <Route path="/:lang/services/:slug/:sub?" element={<ServiceRouter />} />
 
                 {/* Pages d'accueil avec préfixe de langue (/fr, /en, /ru) */}
                 <Route path="/:lang" element={<LangHomePage />} />
