@@ -127,7 +127,7 @@ function buildHead({ title, description, canonicalPath, jsonLd, hreflangPaths, l
   // the raw HTTP response (before any JS runs) already has the right direction/lang,
   // exactly like LanguageContext's applyDirection() sets it post-hydration.
   const dir = LANGS[lang]?.dir || 'rtl';
-  html = html.replace(/<html lang="he" dir="rtl">/, `<html lang="${lang}" dir="${dir}">`);
+  html = html.replace(/<html lang="he" dir="rtl"/, `<html lang="${lang}" dir="${dir}"`);
 
   html = html.replace(/<title>[^<]*<\/title>/, `<title>${escapeHtml(fullTitle)}</title>`);
   html = html.replace(
