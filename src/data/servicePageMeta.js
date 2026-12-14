@@ -93,6 +93,7 @@ export const SERVICE_PAGE_META = {
   water_systems: {
     title: 'מערכות מים וסינון',
     description: 'מצאו ספקים ומתקינים של בר מים, מסנני מים, אוסמוזה הפוכה וברזי מים מסוננים בישראל - מכירה, התקנה, החלפת פילטרים ותחזוקה.',
+    heroImage: '/images/water-systems-logo.jpg',
     heroAlt: 'מערכות מים וסינון',
   },
   massage: {
