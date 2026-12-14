@@ -50,7 +50,7 @@ import { fileURLToPath } from 'url';
 import { CATEGORY_DEFINITIONS, SERVICES_META, getCategoryForService, HIDDEN_SERVICE_IDS } from '../src/data/categories.js';
 import { buildServicePath, serviceTypeToKey } from '../src/utils/langUtils.js';
 import { SERVICE_PAGE_META } from '../src/data/servicePageMeta.js';
-import { CITY_SERVICE_PAGES } from '../src/data/serviceCityPages.js';
+import { CITY_SERVICE_PAGES, CITIES, buildCityServiceTitle } from '../src/data/serviceCityPages.js';
 import { buildServicePageJsonLd, getServiceFaqItems } from '../src/utils/seoJsonLd.js';
 import { getFirstSentence } from '../src/utils/textUtils.js';
 import { getServiceCards, getServiceChecklist, getServiceTransition } from '../src/utils/serviceUsefulInfo.js';
@@ -288,6 +288,31 @@ for (const serviceId of Object.keys(SERVICE_PAGE_META)) {
     serviceCount++;
   }
 }
+
+// --- 2b. Service + city pages (/services/plumbing/jerusalem) --------------------------
+// Meme contenu que la page service (c'est la meme page avec le filtre ville preselectionne),
+// mais title / canonical / hreflang propres a la ville, comme SEO.jsx cote client.
+let cityCount = 0;
+for (const [citySlug, serviceIds] of Object.entries(CITY_SERVICE_PAGES)) {
+  for (const serviceId of serviceIds) {
+    if (HIDDEN_SERVICE_IDS.includes(serviceId) || !SERVICE_PAGE_META[serviceId]) continue;
+    const meta = SERVICE_PAGE_META[serviceId];
+    const key = serviceTypeToKey(serviceId);
+    const hreflangPaths = {};
+    for (const l of Object.keys(LANGS)) hreflangPaths[l] = `${buildServicePath(key, l)}/${citySlug}`;
+    for (const lang of Object.keys(LANGS)) {
+      const localeT = makeT(LANGS[lang].translations);
+      const city = CITIES[citySlug];
+      const title = buildCityServiceTitle(localeT(`services.${serviceId}`, meta.title), city[lang] || city.he, lang);
+      const description = localeT(`services.${serviceId}.metaDescription`, localeT(`services.${serviceId}.desc`, meta.description));
+      const jsonLd = buildServicePageJsonLd({ serviceId, name: title, description, t: localeT });
+      const head = buildHead({ title, description, canonicalPath: hreflangPaths[lang], jsonLd, hreflangPaths, lang });
+      writePage(hreflangPaths[lang], head, renderServiceBody(serviceId, lang, localeT));
+      cityCount++;
+    }
+  }
+}
+console.log(`✓ Prerendered ${cityCount} service+city pages into dist/`);
 
 // --- 3. Category pages -----------------------------------------------------------------
 function renderCategoryBody(category) {
