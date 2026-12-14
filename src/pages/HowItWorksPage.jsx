@@ -16,11 +16,13 @@ import {
 } from 'lucide-react';
 import AuthModal from '../components/auth/AuthModal';
 import { useLanguage } from '../context/LanguageContext';
+import useRegisterModalUrl from '../hooks/useRegisterModalUrl';
 import Reveal from '../components/common/Reveal';
 import SEO from '../components/common/SEO';
 
 const HowItWorksPage = () => {
   const [showAuthModal, setShowAuthModal] = useState(false);
+  useRegisterModalUrl(showAuthModal, 'register', () => setShowAuthModal(false));
   const { t, language } = useLanguage();
 
   return (

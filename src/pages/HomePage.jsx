@@ -8,6 +8,7 @@ import {
 import AuthModal from '../components/auth/AuthModal';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
+import useRegisterModalUrl from '../hooks/useRegisterModalUrl';
 import { useLocation } from 'react-router-dom';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { Navigation } from 'swiper/modules';
@@ -67,6 +68,8 @@ const HomePage = () => {
       }, 100);
     }
   }, [location]);
+
+  useRegisterModalUrl(isAuthModalOpen, authMode, () => setIsAuthModalOpen(false));
 
   const openAuthModal = (mode = 'login') => {
     setAuthMode(mode);

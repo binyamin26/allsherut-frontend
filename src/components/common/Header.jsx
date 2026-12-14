@@ -5,6 +5,7 @@ import { useAuth } from '../../context/AuthContext'
 import AuthModal from '../auth/AuthModal'
 import ServiceSearchBar from './ServiceSearchBar'
 import { useLanguage } from '../../context/LanguageContext'
+import useRegisterModalUrl from '../../hooks/useRegisterModalUrl'
 import { SUPPORTED_LANGS, getLangFromPath, buildServicePath, buildPath, getServiceKeyFromSlug } from '../../utils/langUtils'
 import { HIDDEN_SERVICE_IDS, RECRUITMENT_EXCLUDED_SERVICE_IDS, VISIBLE_CATEGORY_DEFINITIONS } from '../../data/categories'
 
@@ -12,6 +13,7 @@ const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const [showAuthModal, setShowAuthModal] = useState(false)
   const [authModalMode, setAuthModalMode] = useState('login')
+  useRegisterModalUrl(showAuthModal, authModalMode, () => setShowAuthModal(false))
   const [showMobileServices, setShowMobileServices] = useState(false)
   const [showMobileRecruitment, setShowMobileRecruitment] = useState(false)
   const { user, isAuthenticated, logout } = useAuth()
