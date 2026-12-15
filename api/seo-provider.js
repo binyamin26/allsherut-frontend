@@ -36,11 +36,15 @@ async function fetchJson(url) {
   }
 }
 
+// Description auto-générée à l'inscription ("ספק <clé> מקצועי") : à ignorer (cf. src/utils/autoDescription.js).
+const AUTO_DESCRIPTION_RE = /^ספק\s+\S+\s+מקצועי$/;
+const realDescription = (t) => { const v = String(t || '').trim(); return v && !AUTO_DESCRIPTION_RE.test(v) ? v : ''; };
+
 function buildSeo(provider) {
   const city = provider.location?.city || provider.location_city || '';
   const service = serviceNameHe(provider.serviceType);
   const title = `${provider.name} - ${service}${city ? ` ב${city}` : ''} | AllSherut`;
-  const description = (provider.description || `${provider.name} - ${service} מקצועי${city ? ` ב${city}` : ''} | AllSherut`)
+  const description = (realDescription(provider.description) || `${provider.name} - ${service} מקצועי${city ? ` ב${city}` : ''} | AllSherut`)
     .replace(/\s+/g, ' ').trim().slice(0, 300);
   const image = provider.media?.profileImage || provider.profile_image || provider.media?.gallery?.[0] || '';
   const rating = provider.stats?.rating || provider.rating || {};
@@ -79,7 +83,7 @@ function buildSeo(provider) {
     <h1>${esc(provider.name)}</h1>
     <p>${esc(service)}${city ? ` · ${esc(city)}` : ''}</p>
     ${avg && count >= 1 ? `<p>★ ${esc(avg)} (${count})</p>` : ''}
-    ${provider.description ? `<p>${esc(provider.description)}</p>` : ''}
+    ${realDescription(provider.description) ? `<p>${esc(realDescription(provider.description))}</p>` : ''}
   </main>`;
 
   return { title, description, image, url, jsonLd, body };

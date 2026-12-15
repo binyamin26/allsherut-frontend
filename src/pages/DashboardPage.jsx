@@ -63,6 +63,7 @@ import DeleteAccountModal from '../components/modals/DeleteAccountModal';
 import ServiceDetailsEditor from '../components/dashboard/ServiceDetailsEditor';
 import ProfileCompletionCard, { GALLERY_OPTIONAL_SERVICES } from '../components/dashboard/ProfileCompletionCard';
 import { isPricingRequired } from '../utils/pricingRequirement';
+import { realDescription as toRealDescription } from '../utils/autoDescription';
 import LeadReportTab from '../components/dashboard/LeadReportTab';
 import AdminLeadReportsTab from '../components/dashboard/AdminLeadReportsTab';
 import serviceFieldsConfig from '../components/config/serviceFieldsConfig';
@@ -1818,7 +1819,7 @@ const profileCompletionStatus = (() => {
     photo: !!userData?.providerProfile?.profile_image,
     gallery: galleryImages.length > 0,
     experience: Number(sd.experience_years) > 0,
-    description: !!(sd.description || '').trim(),
+    description: !!toRealDescription(sd.description),
     languages: Array.isArray(sd.languages) && sd.languages.length > 0,
     pricing: pricingItems.some(item => !item.is_title)
   };
@@ -2345,8 +2346,7 @@ const showPricingPopup = userData?.role === 'provider'
     </div>
   ) : (() => {
     const rawDescription = userData?.serviceDetails?.description;
-    const isAutoPlaceholder = rawDescription && /^ספק\s+\S+\s+מקצועי$/.test(rawDescription.trim());
-    const realDescription = isAutoPlaceholder ? '' : rawDescription;
+    const realDescription = toRealDescription(rawDescription);
     return (
       <p style={{ color: realDescription ? '#374151' : '#9ca3af', lineHeight: '1.6', margin: 0, whiteSpace: 'pre-line' }}>
         {realDescription || t('dashboard.noDescriptionYet')}

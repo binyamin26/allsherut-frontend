@@ -23,6 +23,7 @@ import { OSTEOPATH_GROUPS } from '../data/osteopath';
 import { ACUPUNCTURE_GROUPS } from '../data/acupuncture';
 import { MASSAGE_GROUPS } from '../data/massage';
 import { WATER_SYSTEMS_GROUPS } from '../data/waterSystems';
+import { isAutoDescription } from '../utils/autoDescription';
 import {
   MapPin, Clock, Phone, Mail, Award,
   Calendar, MessageCircle, ThumbsUp, User, Shield,
@@ -447,7 +448,7 @@ const handleContact = () => {
     <div className="service-details-section">
      <h3 className="details-title">{t('provider.details.title')}</h3>
 
-      {provider.description && !/^ספק\s+\S+\s+מקצועי$/.test(provider.description.trim()) && (
+      {provider.description && !isAutoDescription(provider.description) && (
         <div style={{ marginBottom: '1.25rem' }}>
           <h4 style={{ color: '#1f2937', fontWeight: '600', fontSize: '0.95rem', marginBottom: '0.4rem' }}>
             {t('provider.details.personalDescription')}
