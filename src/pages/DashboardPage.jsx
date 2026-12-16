@@ -1632,10 +1632,20 @@ const handleAddService = async () => {
       }
     } else {
       // Soumettre le service (chercher des clients)
+      // Nom affiché facultatif : sans prénom, on n'envoie aucun nom (repli sur le nom du compte)
+      const cleanedDetails = { ...addServiceDetails };
+      const svcFirst = (cleanedDetails.service_first_name || '').trim();
+      const svcLast = (cleanedDetails.service_last_name || '').trim();
+      delete cleanedDetails.service_first_name;
+      delete cleanedDetails.service_last_name;
+      if (svcFirst) {
+        cleanedDetails.service_first_name = svcFirst;
+        cleanedDetails.service_last_name = svcLast;
+      }
       const data = await apiCall('/services/add', 'POST', {
         serviceType: addServiceType,
         seekingType: addServiceSeeking,
-        serviceDetails: addServiceDetails,
+        serviceDetails: cleanedDetails,
       });
       if (data.success) {
         setAddServiceMsg({ type: 'success', text: t('dashboard.addService.success') });
@@ -4048,14 +4058,42 @@ placeholder={t('dashboard.security.newPasswordPlaceholder')}
                       onChange={(field, val) => setAddServiceDetails(prev => ({ ...prev, [field]: val }))}
                     />
                   ) : (
-                    <ServiceDetailsForm
-                      serviceType={addServiceType}
-                      serviceDetails={addServiceDetails}
-                      errors={addServiceErrors}
-                      handleServiceDetailsChange={handleAddServiceFieldChange}
-                      handleExclusiveCheckbox={handleAddServiceExclusiveCheckbox}
-                      hideLanguages={true}
-                    />
+                    <>
+                      <div style={{ marginBottom: '1.25rem' }}>
+                        <label style={{ display: 'block', marginBottom: '0.35rem', fontSize: '0.9rem', fontWeight: 600, color: '#0F2A44' }}>
+                          {t('dashboard.addService.nameTitle')}
+                        </label>
+                        <div style={{ display: 'flex', gap: '0.5rem' }}>
+                          <input
+                            type="text"
+                            maxLength={60}
+                            value={addServiceDetails.service_first_name || ''}
+                            onChange={e => handleAddServiceFieldChange('service_first_name', e.target.value)}
+                            placeholder={t('dashboard.addService.firstNamePlaceholder')}
+                            style={{ flex: 1, padding: '0.6rem 0.75rem', border: '1px solid #d1d5db', borderRadius: '8px', fontSize: '0.95rem' }}
+                          />
+                          <input
+                            type="text"
+                            maxLength={60}
+                            value={addServiceDetails.service_last_name || ''}
+                            onChange={e => handleAddServiceFieldChange('service_last_name', e.target.value)}
+                            placeholder={t('dashboard.addService.lastNamePlaceholder')}
+                            style={{ flex: 1, padding: '0.6rem 0.75rem', border: '1px solid #d1d5db', borderRadius: '8px', fontSize: '0.95rem' }}
+                          />
+                        </div>
+                        <p style={{ margin: '0.35rem 0 0', fontSize: '0.8rem', color: '#6b7280' }}>
+                          {t('dashboard.addService.nameHint')}
+                        </p>
+                      </div>
+                      <ServiceDetailsForm
+                        serviceType={addServiceType}
+                        serviceDetails={addServiceDetails}
+                        errors={addServiceErrors}
+                        handleServiceDetailsChange={handleAddServiceFieldChange}
+                        handleExclusiveCheckbox={handleAddServiceExclusiveCheckbox}
+                        hideLanguages={true}
+                      />
+                    </>
                   )}
 
                   {/* Message */}
