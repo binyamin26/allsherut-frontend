@@ -35,8 +35,21 @@ import {
   Settings, Flame, ClipboardList, Bug, BookOpen, Trophy, Sun,
   Wallet, Globe, Car, Baby, Users, Dog,
   Stethoscope, PawPrint, HeartHandshake, ListChecks, Truck, PackageOpen,
-  Image as ImageIcon, Tag, Warehouse, X
+  Image as ImageIcon, Tag, Warehouse, X, Share2
 } from 'lucide-react';
+
+// Bouton « Partager » : feuille de partage native (mobile) sinon lien WhatsApp.
+const SHARE_LABELS = { fr: 'Partager', he: 'שיתוף', en: 'Share', ru: 'Поделиться' };
+const shareProvider = async (provider) => {
+  const url = `https://allsherut.com/provider/${provider.id}`;
+  const title = `${provider.name} - AllSherut`;
+  try {
+    if (navigator.share) { await navigator.share({ title, url }); return; }
+  } catch (e) {
+    if (e && e.name === 'AbortError') return;
+  }
+  window.open(`https://wa.me/?text=${encodeURIComponent(`${title}\n${url}`)}`, '_blank', 'noopener,noreferrer');
+};
 
 const AVATAR_GRADIENTS = [
   'linear-gradient(145deg, #2563EB 0%, #1E3A8A 100%)',
@@ -90,7 +103,7 @@ const ProviderDetailPage = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const { user, isAuthenticated, apiCall } = useAuth();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   
  // Fonction détection hébreu
   const isHebrew = (text) => {
@@ -2033,6 +2046,10 @@ const handleContact = () => {
           {t('provider.sendWhatsapp')}
         </button>
                 )}
+        <button type="button" onClick={() => shareProvider(provider)} className="btn btn-outline btn-large hero-btn">
+          <Share2 size={18} />
+          {SHARE_LABELS[language] || SHARE_LABELS.fr}
+        </button>
       </div>
     </div>
   </div>
