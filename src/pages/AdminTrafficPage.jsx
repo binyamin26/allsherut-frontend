@@ -1,66 +1,19 @@
 import { useState, useEffect } from 'react';
-import { RefreshCw } from 'lucide-react';
+import { RefreshCw, Users, MousePointerClick, Eye, Clock, UserPlus, Activity, Search, Percent } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import apiService from '../services/api';
 import AdminTabs from '../components/admin/AdminTabs';
+import { useAdminT } from '../components/admin/adminTexts';
+import { StatCard, Section, ErrorBox, AreaChart, BarList, DataTable, Label } from '../components/admin/AdminUi';
 import '../styles/pages/admin-stats.css';
 
-// Page admin (francais, usage interne) : trafic du site (Google Analytics 4) + Google (Search Console)
+// Page admin : trafic du site (Google Analytics 4) + présence Google (Search Console). Français / hébreu.
 const PERIODS = [7, 30, 90];
-const nf = (n) => Number(n || 0).toLocaleString('fr-FR');
 const pctChange = (cur, prev) => (prev > 0 ? Math.round(((cur - prev) / prev) * 100) : null);
-const dur = (s) => (s >= 60 ? `${Math.floor(s / 60)} min ${Math.round(s % 60)} s` : `${Math.round(s)} s`);
-const fmtDay = (d) => new Date(`${d}T12:00:00`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
-const DEVICE = { mobile: 'Mobile', desktop: 'Ordinateur', tablet: 'Tablette' };
-
-const Section = ({ title, children }) => (
-  <div className="as-card" style={{ marginTop: 16 }}>
-    <div className="text-ui-label" style={{ marginBottom: 12 }}>{title}</div>
-    {children}
-  </div>
-);
-const Err = ({ msg }) => <div className="as-error text-ui-body">{msg}</div>;
-
-const Kpi = ({ label, value, cur, prev, days, invert }) => {
-  const pct = pctChange(cur, prev);
-  const good = pct == null ? null : (invert ? pct <= 0 : pct >= 0);
-  return (
-    <div className="as-card as-kpi">
-      <div className="text-ui-label">{label}</div>
-      <div className="text-ui-kpi">{value}</div>
-      {pct != null && (
-        <span className="text-ui-small" style={{ color: good ? '#0a7d0a' : '#c03030' }}>
-          {pct > 0 ? '+' : ''}{pct}% vs {days} jours avant
-        </span>
-      )}
-    </div>
-  );
-};
-
-// Petit graphique en barres (une barre par jour)
-const Bars = ({ data, k, color = '#1a56db' }) => {
-  const max = Math.max(1, ...data.map((d) => d[k]));
-  return (
-    <div style={{ display: 'flex', alignItems: 'flex-end', gap: 2, height: 110 }} role="img" aria-label="Évolution par jour">
-      {data.map((d) => (
-        <div key={d.date} title={`${fmtDay(d.date)} : ${nf(d[k])}`}
-          style={{ flex: 1, minWidth: 2, height: `${Math.max(2, (d[k] / max) * 100)}%`, background: color, borderRadius: 2 }} />
-      ))}
-    </div>
-  );
-};
-
-const Table = ({ head, rows }) => (
-  <div className="as-table-wrap">
-    <table className="as-table">
-      <thead><tr>{head.map((h) => <th key={h} className="text-ui-label">{h}</th>)}</tr></thead>
-      <tbody>{rows.map((r, i) => <tr key={i}>{r.map((c, j) => <td key={j} className="text-ui-body">{c}</td>)}</tr>)}</tbody>
-    </table>
-  </div>
-);
 
 const AdminTrafficPage = () => {
   const navigate = useNavigate();
+  const { t, dir, nf, fmtDay, fmtTime, dur, channel, device } = useAdminT();
   const [days, setDays] = useState(30);
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
@@ -74,7 +27,7 @@ const AdminTrafficPage = () => {
       if (cancelled) return;
       if (res.success) { setData(res); setError(''); }
       else if (['Forbidden', 'Unauthorized', 'Invalid token'].includes(res.message)) { navigate('/', { replace: true }); return; }
-      else setError(res.message || 'Erreur de chargement.');
+      else setError(res.message || t('common.loadError'));
       setLoading(false);
     });
     return () => { cancelled = true; };
@@ -82,94 +35,117 @@ const AdminTrafficPage = () => {
 
   const a = data?.analytics;
   const g = data?.search;
+  const vs = t('common.vsPrev', { n: days });
+  const card = (key, Icon, tone, cur, prev, fmt = nf, hero) => (
+    <StatCard hero={hero} icon={Icon} tone={tone} label={t(`traffic.${key}`)} tip={t(`traffic.${key}.tip`)}
+      value={fmt(cur)} delta={pctChange(cur, prev)} deltaLabel={vs} />
+  );
 
   return (
-    <div className="as-page" dir="ltr">
+    <div className="as-page" dir={dir}>
       <div className="as-wrap">
         <div className="as-head">
           <div>
-            <div className="text-ui-title">Trafic du site</div>
+            <div className="text-ui-title">{t('traffic.title')}</div>
             <div className="text-ui-sub">
-              Google Analytics et Google Search Console
-              {data?.cachedAt ? ` · mis à jour ${new Date(data.cachedAt).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}` : ''}
+              {t('traffic.subtitle')}
+              {data?.cachedAt ? ` · ${t('common.updated', { time: fmtTime(data.cachedAt) })}` : ''}
             </div>
           </div>
           <div className="as-tools">
-            <div className="as-seg" role="group" aria-label="Période">
+            <div className="as-seg" role="group" aria-label={t('common.period')}>
               {PERIODS.map((p) => (
-                <button key={p} className="text-ui-btn" aria-pressed={days === p} onClick={() => setDays(p)}>{p} j</button>
+                <button key={p} className="text-ui-btn" aria-pressed={days === p} onClick={() => setDays(p)}>{t('common.daysShort', { n: p })}</button>
               ))}
             </div>
-            <button className="as-btn text-ui-btn" onClick={() => setReload((r) => r + 1)}><RefreshCw size={14} />Actualiser</button>
+            <button className="as-btn text-ui-btn" onClick={() => setReload((r) => r + 1)}><RefreshCw size={14} />{t('common.refresh')}</button>
           </div>
         </div>
 
         <AdminTabs />
 
-        {error && <Err msg={error} />}
+        {error && <ErrorBox>{error}</ErrorBox>}
         {loading && !data && !error && <div className="as-grid as-kpis">{[0, 1, 2, 3].map((i) => <div key={i} className="as-skel" />)}</div>}
 
         {data && (
-          <div style={{ opacity: loading ? 0.6 : 1 }}>
-            {!a?.ok ? <Err msg={`Google Analytics : ${a?.error}`} /> : (
+          <div style={{ opacity: loading ? 0.6 : 1, transition: 'opacity .15s' }}>
+            {!a?.ok ? <ErrorBox>{t('common.unavailable', { what: 'Google Analytics', why: a?.error })}</ErrorBox> : (
               <>
-                <div className="as-grid as-kpis">
-                  <Kpi label="Visiteurs" value={nf(a.totals.users)} cur={a.totals.users} prev={a.previous.users} days={days} />
-                  <Kpi label="Visites (sessions)" value={nf(a.totals.sessions)} cur={a.totals.sessions} prev={a.previous.sessions} days={days} />
-                  <Kpi label="Pages vues" value={nf(a.totals.views)} cur={a.totals.views} prev={a.previous.views} days={days} />
-                  <Kpi label="Durée moyenne d'une visite" value={dur(a.totals.avgSession)} cur={a.totals.avgSession} prev={a.previous.avgSession} days={days} />
-                  <Kpi label="Nouveaux visiteurs" value={nf(a.totals.newUsers)} cur={a.totals.newUsers} prev={a.previous.newUsers} days={days} />
-                  <Kpi label="Visites engagées" value={`${Math.round(a.totals.engagement * 100)} %`} cur={a.totals.engagement} prev={a.previous.engagement} days={days} />
+                <div className="ai-kpi-grid">
+                  {card('users', Users, 'blue', a.totals.users, a.previous.users, nf, true)}
+                  {card('sessions', MousePointerClick, 'violet', a.totals.sessions, a.previous.sessions)}
+                  {card('views', Eye, 'teal', a.totals.views, a.previous.views)}
+                  {card('avgSession', Clock, 'orange', a.totals.avgSession, a.previous.avgSession, dur)}
+                  {card('newUsers', UserPlus, 'green', a.totals.newUsers, a.previous.newUsers)}
+                  {card('engagement', Activity, 'pink', a.totals.engagement, a.previous.engagement, (v) => `${Math.round(v * 100)} %`)}
                 </div>
 
-                <Section title="Visiteurs par jour">
-                  <Bars data={a.daily} k="users" />
+                <Section title={t('traffic.daily')} tip={t('traffic.daily.tip')}>
+                  <AreaChart data={a.daily} valueKey="users" fmtDay={fmtDay} nf={nf} ariaLabel={t('common.chartAria')} />
                 </Section>
 
-                <Section title="Pages les plus visitées">
-                  <Table
-                    head={['Page', 'Vues', 'Visiteurs', 'Temps passé (moy.)']}
-                    rows={a.pages.map((p) => [p.path, nf(p.views), nf(p.users), dur(p.avgTime)])}
+                <Section title={t('traffic.pages')} tip={t('traffic.pages.tip')}>
+                  <DataTable
+                    head={[
+                      { label: t('traffic.col.page'), tip: t('traffic.col.page.tip') },
+                      { label: t('traffic.col.views'), tip: t('traffic.col.views.tip'), num: true },
+                      { label: t('traffic.col.visitors'), tip: t('traffic.col.visitors.tip'), num: true },
+                      { label: t('traffic.col.time'), tip: t('traffic.col.time.tip'), num: true },
+                    ]}
+                    rows={a.pages.map((p) => [<span key="p" className="ai-cell-text" dir="ltr" title={p.path}>{p.path}</span>, nf(p.views), nf(p.users), dur(p.avgTime)])}
                   />
                 </Section>
 
-                <div className="as-grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))' }}>
-                  <Section title="D'où viennent les visiteurs">
-                    <Table head={['Canal', 'Visites']} rows={a.channels.map((c) => [c.name, nf(c.sessions)])} />
+                <div className="ai-two-col">
+                  <Section title={t('traffic.channels')} tip={t('traffic.channels.tip')}>
+                    <BarList nf={nf} rows={a.channels.map((c) => ({ name: channel(c.name), value: c.sessions }))} />
                   </Section>
-                  <Section title="Sources détaillées">
-                    <Table head={['Source', 'Visites']} rows={a.sources.map((c) => [c.name, nf(c.sessions)])} />
+                  <Section title={t('traffic.sources')} tip={t('traffic.sources.tip')}>
+                    <BarList nf={nf} color="#7a4fd6" rows={a.sources.map((c) => ({ name: c.name, value: c.sessions }))} />
                   </Section>
-                  <Section title="Appareils">
-                    <Table head={['Appareil', 'Visites']} rows={a.devices.map((c) => [DEVICE[c.name] || c.name, nf(c.sessions)])} />
+                  <Section title={t('traffic.devices')} tip={t('traffic.devices.tip')}>
+                    <BarList nf={nf} color="#eb6834" rows={a.devices.map((c) => ({ name: device(c.name), value: c.sessions }))} />
                   </Section>
-                  <Section title="Villes">
-                    <Table head={['Ville', 'Visiteurs']} rows={a.cities.map((c) => [c.name, nf(c.users)])} />
+                  <Section title={t('traffic.cities')} tip={t('traffic.cities.tip')}>
+                    <BarList nf={nf} color="#12a150" rows={a.cities.map((c) => ({ name: c.name, value: c.users }))} />
                   </Section>
                 </div>
               </>
             )}
 
-            <Section title={`Présence sur Google${g?.ok ? ` · du ${fmtDay(g.range.startDate)} au ${fmtDay(g.range.endDate)}` : ''}`}>
-              {!g?.ok ? <Err msg={`Search Console : ${g?.error}`} /> : (
+            <Section
+              title={`${t('traffic.google')}${g?.ok ? ` · ${t('traffic.range', { a: fmtDay(g.range.startDate), b: fmtDay(g.range.endDate) })}` : ''}`}
+              tip={t('traffic.google.tip')}
+            >
+              {!g?.ok ? <ErrorBox>{t('common.unavailable', { what: 'Search Console', why: g?.error })}</ErrorBox> : (
                 <>
-                  <div className="as-grid as-kpis">
-                    <div className="as-card as-kpi"><div className="text-ui-label">Clics depuis Google</div><div className="text-ui-kpi">{nf(g.totals.clicks)}</div></div>
-                    <div className="as-card as-kpi"><div className="text-ui-label">Impressions</div><div className="text-ui-kpi">{nf(g.totals.impressions)}</div></div>
-                    <div className="as-card as-kpi"><div className="text-ui-label">Taux de clic</div><div className="text-ui-kpi">{(g.totals.ctr * 100).toFixed(1)} %</div></div>
+                  <div className="ai-kpi-grid">
+                    <StatCard icon={MousePointerClick} tone="green" label={t('traffic.gClicks')} tip={t('traffic.gClicks.tip')} value={nf(g.totals.clicks)} />
+                    <StatCard icon={Search} tone="blue" label={t('traffic.gImpr')} tip={t('traffic.gImpr.tip')} value={nf(g.totals.impressions)} />
+                    <StatCard icon={Percent} tone="orange" label={t('traffic.gCtr')} tip={t('traffic.gCtr.tip')} value={`${(g.totals.ctr * 100).toFixed(1)} %`} />
                   </div>
-                  <div style={{ marginTop: 16 }}>
-                    <div className="text-ui-small" style={{ marginBottom: 6 }}>Clics par jour</div>
-                    <Bars data={g.daily} k="clicks" color="#0ca30c" />
-                  </div>
-                  <div style={{ marginTop: 16 }}>
-                    <div className="text-ui-small" style={{ marginBottom: 6 }}>Recherches qui amènent des visiteurs</div>
-                    <Table head={['Recherche', 'Clics', 'Impressions', 'Position']} rows={g.queries.map((q) => [q.key, nf(q.clicks), nf(q.impressions), q.position])} />
-                  </div>
-                  <div style={{ marginTop: 16 }}>
-                    <div className="text-ui-small" style={{ marginBottom: 6 }}>Pages qui ressortent sur Google</div>
-                    <Table head={['Page', 'Clics', 'Impressions', 'Position']} rows={g.pages.map((q) => [q.key.replace('https://allsherut.com', '') || '/', nf(q.clicks), nf(q.impressions), q.position])} />
-                  </div>
+                  <div className="ai-sub-title"><Label text={t('traffic.gDaily')} tip={t('traffic.gClicks.tip')} className="text-ui-small" /></div>
+                  <AreaChart data={g.daily} valueKey="clicks" color="#12a150" fmtDay={fmtDay} nf={nf} ariaLabel={t('common.chartAria')} />
+                  <div className="ai-sub-title"><Label text={t('traffic.gQueries')} tip={t('traffic.gQueries.tip')} className="text-ui-small" /></div>
+                  <DataTable
+                    head={[
+                      { label: t('traffic.col.search') },
+                      { label: t('traffic.col.clicks'), tip: t('traffic.col.clicks.tip'), num: true },
+                      { label: t('traffic.col.impr'), tip: t('traffic.col.impr.tip'), num: true },
+                      { label: t('traffic.col.pos'), tip: t('traffic.col.pos.tip'), num: true },
+                    ]}
+                    rows={g.queries.map((q) => [<span key="q" className="ai-cell-text" title={q.key}>{q.key}</span>, nf(q.clicks), nf(q.impressions), q.position])}
+                  />
+                  <div className="ai-sub-title"><Label text={t('traffic.gPages')} tip={t('traffic.gPages.tip')} className="text-ui-small" /></div>
+                  <DataTable
+                    head={[
+                      { label: t('traffic.col.page'), tip: t('traffic.col.page.tip') },
+                      { label: t('traffic.col.clicks'), tip: t('traffic.col.clicks.tip'), num: true },
+                      { label: t('traffic.col.impr'), tip: t('traffic.col.impr.tip'), num: true },
+                      { label: t('traffic.col.pos'), tip: t('traffic.col.pos.tip'), num: true },
+                    ]}
+                    rows={g.pages.map((q) => [<span key="q" className="ai-cell-text" dir="ltr" title={q.key}>{q.key.replace('https://allsherut.com', '') || '/'}</span>, nf(q.clicks), nf(q.impressions), q.position])}
+                  />
                 </>
               )}
             </Section>

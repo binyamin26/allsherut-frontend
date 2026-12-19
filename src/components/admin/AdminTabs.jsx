@@ -1,37 +1,26 @@
 import { NavLink } from 'react-router-dom';
+import { Users, BarChart3, Share2 } from 'lucide-react';
+import { useAdminT } from './adminTexts';
+import '../../styles/pages/admin-insights.css';
 
-// Barre d'onglets commune aux pages admin (visible en haut de chaque page)
-const TABS = [
-  { to: '/admin/stats', label: 'Leads & inscriptions' },
-  { to: '/admin/traffic', label: 'Trafic du site' },
-  { to: '/admin/social', label: 'Facebook & Instagram' },
-];
-
-const AdminTabs = () => (
-  <nav
-    aria-label="Navigation admin"
-    style={{ display: 'flex', gap: 8, flexWrap: 'wrap', margin: '0 0 20px', padding: 6, background: '#ebebe6', borderRadius: 12 }}
-  >
-    {TABS.map((tab) => (
-      <NavLink
-        key={tab.to}
-        to={tab.to}
-        className="text-ui-btn"
-        style={({ isActive }) => ({
-          flex: '1 1 160px',
-          textAlign: 'center',
-          padding: '10px 14px',
-          borderRadius: 9,
-          textDecoration: 'none',
-          fontWeight: 600,
-          color: isActive ? '#fff' : '#333',
-          background: isActive ? '#1a56db' : 'transparent',
-        })}
-      >
-        {tab.label}
-      </NavLink>
-    ))}
-  </nav>
-);
+// Barre d'onglets commune aux pages admin (fr / he)
+const AdminTabs = () => {
+  const { t } = useAdminT();
+  const tabs = [
+    { to: '/admin/stats', label: t('tabs.leads'), Icon: Users },
+    { to: '/admin/traffic', label: t('tabs.traffic'), Icon: BarChart3 },
+    { to: '/admin/social', label: t('tabs.social'), Icon: Share2 },
+  ];
+  return (
+    <nav className="ai-tabs" aria-label={t('tabs.aria')}>
+      {tabs.map(({ to, label, Icon }) => (
+        <NavLink key={to} to={to} className={({ isActive }) => `ai-tab${isActive ? ' is-active' : ''}`}>
+          <Icon size={18} aria-hidden="true" />
+          <span className="text-ui-btn">{label}</span>
+        </NavLink>
+      ))}
+    </nav>
+  );
+};
 
 export default AdminTabs;
