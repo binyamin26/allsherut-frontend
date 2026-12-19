@@ -1,12 +1,35 @@
 import { useState, useEffect } from 'react';
 import { RefreshCw, ExternalLink } from 'lucide-react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
+import AdminTabs from '../components/admin/AdminTabs';
 import apiService from '../services/api';
 import '../styles/pages/admin-stats.css';
 
 // Page admin (francais uniquement, usage interne) : stats Facebook + Instagram via l'API Meta
 const nf = (n) => (n == null ? '—' : Number(n).toLocaleString('fr-FR'));
 const fmtDate = (at) => new Date(at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });
+
+const fmtDay = (d) => new Date(`${d}T12:00:00`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
+
+const Series = ({ title, res, color = '#1a56db', sumLabel }) => {
+  if (!res) return null;
+  if (!res.ok) return <div className="text-ui-small" style={{ marginTop: 12 }}>{title} : indisponible ({res.error})</div>;
+  const data = res.series;
+  if (!data.length) return null;
+  const max = Math.max(1, ...data.map((d) => d.value));
+  const total = data.reduce((a, d) => a + d.value, 0);
+  return (
+    <div style={{ marginTop: 16 }}>
+      <div className="text-ui-small" style={{ marginBottom: 6 }}>{title} · 28 derniers jours · total {nf(total)}{sumLabel || ''}</div>
+      <div style={{ display: 'flex', alignItems: 'flex-end', gap: 2, height: 90 }}>
+        {data.map((d) => (
+          <div key={d.date} title={`${fmtDay(d.date)} : ${nf(d.value)}`}
+            style={{ flex: 1, minWidth: 2, height: `${Math.max(2, (d.value / max) * 100)}%`, background: color, borderRadius: 2 }} />
+        ))}
+      </div>
+    </div>
+  );
+};
 
 const Section = ({ title, children }) => (
   <div className="as-card" style={{ marginTop: 16 }}>
@@ -86,7 +109,7 @@ const AdminSocialPage = () => {
           <div>
             <div className="text-ui-title">Réseaux sociaux</div>
             <div className="text-ui-sub">
-              Facebook et Instagram · <Link to="/admin/stats">← Stats du site</Link>
+              Facebook et Instagram
               {data?.cachedAt ? ` · mis à jour ${new Date(data.cachedAt).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}` : ''}
             </div>
           </div>
@@ -96,6 +119,8 @@ const AdminSocialPage = () => {
             </button>
           </div>
         </div>
+
+        <AdminTabs />
 
         {error && <Err msg={error} />}
         {loading && !data && !error && <div className="as-grid as-kpis">{[0, 1, 2].map((i) => <div key={i} className="as-skel" />)}</div>}
@@ -109,6 +134,8 @@ const AdminSocialPage = () => {
                     <div className="as-card as-kpi"><div className="text-ui-label">Abonnés</div><div className="text-ui-kpi">{nf(fb.followers)}</div></div>
                     <div className="as-card as-kpi"><div className="text-ui-label">Page</div><div className="text-ui-kpi">{fb.name}</div></div>
                   </div>
+                  <Series title="Vues de la page par jour" res={fb.views} />
+                  <Series title="Nouveaux abonnés par jour" res={fb.follows} color="#0ca30c" />
                   <div style={{ marginTop: 16 }}>
                     {fb.posts?.ok ? <Table items={fb.posts.items} cols={FB_COLS} /> : <Err msg={`Publications : ${fb.posts?.error}`} />}
                   </div>
@@ -124,8 +151,11 @@ const AdminSocialPage = () => {
                     <div className="as-card as-kpi"><div className="text-ui-label">Abonnements</div><div className="text-ui-kpi">{nf(ig.following)}</div></div>
                     <div className="as-card as-kpi"><div className="text-ui-label">Publications</div><div className="text-ui-kpi">{nf(ig.mediaCount)}</div></div>
                   </div>
-                  <div style={{ marginTop: 16 }}>
-                    {ig.media?.ok ? <Table items={ig.media.items} cols={IG_COLS} /> : <Err msg={`Publications : ${ig.media?.error}`} />}
+                  <Series title="Portée par jour" res={ig.reach} />
+                  <Series title="Nouveaux abonnés par jour" res={ig.followerGrowth} color="#0ca30c" />
+                  <div className="text-ui-small" style={{ marginTop: 16 }}>Classement de tes publications par vues (les meilleures d&apos;abord)</div>
+                  <div style={{ marginTop: 8 }}>
+                    {ig.media?.ok ? <Table items={[...ig.media.items].sort((x, y) => (y.views ?? -1) - (x.views ?? -1))} cols={IG_COLS} /> : <Err msg={`Publications : ${ig.media?.error}`} />}
                   </div>
                 </>
               )}

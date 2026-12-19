@@ -246,6 +246,10 @@ class ApiService {
     return this.request(`/admin-stats?days=${days}`);
   }
 
+  async getAdminTraffic(days = 30, refresh = false) {
+    return this.request(`/admin-traffic?days=${days}${refresh ? '&refresh=1' : ''}`);
+  }
+
   async getAdminSocial(refresh = false) {
     return this.request(`/admin-social${refresh ? '?refresh=1' : ''}`);
   }

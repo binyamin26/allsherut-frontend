@@ -38,6 +38,7 @@ const MagicLoginPage = lazyWithRetry(() => import('./pages/MagicLoginPage'));
 const AdminVerifyProviderPage = lazyWithRetry(() => import('./pages/AdminVerifyProviderPage'));
 const AdminStatsPage = lazyWithRetry(() => import('./pages/AdminStatsPage'));
 const AdminSocialPage = lazyWithRetry(() => import('./pages/AdminSocialPage'));
+const AdminTrafficPage = lazyWithRetry(() => import('./pages/AdminTrafficPage'));
 // PAIEMENT DÉSACTIVÉ - RÉACTIVER QUAND SITE PAYANT
 // import BillingPage from './pages/BillingPage';
 const RegisterPage = lazyWithRetry(() => import('./pages/RegisterPage'));
@@ -287,6 +288,7 @@ function App() {
                 <Route path="/admin/verify-provider/:token" element={<AdminVerifyProviderPage />} />
                 <Route path="/admin/stats" element={<AdminStatsPage />} />
                 <Route path="/admin/social" element={<AdminSocialPage />} />
+                <Route path="/admin/traffic" element={<AdminTrafficPage />} />
              
               
                 {/* Page de détails provider */}
