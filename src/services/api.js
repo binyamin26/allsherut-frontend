@@ -246,6 +246,10 @@ class ApiService {
     return this.request(`/admin-stats?days=${days}`);
   }
 
+  async getAdminSocial(refresh = false) {
+    return this.request(`/admin-social${refresh ? '?refresh=1' : ''}`);
+  }
+
   async getAdminKpiDetails(kind, days = 30) {
     return this.request(`/admin-stats/kpi-details?kind=${kind}&days=${days}`);
   }
