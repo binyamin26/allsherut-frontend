@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo } from 'react';
 import { ArrowUpRight, ArrowDownRight, Minus, Download, RefreshCw, Phone, MessageCircle } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import apiService from '../services/api';
 import { formatWhatsAppNumber } from '../utils/phoneUtils';
 import { useLanguage } from '../context/LanguageContext';
@@ -408,7 +409,7 @@ const AdminStatsPage = () => {
         <div className="as-head">
           <div>
             <div className="text-ui-title">{t('adminStats.title')}</div>
-            <div className="text-ui-sub">{t('adminStats.subtitle')}</div>
+            <div className="text-ui-sub">{t('adminStats.subtitle')} · <Link to="/admin/social">Facebook & Instagram →</Link></div>
           </div>
           <div className="as-tools">
             <div className="as-seg" role="group" aria-label={t('adminStats.period')}>

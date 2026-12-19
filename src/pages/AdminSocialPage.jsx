@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { RefreshCw, ExternalLink } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import apiService from '../services/api';
 import '../styles/pages/admin-stats.css';
 
@@ -57,6 +57,7 @@ const IG_COLS = [
 ];
 
 const AdminSocialPage = () => {
+  const navigate = useNavigate();
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
@@ -68,11 +69,12 @@ const AdminSocialPage = () => {
     apiService.getAdminSocial(reload > 0).then((res) => {
       if (cancelled) return;
       if (res.success) { setData(res); setError(''); }
+      else if (['Forbidden', 'Unauthorized', 'Invalid token'].includes(res.message)) { navigate('/', { replace: true }); return; }
       else setError(res.message === 'Forbidden' ? 'Accès réservé à l’admin.' : (res.message || 'Erreur de chargement.'));
       setLoading(false);
     });
     return () => { cancelled = true; };
-  }, [reload]);
+  }, [reload]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const fb = data?.facebook;
   const ig = data?.instagram;
