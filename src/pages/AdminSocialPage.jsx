@@ -47,7 +47,6 @@ const Table = ({ items, cols }) => {
 
 const FB_COLS = [
   { key: 'reactions', label: 'Réactions' },
-  { key: 'comments', label: 'Commentaires' },
   { key: 'shares', label: 'Partages' },
 ];
 const IG_COLS = [
