@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import React from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { buildPath } from '../utils/langUtils';
 import { 
   UserPlus, 
   LayoutDashboard, 
@@ -14,16 +15,13 @@ import {
   Search,
   MessageSquare
 } from 'lucide-react';
-import AuthModal from '../components/auth/AuthModal';
 import { useLanguage } from '../context/LanguageContext';
-import useRegisterModalUrl from '../hooks/useRegisterModalUrl';
 import Reveal from '../components/common/Reveal';
 import SEO from '../components/common/SEO';
 
 const HowItWorksPage = () => {
-  const [showAuthModal, setShowAuthModal] = useState(false);
-  useRegisterModalUrl(showAuthModal, 'register', () => setShowAuthModal(false));
-  const { t, language } = useLanguage();
+  const navigate = useNavigate();
+  const { t, language, currentLanguage } = useLanguage();
 
   return (
     <div className="how-it-works-page" dir={language === 'he' ? 'rtl' : 'ltr'}>
@@ -268,7 +266,7 @@ const HowItWorksPage = () => {
             </p>
             <div className="cta-buttons">
               <button
-                onClick={() => setShowAuthModal(true)}
+                onClick={() => navigate(buildPath('/join', currentLanguage))}
                 className="btn btn-primary btn-large"
               >
                 {t('howItWorks.cta.providerButton')}
@@ -281,13 +279,6 @@ const HowItWorksPage = () => {
         </section>
 
       </div>
-
-      {/* Auth Modal */}
-      <AuthModal 
-        isOpen={showAuthModal}
-        onClose={() => setShowAuthModal(false)}
-        initialMode="register"
-      />
     </div>
   );
 };

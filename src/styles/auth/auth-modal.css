@@ -2138,3 +2138,96 @@
   color: var(--neutral-700, #374151);
   margin-inline-start: 4px;
 }
+
+/* ==========================================================
+   Parcours d'inscription : écran "coordonnées" et écran "ce que vous y gagnez"
+   (les tailles sont portées par p / li / h3 / strong, pas par span / div,
+   car l'AccessibilityWidget force la taille des span et div)
+   ========================================================== */
+.onboarding-reassure {
+  margin: 14px 0 0;
+  text-align: center;
+  font-size: 13px;
+  color: var(--neutral-600, #4b5563);
+}
+.onboarding-explain .onboarding-section-title {
+  margin: 8px 0 12px;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--primary-700, #1d4ed8);
+}
+.onboarding-benefits,
+.onboarding-needs {
+  list-style: none;
+  margin: 0 0 18px;
+  padding: 0;
+}
+.onboarding-benefits li {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 12px 14px;
+  margin-bottom: 10px;
+  border-radius: 12px;
+  background: var(--primary-50, #eff6ff);
+}
+.onboarding-benefits li svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--primary-600, #2563eb);
+}
+.onboarding-benefits li strong {
+  display: block;
+  font-size: 15px;
+  color: var(--neutral-900, #111827);
+}
+.onboarding-benefit-text {
+  margin: 2px 0 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--neutral-700, #374151);
+}
+.onboarding-idea,
+.onboarding-honest {
+  margin: 0 0 18px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  border-inline-start: 4px solid var(--primary-500, #3b82f6);
+  background: var(--neutral-50, #f9fafb);
+}
+.onboarding-idea strong,
+.onboarding-honest strong {
+  font-size: 15px;
+  color: var(--neutral-900, #111827);
+}
+.onboarding-idea p,
+.onboarding-honest p {
+  margin: 6px 0 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--neutral-700, #374151);
+}
+.onboarding-needs li {
+  position: relative;
+  padding: 6px 0;
+  padding-inline-start: 24px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--neutral-800, #1f2937);
+}
+.onboarding-needs li::before {
+  content: '✓';
+  position: absolute;
+  inset-inline-start: 0;
+  color: var(--primary-600, #2563eb);
+  font-weight: 700;
+}
+.onboarding-time {
+  margin: 0 0 18px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--neutral-700, #374151);
+}
+.onboarding-actions {
+  margin-top: 8px;
+}

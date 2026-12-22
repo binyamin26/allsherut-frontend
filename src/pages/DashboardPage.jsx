@@ -62,6 +62,7 @@ import DeleteAccountModal from '../components/modals/DeleteAccountModal';
 // import CancelSubscriptionModal from '../components/modals/CancelSubscriptionModal';
 import ServiceDetailsEditor from '../components/dashboard/ServiceDetailsEditor';
 import ProfileCompletionCard, { GALLERY_OPTIONAL_SERVICES } from '../components/dashboard/ProfileCompletionCard';
+import ClientReferencesCard from '../components/dashboard/ClientReferencesCard';
 import { isPricingRequired } from '../utils/pricingRequirement';
 import { realDescription as toRealDescription } from '../utils/autoDescription';
 import LeadReportTab from '../components/dashboard/LeadReportTab';
@@ -2147,6 +2148,8 @@ const showPricingPopup = userData?.role === 'provider'
                   pricingRequired={pricingRequired}
                 />
               )}
+
+              {userData?.role === 'provider' && <ClientReferencesCard />}
 
 {userData?.role === 'provider' && (
   <div className="provider-info-card">

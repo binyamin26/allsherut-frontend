@@ -19,6 +19,7 @@
 @import './styles/components/modals.css';
 @import './styles/components/loading.css';
 @import './styles/components/filters.css';
+@import './styles/components/client-references.css';
 @import './styles/components/filter-bar.css';
 @import './styles/components/review-modal.css';
 @import './styles/components/review-form.css';

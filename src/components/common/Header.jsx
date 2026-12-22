@@ -211,10 +211,10 @@ const Header = () => {
     setIsMenuOpen(false)
   }
 
+  // L'inscription prestataire passe par la page courte /join (nom, téléphone, email, domaine)
   const handleRegisterClick = () => {
-    setAuthModalMode('register')
-    setShowAuthModal(true)
     setIsMenuOpen(false)
+    navigate(buildPath('/join', currentLanguage))
   }
 
 

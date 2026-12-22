@@ -165,3 +165,9 @@ backend/rapport_raw.txt
 
 # Claude Code local settings
 .claude/settings.local.json
+
+# Données marketing (exports GSC, rapports prestataires): contiennent des données personnelles, dépôt public
+marketing/donnees/
+
+# Mémoire du directeur virtuel (stratégie et chiffres, dépôt public)
+agent/

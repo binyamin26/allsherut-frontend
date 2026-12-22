@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from 'react';
-import { CheckCircle, Star, Gift, Users, Calendar, Phone } from 'lucide-react';
+import { CheckCircle, Star, Gift, Users, Calendar, Phone, ClipboardCheck } from 'lucide-react';
+import { isPricingRequired } from '../utils/pricingRequirement';
 import './SuccessModal.css';
 import { useLanguage } from './../context/LanguageContext';
 
-const SuccessModal = ({ isOpen, onClose, userRole, userName, serviceType, seekingType = 'clients', isPremium = false }) => {
+const SuccessModal = ({ isOpen, onClose, userRole, userName, serviceType, seekingType = 'clients', isPremium = false, refsReceived = false }) => {
   const [showConfetti, setShowConfetti] = useState(false);
   const { t } = useLanguage();
 
@@ -13,7 +14,7 @@ const SuccessModal = ({ isOpen, onClose, userRole, userName, serviceType, seekin
       // Auto-close après 5 secondes (réduit de 8 à 5)
       const timer = setTimeout(() => {
         onClose();
-      }, 10000);
+      }, 30000);
       
       return () => clearTimeout(timer);
     }
@@ -81,7 +82,7 @@ const SuccessModal = ({ isOpen, onClose, userRole, userName, serviceType, seekin
           <p className="success-subtitle">{welcomeData.subtitle}</p>
 
           <div className="success-benefits">
-       <h3>{t('success.whatYouGot')}</h3>
+       <h3>{t(seekingType === 'recruitment' ? 'success.whatYouGot' : 'success.whatAwaits')}</h3>
             <ul className="benefits-list">
               {welcomeData.benefits.map((benefit, index) => (
                 <li key={index} className="benefit-item">
@@ -91,6 +92,21 @@ const SuccessModal = ({ isOpen, onClose, userRole, userName, serviceType, seekin
               ))}
             </ul>
           </div>
+
+          {seekingType !== 'recruitment' && (
+            <div className="success-todo">
+              <h4>{t(refsReceived && !isPricingRequired(serviceType) ? 'success.todo.doneTitle' : 'success.todo.title')}</h4>
+              <ul>
+                {isPricingRequired(serviceType) && (
+                  <li><ClipboardCheck size={16} /><span>{t('success.todo.pricing')}</span></li>
+                )}
+                {refsReceived
+                  ? <li><CheckCircle size={16} /><span>{t('success.todo.refsReceived')}</span></li>
+                  : <li><ClipboardCheck size={16} /><span>{t('success.todo.refs')}</span></li>}
+              </ul>
+              <p>{t('success.todo.note')}</p>
+            </div>
+          )}
 
           <div className="success-next-steps">
             <h4>{t('success.nextSteps')}</h4>

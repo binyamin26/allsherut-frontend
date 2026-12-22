@@ -5,6 +5,9 @@ import { useAuth } from '../../context/AuthContext';
 import { Link, useNavigate } from 'react-router-dom';
 import { getAllCities, getNeighborhoodsByCity } from '../../data/israelLocations.js';
 import SuccessModal from '../SuccessModal';
+import ClientReferencesEditor, { emptyReferences, validReferences, MAX_CLIENT_REFERENCES } from '../common/ClientReferencesEditor';
+import { isPricingRequired } from '../../utils/pricingRequirement';
+import { Circle as TodoCircle, Check as TodoCheck } from 'lucide-react';
 import imageCompression from 'browser-image-compression';
 import ServiceDetailsForm from '../services/ServiceDetailsForm';
 import RecruitmentForm from '../recruitment/RecruitmentForm';
@@ -85,11 +88,19 @@ const scrollToFirstError = (errors, currentStep = 1) => {
   }
 };
 
-const AuthModal = ({ isOpen, onClose, initialMode = 'login' }) => {
+// Passer à true pour réafficher le choix « clients / recrutement » à l'inscription
+const SHOW_RECRUITMENT_CHOICE = false;
+
+// initialLead : coordonnées déjà saisies sur la page /join ({ name, email, phone, serviceType }).
+// Dans ce cas on démarre directement à l'étape 2 (profil complet) ; le mot de passe se choisit en bas du profil.
+const AuthModal = ({ isOpen, onClose, initialMode = 'login', initialLead = null }) => {
   const navigate = useNavigate();
   const { t, language } = useLanguage();
   const [mode, setMode] = useState(initialMode);
+  // step : 1 = choix du service, 'lead' = coordonnées (le compte est créé ici),
+  // 'explain' = écran qui explique les bénéfices, 2 = profil complet, 3 = recrutement
   const [step, setStep] = useState(1);
+  const [accountCreated, setAccountCreated] = useState(false);
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -108,6 +119,7 @@ const AuthModal = ({ isOpen, onClose, initialMode = 'login' }) => {
     workingAreas: [],
     serviceDetails: {},
     recruitmentDetails: {},
+    clientReferences: emptyReferences(),
     // tranziliaToken: null,
     // acceptAutoRenewal: false,
     // cardNumber: '',
@@ -266,18 +278,19 @@ const groupedServices = CATEGORY_DEFINITIONS
   useEffect(() => {
     if (isOpen) {
       setMode(initialMode);
-      setStep(initialMode === 'login' ? 1 : 1);
+      setStep(initialMode === 'register' && initialLead ? 2 : 1);
+      setAccountCreated(false);
       setFormData({
-        name: '',
-        email: '',
-        phone: '',
+        name: initialMode === 'register' && initialLead ? initialLead.name : '',
+        email: initialMode === 'register' && initialLead ? initialLead.email : '',
+        phone: initialMode === 'register' && initialLead ? initialLead.phone : '',
         whatsappDifferent: false,
         noWhatsapp: false,
         whatsappPhone: '',
         password: '',
         confirmPassword: '',
         role: 'provider',
-        serviceType: '',
+        serviceType: initialMode === 'register' && initialLead ? initialLead.serviceType : '',
         seekingType: 'clients',
         profileImage: null,
         profileImagePreview: null,
@@ -285,6 +298,7 @@ const groupedServices = CATEGORY_DEFINITIONS
         workingAreas: [],
         serviceDetails: {},
         recruitmentDetails: {},
+        clientReferences: emptyReferences(),
       });
       setErrors({});
       setSubmitError('');
@@ -303,7 +317,7 @@ const groupedServices = CATEGORY_DEFINITIONS
       setSelectedEzor('');
       setImageError('');
     }
-  }, [isOpen, initialMode, clearError]);
+  }, [isOpen, initialMode, initialLead, clearError]);
 
   useEffect(() => {
     const israeliCities = getAllCities();
@@ -628,14 +642,14 @@ if (mode === 'login') {
     return Object.keys(newErrors).length === 0;
   };
 
-  const validateStep2 = () => {
+  // Étape "coordonnées" : nom, e-mail, téléphone, mot de passe (ce qui crée le compte)
+  const validateAccountStep = () => {
     const newErrors = {};
-    const { serviceDetails } = formData;
 
     if (fieldValidation.email.status === 'checking') {
   newErrors.email = t('auth.validation.waitingEmail');
   setErrors(newErrors);
-  
+
   return false;
 }
 
@@ -674,6 +688,29 @@ if (!formData.confirmPassword) {
 } else if (formData.password !== formData.confirmPassword) {
   newErrors.confirmPassword = t('auth.validation.passwordMismatch');
 }
+
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
+  // Étape "profil complet" : zones, photo, détails du service, description, galerie
+  const validateStep2 = () => {
+    const newErrors = {};
+    const { serviceDetails } = formData;
+
+    // Venu de /join : le compte n'existe pas encore, le mot de passe se choisit ici
+    if (initialLead) {
+      if (!formData.password) {
+        newErrors.password = t('auth.validation.passwordRequired');
+      } else if (validatePasswordStrength(formData.password).length > 0) {
+        newErrors.password = t('auth.validation.passwordWeak');
+      }
+      if (!formData.confirmPassword) {
+        newErrors.confirmPassword = t('auth.validation.confirmPasswordRequired');
+      } else if (formData.password !== formData.confirmPassword) {
+        newErrors.confirmPassword = t('auth.validation.passwordMismatch');
+      }
+    }
 
 if (!formData.workingAreas || formData.workingAreas.length === 0) {
   newErrors.workingAreas = t('auth.validation.workingAreasRequired');
@@ -730,7 +767,7 @@ setErrors(newErrors);
       setErrors(prev => ({ ...prev, [name]: '' }));
     }
 
-    if (name === 'email' && mode === 'register' && step === 2) {
+    if (name === 'email' && mode === 'register' && step === 'lead') {
       clearTimeout(emailCheckTimeout.current);
       
       if (fieldValidation.email.status !== 'invalid') {
@@ -757,7 +794,7 @@ setErrors(newErrors);
       }
     }
 
- if (name === 'password' && mode === 'register' && step === 2) {
+ if (name === 'password' && mode === 'register' && (step === 'lead' || (step === 2 && initialLead))) {
   clearTimeout(passwordCheckTimeout.current);
   if (value.trim()) {
     const missingRequirements = validatePasswordStrength(value);
@@ -786,11 +823,11 @@ setErrors(newErrors);
   }
 }
 
-    if (name === 'confirmPassword' && mode === 'register' && step === 2) {
+    if (name === 'confirmPassword' && mode === 'register' && (step === 'lead' || (step === 2 && initialLead))) {
       validateConfirmPassword(value);
     }
 
-    if (name === 'name' && mode === 'register' && step === 2) {
+    if (name === 'name' && mode === 'register' && step === 'lead') {
   clearTimeout(window.identityCheckTimeout);
   window.identityCheckTimeout = setTimeout(() => {
     if (formData.phone || formData.email) {
@@ -799,7 +836,7 @@ setErrors(newErrors);
   }, 1000);
 }
 
-    if (name === 'phone' && mode === 'register' && step === 2) {
+    if (name === 'phone' && mode === 'register' && step === 'lead') {
       clearTimeout(phoneCheckTimeout.current);
       
       if (!value.trim()) {
@@ -824,7 +861,7 @@ setErrors(newErrors);
   };
 
   const handlePhoneBlur = () => {
-    if (mode === 'register' && step === 2) {
+    if (mode === 'register' && step === 'lead') {
       validatePhoneField(formData.phone);
     }
   };
@@ -997,8 +1034,65 @@ if (file.size > MAX_SIZE) {
     if (mode === 'login') {
       handleFinalSubmit();
     } else {
-      setStep(2);
+      setStep('lead');
     }
+  };
+
+  // Étape "coordonnées" : crée tout de suite le compte (sans détails de service).
+  // Le profil complet est envoyé plus tard par handleFinalSubmit avec les mêmes identifiants :
+  // le backend reconnaît le compte existant et complète la fiche.
+  const handleLeadSubmit = async (e) => {
+    e.preventDefault();
+    if (!validateAccountStep()) {
+      setTimeout(() => {
+        const firstError = document.querySelector('.auth-form .error-text');
+        if (firstError) firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 50);
+      return;
+    }
+
+    setIsSubmitting(true);
+    setSubmitError('');
+    try {
+      const leadFormData = new FormData();
+      leadFormData.append('name', formData.name);
+      leadFormData.append('email', formData.email);
+      leadFormData.append('phone', formData.phone.replace(/[\s\-(). /]/g, ''));
+      if (formData.noWhatsapp) {
+        leadFormData.append('noWhatsapp', 'true');
+      } else if (formData.whatsappDifferent && formData.whatsappPhone.trim()) {
+        leadFormData.append('whatsappPhone', formData.whatsappPhone.replace(/[\s\-(). /]/g, ''));
+      }
+      leadFormData.append('password', formData.password);
+      leadFormData.append('role', 'provider');
+      leadFormData.append('serviceType', formData.serviceType);
+      leadFormData.append('seekingType', formData.seekingType);
+
+      const result = await register(leadFormData, true);
+      if (!result?.success) {
+        const firstFieldError = result?.errors?.[0]?.message;
+        setSubmitError(firstFieldError || result?.message || t('auth.errors.serverError'));
+        // Le message d'erreur est sous le mot de passe : on le ramène à l'écran pour qu'il ne passe pas inaperçu
+        setTimeout(() => document.querySelector('.auth-modal .error-message')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 50);
+        return;
+      }
+
+      localStorage.setItem('activeService', formData.serviceType);
+      setAccountCreated(true);
+      // L'écran d'explication parle de clients ; pour un recrutement on passe directement au profil.
+      setStep(formData.seekingType === 'clients' ? 'explain' : 2);
+    } catch (err) {
+      console.error('Lead registration error:', err);
+      setSubmitError(err?.message || t('auth.errors.serverError'));
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  // "Je complète plus tard" : le compte existe déjà, on l'envoie vers son espace.
+  const handleCompleteLater = () => {
+    onClose();
+    setTimeout(() => navigate('/dashboard'), 100);
   };
 
 const handleStep2Submit = (e) => {
@@ -1215,12 +1309,29 @@ if (!isValid) {
       console.error(`❌ ${mode === 'login' ? 'Login' : 'Registration'} error:`, result);
       const firstFieldError = result?.errors?.[0]?.message;
       setSubmitError(firstFieldError || result?.message || t('auth.errors.serverError'));
+      setTimeout(() => document.querySelector('.auth-modal .error-message')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 50);
       return;
     }
 
     if (result.success) {
       if (mode === 'register') {
         localStorage.setItem('activeService', formData.serviceType);
+
+        // Clients de référence (facultatif) : enregistrés à part, jamais affichés sur le site
+        const refsToSend = validReferences(formData.clientReferences);
+        let refsReceived = false;
+        if (refsToSend.length > 0) {
+          try {
+            const refsResponse = await fetch(`${API_BASE}/provider-references`, {
+              method: 'PUT',
+              headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${localStorage.getItem('homesherut_token')}` },
+              body: JSON.stringify({ references: refsToSend }),
+            });
+            refsReceived = refsResponse.ok && refsToSend.length >= MAX_CLIENT_REFERENCES;
+          } catch (err) {
+            console.error('Erreur enregistrement clients de référence:', err);
+          }
+        }
 
         // Si recrutement → créer le job listing
         if (formData.seekingType !== 'clients' && Object.keys(formData.recruitmentDetails).length > 0) {
@@ -1241,7 +1352,8 @@ if (!isValid) {
           userName: formData.name,
           serviceType: formData.serviceType,
           seekingType: formData.seekingType,
-          isPremium: result.data?.user?.isPremium || false
+          isPremium: result.data?.user?.isPremium || false,
+          refsReceived
         });
         setShowSuccess(true);
       } else {
@@ -1513,6 +1625,222 @@ const renderWorkingAreasSection = () => {
   );
 };
 
+  // Encadré « pour que votre fiche soit visible » en haut du profil : ce qu'il faut faire maintenant / ensuite
+  const renderRequirementsBanner = () => {
+    const galleryOptional = GALLERY_OPTIONAL_SERVICES.includes(formData.serviceType);
+    const refsCount = validReferences(formData.clientReferences).length;
+    const now = [
+      { key: 'photo', label: t('onboarding.req.photo'), done: !!formData.profileImage },
+      ...(galleryOptional ? [] : [{ key: 'gallery', label: t('onboarding.req.gallery'), done: (formData.galleryImages || []).length > 0 }]),
+      { key: 'desc', label: t('onboarding.req.desc'), done: (formData.serviceDetails?.description || '').trim().length >= SELF_DESCRIPTION_MIN },
+    ];
+    const later = [
+      ...(isPricingRequired(formData.serviceType) ? [{ key: 'pricing', label: t('onboarding.req.pricing'), done: false }] : []),
+      { key: 'refs', label: t('onboarding.req.refs'), done: refsCount >= MAX_CLIENT_REFERENCES },
+    ];
+    const doneCount = now.filter(i => i.done).length;
+    const percent = Math.round((doneCount / now.length) * 100);
+    const row = (i) => (
+      <li key={i.key} className={i.done ? 'done' : ''}>
+        {i.done ? <TodoCheck size={16} /> : <TodoCircle size={14} />}
+        <span>{i.label}</span>
+      </li>
+    );
+    return (
+      <div className="req-banner">
+        <h4>{t('onboarding.req.title')}</h4>
+        <p className="req-intro">{t('onboarding.req.intro')}</p>
+        <ol className="req-steps">
+          {[1, 2, 3, 4].map(n => (
+            <li key={n} className={n === 1 ? 'done' : n === 2 ? 'current' : ''}>
+              <span className="req-step-dot">{n === 1 ? '✓' : n}</span>
+              <span className="req-step-label">{t(`onboarding.steps.${n}`)}</span>
+            </li>
+          ))}
+        </ol>
+        <div className="req-bar"><span style={{ width: `${percent}%` }} /></div>
+        <div className="req-progress">{t('onboarding.req.progress', { done: doneCount, total: now.length })}</div>
+        <div className="req-group">{t('onboarding.req.now')}</div>
+        <ul className="req-list">{now.map(row)}</ul>
+        <div className="req-group">{t('onboarding.req.later')}</div>
+        <ul className="req-list">{later.map(row)}</ul>
+      </div>
+    );
+  };
+
+  // Mot de passe + confirmation (étape compte de l'ancien parcours, ou fin du profil quand on vient de /join)
+  const renderPasswordFields = () => (
+    <>
+<div className="input-group">
+<label className="auth-form-label required">{t('auth.password')}</label>
+  <div className="input-wrapper">
+    <Lock className="input-icon" size={20} />
+    <input
+      type={showPassword ? "text" : "password"}
+      name="password"
+      placeholder={t('auth.passwordPlaceholder')}
+      value={formData.password}
+      onChange={handleInputChange}
+      className={`standard-input ${errors.password ? 'error' : ''}`}
+    />
+    <button
+      type="button"
+      className="password-toggle"
+      onClick={() => setShowPassword(!showPassword)}
+    >
+      {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+    </button>
+    {getValidationIcon('password')}
+  </div>
+  {fieldValidation.password.message && (
+    <span className={`validation-message ${fieldValidation.password.status}`}>
+      {fieldValidation.password.message}
+    </span>
+  )}
+  {errors.password && <span className="error-text">{errors.password}</span>}
+</div>
+
+<div className="input-group">
+ <label className="auth-form-label required">{t('auth.confirmPassword')}</label>
+  <div className="input-wrapper">
+    <Lock className="input-icon" size={20} />
+    <input
+      type={showConfirmPassword ? "text" : "password"}
+      name="confirmPassword"
+    placeholder={t('auth.confirmPasswordPlaceholder')}
+      value={formData.confirmPassword}
+      onChange={handleInputChange}
+      className={`standard-input ${errors.confirmPassword ? 'error' : ''}`}
+    />
+    <button
+      type="button"
+      className="password-toggle"
+      onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+    >
+      {showConfirmPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+    </button>
+    {getValidationIcon('confirmPassword')}
+  </div>
+  {fieldValidation.confirmPassword.message && (
+    <span className={`validation-message ${fieldValidation.confirmPassword.status}`}>
+      {fieldValidation.confirmPassword.message}
+    </span>
+  )}
+  {errors.confirmPassword && <span className="error-text">{errors.confirmPassword}</span>}
+</div>
+    </>
+  );
+
+  const renderAccountFields = () => (
+    <>
+              <div className="input-group">
+              <label className="auth-form-label required">{t('auth.fullName')}</label>
+                <div className="input-wrapper">
+                  <User className="input-icon" size={20} />
+                  <input
+                    type="text"
+                    name="name"
+                   placeholder={t('auth.fullNamePlaceholder')}
+                    value={formData.name}
+                    onChange={handleInputChange}
+                    className={`standard-input ${errors.name ? 'error' : ''}`}
+                  />
+                </div>
+                {errors.name && <span className="error-text">{errors.name}</span>}
+              </div>
+
+<div className="input-group">
+<label className="auth-form-label required">{t('auth.email')}</label>
+  <div className="input-wrapper">
+    <Mail className="input-icon" size={20} />
+    <input
+      type="email"
+      name="email"
+   placeholder={t('auth.emailPlaceholder')}
+      value={formData.email}
+      onChange={handleInputChange}
+      className={`standard-input ${errors.email ? 'error' : ''}`}
+    />
+    {getValidationIcon('email')}
+  </div>
+  {fieldValidation.email.message && (
+    <span className={`validation-message ${fieldValidation.email.status}`}>
+      {fieldValidation.email.message}
+    </span>
+  )}
+  {errors.email && <span className="error-text">{errors.email}</span>}
+</div>
+
+<div className="input-group">
+ <label className="auth-form-label required">{(formData.whatsappDifferent || formData.noWhatsapp) ? t('auth.phone') : t('auth.phoneWhatsapp')}</label>
+  <div className="input-wrapper">
+    <Phone className="input-icon" size={20} />
+    <input
+      type="tel"
+      name="phone"
+      placeholder="05X-XXXXXXX"
+      value={formData.phone}
+      onChange={handleInputChange}
+      onBlur={handlePhoneBlur}
+      className={`standard-input ${errors.phone ? 'error' : ''}`}
+    />
+    {getValidationIcon('phone')}
+  </div>
+  {fieldValidation.phone.message && (
+    <span className={`validation-message ${fieldValidation.phone.status}`}>
+      {fieldValidation.phone.message}
+    </span>
+  )}
+  {errors.phone && <span className="error-text">{errors.phone}</span>}
+  <label className="whatsapp-different-check">
+    <input
+      type="checkbox"
+      checked={formData.whatsappDifferent}
+      disabled={formData.noWhatsapp}
+      onChange={(e) => {
+        const checked = e.target.checked;
+        setFormData(prev => ({ ...prev, whatsappDifferent: checked, whatsappPhone: checked ? prev.whatsappPhone : '' }));
+        if (!checked) setErrors(prev => ({ ...prev, whatsappPhone: '' }));
+      }}
+    />
+    <span className="text-whatsapp-different">{t('auth.whatsappDifferent')}</span>
+  </label>
+  <label className="whatsapp-different-check">
+    <input
+      type="checkbox"
+      checked={formData.noWhatsapp}
+      onChange={(e) => {
+        const checked = e.target.checked;
+        setFormData(prev => ({ ...prev, noWhatsapp: checked, whatsappDifferent: checked ? false : prev.whatsappDifferent, whatsappPhone: checked ? '' : prev.whatsappPhone }));
+        if (checked) setErrors(prev => ({ ...prev, whatsappPhone: '' }));
+      }}
+    />
+    <span className="text-whatsapp-different">{t('auth.noWhatsapp')}</span>
+  </label>
+</div>
+
+{formData.whatsappDifferent && (
+  <div className="input-group">
+    <label className="auth-form-label required">{t('auth.whatsappNumber')}</label>
+    <div className="input-wrapper">
+      <Phone className="input-icon" size={20} />
+      <input
+        type="tel"
+        name="whatsappPhone"
+        placeholder="05X-XXXXXXX"
+        value={formData.whatsappPhone}
+        onChange={handleInputChange}
+        className={`standard-input ${errors.whatsappPhone ? 'error' : ''}`}
+      />
+    </div>
+    {errors.whatsappPhone && <span className="error-text">{errors.whatsappPhone}</span>}
+  </div>
+)}
+
+{renderPasswordFields()}
+    </>
+  );
+
   if (!isOpen) return null;
 
   return (
@@ -1528,13 +1856,29 @@ const renderWorkingAreasSection = () => {
           </button>
 
           <div className="modal-header">
-            <h2>{mode === 'login' ? t('auth.modal.loginTitle') : t('auth.modal.registerTitle')}</h2>
+            <h2>
+              {mode === 'login'
+                ? t('auth.modal.loginTitle')
+                : step === 1
+                  ? t('onboarding.headline')
+                  : step === 'lead'
+                    ? t('onboarding.lead.title')
+                    : step === 'explain'
+                      ? t('onboarding.explain.title')
+                      : t('auth.modal.registerTitle')}
+            </h2>
             <p className="modal-subtitle">
               {mode === 'login'
                 ? t('auth.modal.loginSubtitle')
-                : step === 2
-                  ? t('auth.modal.step2Subtitle')
-                  : ''}
+                : step === 1
+                  ? t('onboarding.step1Subtitle')
+                  : step === 'lead'
+                    ? t('onboarding.lead.subtitle')
+                    : step === 'explain'
+                      ? t('onboarding.explain.subtitle')
+                      : step === 2
+                        ? t('auth.modal.step2Subtitle')
+                        : ''}
             </p>
           </div>
 
@@ -1589,8 +1933,8 @@ const renderWorkingAreasSection = () => {
                 {errors.serviceType && <span className="error-text">{errors.serviceType}</span>}
               </div>
 
-              {/* Seeking type — visible after service is chosen */}
-              {formData.serviceType && (
+              {/* Seeking type — masqué pour l'instant (recrutement = étape B, voir coach) ; seekingType reste 'clients' */}
+              {SHOW_RECRUITMENT_CHOICE && formData.serviceType && (
                 <div className="input-group">
                   <label className="auth-form-label required">{t('seekingType.title')}</label>
                   <div className="seeking-type-options">
@@ -1730,178 +2074,98 @@ const renderWorkingAreasSection = () => {
             </form>
           )}
 
-{mode === 'register' && step === 2 && (
-  <form onSubmit={handleStep2Submit} className="auth-form" autoComplete="off">
-              {/* PARTIE Step 2 - Identique à ton fichier actuel, je n'ai pas modifié cette partie car elle est trop longue */}
-              {/* Je peux la compléter si tu veux, mais elle prend beaucoup de place */}
-              
-              {/* Pour gagner de la place, je te mets juste le début */}
-              <div className="input-group">
-              <label className="auth-form-label required">{t('auth.fullName')}</label>
-                <div className="input-wrapper">
-                  <User className="input-icon" size={20} />
-                  <input
-                    type="text"
-                    name="name"
-                   placeholder={t('auth.fullNamePlaceholder')}
-                    value={formData.name}
-                    onChange={handleInputChange}
-                    className={`standard-input ${errors.name ? 'error' : ''}`}
-                  />
+          {mode === 'register' && step === 'lead' && (
+            <form onSubmit={handleLeadSubmit} className="auth-form" autoComplete="off">
+              {renderAccountFields()}
+
+              {(error || submitError) && (
+                <div className="error-message">
+                  <AlertCircle size={20} />
+                  <span>{submitError || error}</span>
                 </div>
-                {errors.name && <span className="error-text">{errors.name}</span>}
+              )}
+
+              <div className="step-navigation">
+                <button type="button" className="btn btn-primary btn-secondary-style" onClick={() => setStep(1)}>
+                  {t('auth.back')}
+                </button>
+                <button
+                  type="submit"
+                  className="btn btn-primary"
+                  disabled={
+                    loading ||
+                    isSubmitting ||
+                    fieldValidation.email.status === 'checking' ||
+                    fieldValidation.email.status === 'invalid'
+                  }
+                >
+                  {loading || isSubmitting ? (
+                    <>
+                      <Loader className="animate-spin" size={18} />
+                      {t('auth.registering')}
+                    </>
+                  ) : fieldValidation.email.status === 'checking' ? (
+                    <>
+                      <Loader className="animate-spin" size={18} />
+                      {t('auth.checkingEmail')}
+                    </>
+                  ) : (
+                    t('onboarding.lead.submit')
+                  )}
+                </button>
+              </div>
+            </form>
+          )}
+
+          {mode === 'register' && step === 'explain' && (
+            <div className="auth-form onboarding-explain">
+              <h3 className="onboarding-section-title">{t('onboarding.explain.benefitsTitle')}</h3>
+              <ul className="onboarding-benefits">
+                {['b1', 'b2', 'b3', 'b4'].map((k) => (
+                  <li key={k}>
+                    <CheckCircle size={22} />
+                    <div>
+                      <strong>{t(`onboarding.explain.${k}Title`)}</strong>
+                      <p className="onboarding-benefit-text">{t(`onboarding.explain.${k}Text`)}</p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+
+              <div className="onboarding-idea">
+                <strong>{t('onboarding.explain.ideaTitle')}</strong>
+                <p>{t('onboarding.explain.ideaText')}</p>
               </div>
 
-              {/* ... Reste du Step 2 identique à ton fichier ... */}
-              {/* Tu peux garder tout le reste de ton Step 2 tel quel */}
+              <h3 className="onboarding-section-title">{t('onboarding.explain.needsTitle')}</h3>
+              <ul className="onboarding-needs">
+                {['n1', 'n2', 'n3', 'n4'].map((k) => (
+                  <li key={k}>{t(`onboarding.explain.${k}`)}</li>
+                ))}
+              </ul>
+              <p className="onboarding-time">{t('onboarding.explain.time')}</p>
 
+              <div className="onboarding-honest">
+                <strong>{t('onboarding.explain.honestTitle')}</strong>
+                <p>{t('onboarding.explain.honestText')}</p>
+              </div>
+
+              <div className="step-navigation onboarding-actions">
+                <button type="button" className="btn btn-primary btn-secondary-style" onClick={handleCompleteLater}>
+                  {t('onboarding.explain.later')}
+                </button>
+                <button type="button" className="btn btn-primary" onClick={() => setStep(2)}>
+                  {t('onboarding.explain.continue')}
+                </button>
+              </div>
+            </div>
+          )}
+
+
+{mode === 'register' && step === 2 && (
+  <form onSubmit={handleStep2Submit} className="auth-form" autoComplete="off">
+              {renderRequirementsBanner()}
               {renderWorkingAreasSection()}
-<div className="input-group">
-<label className="auth-form-label required">{t('auth.email')}</label>
-  <div className="input-wrapper">
-    <Mail className="input-icon" size={20} />
-    <input
-      type="email"
-      name="email"
-   placeholder={t('auth.emailPlaceholder')}
-      value={formData.email}
-      onChange={handleInputChange}
-      className={`standard-input ${errors.email ? 'error' : ''}`}
-    />
-    {getValidationIcon('email')}
-  </div>
-  {fieldValidation.email.message && (
-    <span className={`validation-message ${fieldValidation.email.status}`}>
-      {fieldValidation.email.message}
-    </span>
-  )}
-  {errors.email && <span className="error-text">{errors.email}</span>}
-</div>
-
-<div className="input-group">
- <label className="auth-form-label required">{(formData.whatsappDifferent || formData.noWhatsapp) ? t('auth.phone') : t('auth.phoneWhatsapp')}</label>
-  <div className="input-wrapper">
-    <Phone className="input-icon" size={20} />
-    <input
-      type="tel"
-      name="phone"
-      placeholder="05X-XXXXXXX"
-      value={formData.phone}
-      onChange={handleInputChange}
-      onBlur={handlePhoneBlur}
-      className={`standard-input ${errors.phone ? 'error' : ''}`}
-    />
-    {getValidationIcon('phone')}
-  </div>
-  {fieldValidation.phone.message && (
-    <span className={`validation-message ${fieldValidation.phone.status}`}>
-      {fieldValidation.phone.message}
-    </span>
-  )}
-  {errors.phone && <span className="error-text">{errors.phone}</span>}
-  <label className="whatsapp-different-check">
-    <input
-      type="checkbox"
-      checked={formData.whatsappDifferent}
-      disabled={formData.noWhatsapp}
-      onChange={(e) => {
-        const checked = e.target.checked;
-        setFormData(prev => ({ ...prev, whatsappDifferent: checked, whatsappPhone: checked ? prev.whatsappPhone : '' }));
-        if (!checked) setErrors(prev => ({ ...prev, whatsappPhone: '' }));
-      }}
-    />
-    <span className="text-whatsapp-different">{t('auth.whatsappDifferent')}</span>
-  </label>
-  <label className="whatsapp-different-check">
-    <input
-      type="checkbox"
-      checked={formData.noWhatsapp}
-      onChange={(e) => {
-        const checked = e.target.checked;
-        setFormData(prev => ({ ...prev, noWhatsapp: checked, whatsappDifferent: checked ? false : prev.whatsappDifferent, whatsappPhone: checked ? '' : prev.whatsappPhone }));
-        if (checked) setErrors(prev => ({ ...prev, whatsappPhone: '' }));
-      }}
-    />
-    <span className="text-whatsapp-different">{t('auth.noWhatsapp')}</span>
-  </label>
-</div>
-
-{formData.whatsappDifferent && (
-  <div className="input-group">
-    <label className="auth-form-label required">{t('auth.whatsappNumber')}</label>
-    <div className="input-wrapper">
-      <Phone className="input-icon" size={20} />
-      <input
-        type="tel"
-        name="whatsappPhone"
-        placeholder="05X-XXXXXXX"
-        value={formData.whatsappPhone}
-        onChange={handleInputChange}
-        className={`standard-input ${errors.whatsappPhone ? 'error' : ''}`}
-      />
-    </div>
-    {errors.whatsappPhone && <span className="error-text">{errors.whatsappPhone}</span>}
-  </div>
-)}
-
-<div className="input-group">
-<label className="auth-form-label required">{t('auth.password')}</label>
-  <div className="input-wrapper">
-    <Lock className="input-icon" size={20} />
-    <input
-      type={showPassword ? "text" : "password"}
-      name="password"
-      placeholder={t('auth.passwordPlaceholder')}
-      value={formData.password}
-      onChange={handleInputChange}
-      className={`standard-input ${errors.password ? 'error' : ''}`}
-    />
-    <button
-      type="button"
-      className="password-toggle"
-      onClick={() => setShowPassword(!showPassword)}
-    >
-      {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-    </button>
-    {getValidationIcon('password')}
-  </div>
-  {fieldValidation.password.message && (
-    <span className={`validation-message ${fieldValidation.password.status}`}>
-      {fieldValidation.password.message}
-    </span>
-  )}
-  {errors.password && <span className="error-text">{errors.password}</span>}
-</div>
-
-<div className="input-group">
- <label className="auth-form-label required">{t('auth.confirmPassword')}</label>
-  <div className="input-wrapper">
-    <Lock className="input-icon" size={20} />
-    <input
-      type={showConfirmPassword ? "text" : "password"}
-      name="confirmPassword"
-    placeholder={t('auth.confirmPasswordPlaceholder')}
-      value={formData.confirmPassword}
-      onChange={handleInputChange}
-      className={`standard-input ${errors.confirmPassword ? 'error' : ''}`}
-    />
-    <button
-      type="button"
-      className="password-toggle"
-      onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-    >
-      {showConfirmPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-    </button>
-    {getValidationIcon('confirmPassword')}
-  </div>
-  {fieldValidation.confirmPassword.message && (
-    <span className={`validation-message ${fieldValidation.confirmPassword.status}`}>
-      {fieldValidation.confirmPassword.message}
-    </span>
-  )}
-  {errors.confirmPassword && <span className="error-text">{errors.confirmPassword}</span>}
-</div>
-
 <div className="input-group">
 <label className="auth-form-label required">{t('auth.profileImage')}</label>
   <div className="image-upload-container">
@@ -2014,6 +2278,18 @@ const renderWorkingAreasSection = () => {
                </div>
              )}
 
+              <div className="refs-block">
+                <h4>{t('onboarding.refs.title')}</h4>
+                <p className="refs-text">{t('onboarding.refs.text')}</p>
+                <ClientReferencesEditor
+                  value={formData.clientReferences}
+                  onChange={(v) => setFormData(prev => ({ ...prev, clientReferences: v }))}
+                />
+                <p className="refs-optional">{t('onboarding.refs.optional')}</p>
+              </div>
+
+              {initialLead && renderPasswordFields()}
+
               {(error || submitError) && (
                 <div className="error-message">
                   <AlertCircle size={20} />
@@ -2025,7 +2301,7 @@ const renderWorkingAreasSection = () => {
                 <button
                   type="button"
                   className="btn btn-primary btn-secondary-style"
-                  onClick={() => setStep(1)}
+                  onClick={() => (initialLead ? onClose() : setStep(accountCreated && formData.seekingType === 'clients' ? 'explain' : 1))}
                 >
                 {t('auth.back')}
                 </button>
@@ -2099,6 +2375,7 @@ const renderWorkingAreasSection = () => {
           serviceType={successData.serviceType}
           seekingType={successData.seekingType}
           isPremium={successData.isPremium}
+          refsReceived={successData.refsReceived}
         />
       )}
     </>

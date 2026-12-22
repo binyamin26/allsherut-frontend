@@ -9,7 +9,8 @@ import AuthModal from '../components/auth/AuthModal';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import useRegisterModalUrl from '../hooks/useRegisterModalUrl';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { buildPath } from '../utils/langUtils';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { Navigation } from 'swiper/modules';
 import 'swiper/css';
@@ -23,6 +24,7 @@ const HomePage = () => {
   const [authMode, setAuthMode] = useState('login');
   const { isAuthenticated } = useAuth();
   const { t, direction, currentLanguage } = useLanguage();
+  const navigate = useNavigate();
   const location = useLocation();
 
   // En mode portable, on remonte "Événements" en premier et on renvoie
@@ -288,7 +290,7 @@ const HomePage = () => {
               <Reveal delay={200} className="cta-buttons">
                 <button
                   className="btn btn-primary btn-large"
-                  onClick={() => openAuthModal('register')}
+                  onClick={() => navigate(buildPath('/join', currentLanguage))}
                 >
                   {t('homepage.cta.register')}
                 </button>
