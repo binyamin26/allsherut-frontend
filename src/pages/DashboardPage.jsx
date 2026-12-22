@@ -207,6 +207,7 @@ const userData = useMemo(() => {
   const [recentActivity, setRecentActivity] = useState([]);
 
   const [myReviews, setMyReviews] = useState([]);
+  const [refsCount, setRefsCount] = useState(0);
   const [reviewsLoading, setReviewsLoading] = useState(false);
 
   const [leadReport, setLeadReport] = useState(null); // compteurs du compte rendu par lead (pastille de l'onglet)
@@ -2096,12 +2097,6 @@ const showPricingPopup = userData?.role === 'provider'
                 </div>
               )}
 
-              {userData?.role === 'provider' && userData?.providerProfile?.verification_status === 'pending' && (
-                <div className="multi-service-banner">
-                  <span>{t('dashboard.pendingApproval')}</span>
-                </div>
-              )}
-
               {showPricingPopup && (
                 <div
                   role="dialog"
@@ -2109,7 +2104,7 @@ const showPricingPopup = userData?.role === 'provider'
                   style={{ position: 'fixed', inset: 0, background: 'rgba(15,23,42,0.55)', zIndex: 10000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1rem' }}
                 >
                   <div style={{ background: '#fff', borderRadius: '16px', padding: '1.75rem', maxWidth: '440px', width: '100%', textAlign: 'center', boxShadow: '0 20px 50px rgba(0,0,0,0.25)' }}>
-                    <div style={{ fontSize: '2.2rem', marginBottom: '0.5rem' }}>⏳</div>
+                    <Clock size={34} strokeWidth={1.6} style={{ color: '#2563eb', marginBottom: '0.6rem' }} />
                     <h3 style={{ margin: '0 0 0.75rem', fontSize: '1.2rem', color: '#0f172a' }}>{t('dashboard.pricingPopup.title')}</h3>
                     <p style={{ margin: '0 0 1.25rem', color: '#475569', lineHeight: 1.6 }}>{t('dashboard.pricingPopup.message')}</p>
                     <div style={{ display: 'flex', gap: '0.6rem', justifyContent: 'center', flexWrap: 'wrap' }}>
@@ -2138,8 +2133,12 @@ const showPricingPopup = userData?.role === 'provider'
                 </div>
               )}
 
-              {userData?.role === 'provider' && (
+              {userData?.role === 'provider' && userData?.providerProfile?.verification_status !== 'rejected' && (
                 <ProfileCompletionCard
+                  refsCount={refsCount}
+                  isPublished={userData?.providerProfile?.verification_status === 'verified'}
+                  onAddPricing={() => setActiveTab('pricing')}
+                  refsForm={<ClientReferencesCard onCount={setRefsCount} />}
                   completed={profileCompletionStatus}
                   reviewsCount={myReviews.length}
                   galleryLabel={t('dashboard.gallery.title')}
@@ -2148,8 +2147,6 @@ const showPricingPopup = userData?.role === 'provider'
                   pricingRequired={pricingRequired}
                 />
               )}
-
-              {userData?.role === 'provider' && <ClientReferencesCard />}
 
 {userData?.role === 'provider' && (
   <div className="provider-info-card">

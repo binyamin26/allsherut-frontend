@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import {
   Phone, MessageCircle, CheckCircle2, ThumbsDown, PhoneOff, ClipboardCheck,
-  AlertTriangle, Pencil, StickyNote, Loader2, Check, ChevronLeft, ChevronRight, PartyPopper, Clock
+  AlertTriangle, Pencil, StickyNote, Loader2, Check, ChevronLeft, ChevronRight, Clock
 } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import '../../styles/pages/lead-report.css';
@@ -258,7 +258,7 @@ const LeadReportTab = ({ apiCall, onReportChange }) => {
 
       {/* ── Bandeau d'action : la règle + progression ── */}
       <section className={`lr-banner ${allDone ? 'lr-banner-done' : (report.overdue > 0 ? 'lr-banner-alert' : 'lr-banner-info')}`}>
-        <div className="lr-banner-icon">{allDone ? <PartyPopper size={22} /> : <ClipboardCheck size={22} />}</div>
+        <div className="lr-banner-icon">{allDone ? <CheckCircle2 size={22} strokeWidth={1.8} /> : <ClipboardCheck size={22} />}</div>
         <div className="lr-banner-body">
           <h3 className="lr-text-banner-title">
             {allDone
@@ -271,12 +271,14 @@ const LeadReportTab = ({ apiCall, onReportChange }) => {
               <AlertTriangle size={14} /> {t('leadReport.overdueWarn', { count: report.overdue, hours: report.overdueHours })}
             </p>
           )}
+          {report.total > 0 && (
           <div className="lr-progress-row">
             <div className="lr-progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={report.reportRate}>
               <span className="lr-progress-fill" style={{ width: `${report.reportRate}%` }} />
             </div>
             <span className="lr-text-progress">{t('leadReport.progress', { done: report.reported, total: report.total })}</span>
           </div>
+          )}
         </div>
       </section>
 
