@@ -37,7 +37,7 @@ const LeadReportTab = ({ apiCall, onReportChange }) => {
   const [savingId, setSavingId] = useState(null);
   const [savedId, setSavedId] = useState(null);
   const [errorId, setErrorId] = useState(null);
-  const [editing, setEditing] = useState(null); // { id, outcome, note }
+  const [editing, setEditing] = useState(null); // { id, outcome, note, amount }
   const timers = useRef([]);
 
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
@@ -70,17 +70,17 @@ const LeadReportTab = ({ apiCall, onReportChange }) => {
   const changeFilter = (f) => { setFilter(f); setPage(1); setEditing(null); };
   const changePeriod = (p) => { setPeriod(p); setPage(1); setEditing(null); };
 
-  const saveOutcome = async (click, outcome, note = '') => {
+  const saveOutcome = async (click, outcome, note = '', amount = '') => {
     setSavingId(click.id);
     setErrorId(null);
     try {
-      const res = await apiCall(`/contact-clicks/${click.id}/outcome`, 'PATCH', { outcome, note });
+      const res = await apiCall(`/contact-clicks/${click.id}/outcome`, 'PATCH', { outcome, note, amount: outcome === 'closed' ? amount : '' });
       if (!res?.success) throw new Error('save failed');
       updateReport(res.report);
       setEditing(null);
       setSavedId(click.id);
       setClicks(prev => prev.map(c => c.id === click.id
-        ? { ...c, outcome, outcome_note: res.note, outcome_at: new Date().toISOString() }
+        ? { ...c, outcome, outcome_note: res.note, deal_amount: res.amount, outcome_at: new Date().toISOString() }
         : c));
       // Dans la vue « À renseigner », la carte disparaît après un court instant de confirmation
       const timer = setTimeout(() => {
@@ -179,7 +179,11 @@ const LeadReportTab = ({ apiCall, onReportChange }) => {
         {awaiting && !isEditing && (
           <div className="lr-ask">
             <p className="lr-text-question">{t('leadReport.question')}</p>
-            {renderOptions(click, null, (o) => saveOutcome(click, o), saving)}
+            {/* « Conclu » ouvre le champ du montant ; les autres réponses sont enregistrées en un clic */}
+            {renderOptions(click, null, (o) => (o === 'closed'
+              ? setEditing({ id: click.id, outcome: o, note: '', amount: '' })
+              : saveOutcome(click, o)), saving)}
+            <p className="lr-text-can-change">{t('leadReport.canChange')}</p>
             {saving && <p className="lr-text-saving"><Loader2 size={14} className="lr-spin" /></p>}
             {errorId === click.id && <p className="lr-text-error">{t('leadReport.saveError')}</p>}
           </div>
@@ -189,15 +193,21 @@ const LeadReportTab = ({ apiCall, onReportChange }) => {
         {click.outcome && !isEditing && (
           <div className="lr-done">
             {justSaved && <p className="lr-text-saved"><Check size={15} /> {t('leadReport.saved')}</p>}
+            {Number(click.deal_amount) > 0 && (
+              <p className="lr-text-amount">
+                <span className="lr-text-amount-label">{t('leadReport.amountLabel')}</span>
+                <strong className="lr-text-amount-value" dir="ltr">{Number(click.deal_amount).toLocaleString(locale)} ₪</strong>
+              </p>
+            )}
             {click.outcome_note && (
               <p className="lr-text-note"><StickyNote size={14} /> <span className="lr-text-note-body">{click.outcome_note}</span></p>
             )}
             <button
               type="button"
-              className="lr-text-link-btn"
-              onClick={() => setEditing({ id: click.id, outcome: click.outcome, note: click.outcome_note || '' })}
+              className="lr-text-btn-ghost"
+              onClick={() => setEditing({ id: click.id, outcome: click.outcome, note: click.outcome_note || '', amount: click.deal_amount ? String(Number(click.deal_amount)) : '' })}
             >
-              <Pencil size={13} /> {click.outcome_note ? t('leadReport.edit') : t('leadReport.addNote')}
+              <Pencil size={13} /> {t('leadReport.change')}
             </button>
           </div>
         )}
@@ -206,6 +216,22 @@ const LeadReportTab = ({ apiCall, onReportChange }) => {
         {isEditing && (
           <div className="lr-edit">
             {renderOptions(click, editing.outcome, (o) => setEditing({ ...editing, outcome: o }), saving)}
+            {editing.outcome === 'closed' && (
+              <label className="lr-amount-field">
+                <span className="lr-text-amount-title">{t('leadReport.amountQuestion')}</span>
+                <span className="lr-amount-input" dir="ltr">
+                  <span className="lr-text-currency">₪</span>
+                  <input
+                    type="text"
+                    inputMode="decimal"
+                    autoFocus
+                    value={editing.amount}
+                    placeholder="0"
+                    onChange={(e) => setEditing({ ...editing, amount: e.target.value.replace(/[^\d.]/g, '').slice(0, 9) })}
+                  />
+                </span>
+              </label>
+            )}
             <textarea
               className="lr-text-textarea"
               rows={2}
@@ -222,7 +248,7 @@ const LeadReportTab = ({ apiCall, onReportChange }) => {
                 type="button"
                 className="lr-text-btn-primary"
                 disabled={saving}
-                onClick={() => saveOutcome(click, editing.outcome, editing.note)}
+                onClick={() => saveOutcome(click, editing.outcome, editing.note, editing.amount)}
               >
                 {saving ? <Loader2 size={15} className="lr-spin" /> : <Check size={15} />} {t('leadReport.save')}
               </button>

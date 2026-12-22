@@ -17,7 +17,7 @@ const AdminProviderLeads = ({ providerId, apiCall, onSaved }) => {
   const locale = currentLanguage === 'he' ? 'he-IL' : 'fr-FR';
   const [leads, setLeads] = useState(null);
   const [error, setError] = useState(false);
-  const [drafts, setDrafts] = useState({}); // { [leadId]: { outcome, reason } }
+  const [drafts, setDrafts] = useState({}); // { [leadId]: { outcome, reason, amount } }
   const [savingId, setSavingId] = useState(null);
   const [errorId, setErrorId] = useState(null);
 
@@ -35,7 +35,7 @@ const AdminProviderLeads = ({ providerId, apiCall, onSaved }) => {
 
   const setDraft = (l, patch) => setDrafts((prev) => ({
     ...prev,
-    [l.id]: { outcome: l.outcome, reason: l.adminReason || '', ...prev[l.id], ...patch },
+    [l.id]: { outcome: l.outcome, reason: l.adminReason || '', amount: l.amount ? String(Number(l.amount)) : '', ...prev[l.id], ...patch },
   }));
 
   const save = async (l) => {
@@ -46,10 +46,10 @@ const AdminProviderLeads = ({ providerId, apiCall, onSaved }) => {
     try {
       // La raison n'a de sens que si le lead n'est pas conclu
       const reason = d.outcome === 'closed' ? '' : (d.reason || '');
-      const res = await apiCall(`/admin-stats/leads/${l.id}/report`, 'PATCH', { outcome: d.outcome, reason });
+      const res = await apiCall(`/admin-stats/leads/${l.id}/report`, 'PATCH', { outcome: d.outcome, reason, amount: d.outcome === 'closed' ? d.amount : '' });
       if (!res?.success) throw new Error('save failed');
       setLeads((prev) => prev.map((x) => (x.id === l.id
-        ? { ...x, outcome: res.outcome, outcomeAt: res.outcomeAt, adminReason: res.adminReason, adminReasonAt: res.adminReasonAt }
+        ? { ...x, outcome: res.outcome, outcomeAt: res.outcomeAt, adminReason: res.adminReason, adminReasonAt: res.adminReasonAt, amount: res.amount }
         : x)));
       setDrafts((prev) => { const n = { ...prev }; delete n[l.id]; return n; });
       if (onSaved) onSaved();
@@ -72,8 +72,11 @@ const AdminProviderLeads = ({ providerId, apiCall, onSaved }) => {
         const d = drafts[l.id];
         const outcome = d?.outcome ?? l.outcome;
         const reason = d?.reason ?? l.adminReason ?? '';
+        const saved = l.amount ? String(Number(l.amount)) : '';
+        const amount = d?.amount ?? saved;
         const dirty = !!d && !!d.outcome && (
-          d.outcome !== l.outcome || (d.outcome !== 'closed' && (d.reason || '').trim() !== (l.adminReason || '')));
+          d.outcome !== l.outcome
+          || (d.outcome === 'closed' ? (d.amount || '') !== saved : (d.reason || '').trim() !== (l.adminReason || '')));
         const TypeIcon = l.type === 'whatsapp' ? MessageCircle : PhoneCall;
         return (
           <article key={l.id} className={`ad-lead ad-lead-${outcome || 'none'}`}>
@@ -105,6 +108,22 @@ const AdminProviderLeads = ({ providerId, apiCall, onSaved }) => {
               ))}
             </div>
             {!outcome && <p className="ad-text-last ad-lead-pending">{t('adminLeads.statusPending')}</p>}
+
+            {outcome === 'closed' && (
+              <label className="ad-amount-field">
+                <span className="ad-text-lead-q">{t('adminLeads.amount')}</span>
+                <span className="ad-amount-input" dir="ltr">
+                  <span className="ad-text-currency">₪</span>
+                  <input
+                    type="text"
+                    inputMode="decimal"
+                    value={amount}
+                    placeholder="0"
+                    onChange={(e) => setDraft(l, { amount: e.target.value.replace(/[^\d.]/g, '').slice(0, 9) })}
+                  />
+                </span>
+              </label>
+            )}
 
             {outcome && outcome !== 'closed' && (
               <>

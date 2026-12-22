@@ -35,6 +35,9 @@ const AdminLeadsByProvider = ({ apiCall }) => {
       && (!needle || `${p.name} ${p.id} ${p.service} ${p.phone || ''}`.toLowerCase().includes(needle)));
   }, [all, q, filter]);
 
+  const totalAmount = visible.reduce((sum, p) => sum + (p.closedAmount || 0), 0);
+  const fmtMoney = (n) => `${Number(n).toLocaleString(locale)} ₪`;
+
   const fmtDate = (iso) => new Date(iso).toLocaleDateString(locale, { day: '2-digit', month: '2-digit', year: 'numeric' });
 
   const stats = (p) => [
@@ -73,6 +76,10 @@ const AdminLeadsByProvider = ({ apiCall }) => {
         ))}
       </div>
 
+      {totalAmount > 0 && (
+        <p className="ad-text-total-amount">{t('adminLeads.totalAmount')} <b dir="ltr">{fmtMoney(totalAmount)}</b></p>
+      )}
+
       {error && <p className="ad-text-error">{t('adminLeads.loadError')}</p>}
       {!providers && !error ? (
         <div className="ad-loading"><Loader2 size={28} className="ad-spin" /></div>
@@ -101,6 +108,9 @@ const AdminLeadsByProvider = ({ apiCall }) => {
                       <b>{n}</b> {t(`adminLeads.${label}`)}
                     </span>
                   ))}
+                  {p.closedAmount > 0 && (
+                    <span className="ad-text-pill ad-pill-amount"><b dir="ltr">{fmtMoney(p.closedAmount)}</b></span>
+                  )}
                 </div>
 
                 {open && (
