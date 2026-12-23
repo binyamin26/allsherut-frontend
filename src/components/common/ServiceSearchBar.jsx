@@ -2,6 +2,7 @@ import { useState, useRef, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Search } from 'lucide-react';
 import searchableServices from '../../data/searchableServices';
+import { matchesSearch } from '../../utils/searchMatch';
 import { HIDDEN_SERVICE_IDS } from '../../data/categories';
 import { FILTER_CONFIG } from './../config/filterConfig';
 import { useLanguage } from '../../context/LanguageContext';
@@ -130,22 +131,21 @@ const ServiceSearchBar = ({ style, onNavigate }) => {
   }
 
   const detectedLang = detectLanguage(value);
-  const lowerValue = value.toLowerCase();
 
   const matches = [];
 
   allSearchableItems.forEach((item) => {
     if (detectedLang === 'he') {
-      if (item.label && item.label.split(' ').some(word => word.startsWith(value))) {
+      if (matchesSearch(item.label, value)) {
         matches.push({ ...item, displayLabel: item.label });
       }
     } else if (detectedLang === 'ru') {
-      if (item.labelRu && item.labelRu.toLowerCase().split(' ').some(word => word.startsWith(lowerValue))) {
+      if (matchesSearch(item.labelRu, value)) {
         matches.push({ ...item, displayLabel: item.labelRu });
       }
     } else if (detectedLang === 'latin') {
-      const enMatch = item.labelEn && item.labelEn.toLowerCase().split(' ').some(word => word.startsWith(lowerValue));
-      const frMatch = item.labelFr && item.labelFr.toLowerCase().split(' ').some(word => word.startsWith(lowerValue));
+      const enMatch = matchesSearch(item.labelEn, value);
+      const frMatch = matchesSearch(item.labelFr, value);
       
       if (enMatch) {
         matches.push({ ...item, displayLabel: item.labelEn });

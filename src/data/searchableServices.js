@@ -930,6 +930,11 @@ const searchableServices = [
   { label: "שילוב מצלמות", labelEn: "Camera integration", labelFr: "Intégration de caméras", labelRu: "Интеграция камер", href: '/services/smart-home', type: 'specialty' },
   { label: "שילוב אינטרקום", labelEn: "Intercom integration", labelFr: "Intégration d'un interphone", labelRu: "Интеграция домофона", href: '/services/smart-home', type: 'specialty' },
   { label: "שליטה מרכזית במערכות", labelEn: "Centralized system control", labelFr: "Commande centralisée des systèmes", labelRu: "Централизованное управление системами", href: '/services/smart-home', type: 'specialty' },
+  { label: "רואה חשבון", labelEn: "Accountant", labelFr: "Comptable", labelRu: "Бухгалтер", href: '/services/accountant', type: 'service' },
+  { label: "מטהר מים", labelEn: "Water purifier", labelFr: "Fontaine à eau", labelRu: "Кулер для воды", href: '/services/water-systems', type: 'service' },
+  { label: "בר מים לבית", labelEn: "Water dispenser", labelFr: "Purificateur d'eau", labelRu: "Очиститель воды", href: '/services/water-systems', type: 'service' },
+  { label: "וויי פיי", labelEn: "WiFi", labelFr: "WiFi", labelRu: "Вайфай", href: '/services/networking', type: 'service' },
+  { label: "מכונאי רכב", labelEn: "Car mechanic", labelFr: "Mécanicien auto", labelRu: "Автомеханик", href: '/services/mechanic', type: 'service' },
 ];
 
 export default searchableServices;
