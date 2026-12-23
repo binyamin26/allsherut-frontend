@@ -33,10 +33,6 @@
 .req-list li.done { color: var(--neutral-500); }
 .req-list li.done svg { color: #16a34a; }
 
-.refs-block { margin: var(--space-5) 0; padding: var(--space-4) var(--space-5); border: 1px solid var(--accent-100); border-radius: var(--radius-xl); background: #fff; text-align: start; }
-.refs-block h4 { margin: 0 0 4px; font-size: var(--text-base); font-weight: 800; color: var(--primary-900); }
-.refs-block .refs-text { margin: 0 0 var(--space-3); font-size: var(--text-sm); color: var(--neutral-600); line-height: 1.6; }
-.refs-block .refs-optional { margin: var(--space-3) 0 0; font-size: var(--text-xs); color: var(--neutral-500); }
 
 /* Écran de fin : ce qu'il reste à faire */
 .success-todo { margin: var(--space-4) 0; padding: var(--space-4) var(--space-5); border-radius: var(--radius-lg); background: var(--accent-50); border: 1px solid var(--accent-100); text-align: start; }
@@ -47,8 +43,6 @@
 .success-todo p { margin: var(--space-2) 0 0; font-size: var(--text-xs); color: var(--neutral-500); }
 
 /* Dans la fenêtre d'inscription (étroite) : nom et téléphone l'un sous l'autre */
-.refs-block .cref-row { grid-template-columns: 28px 1fr; }
-.refs-block .cref-row .cref-input:last-child { grid-column: 2; }
 .cref-input input { text-align: start; min-width: 0; width: 100%; }
 
 /* Parcours en 4 étapes (haut de l'étape 2) */

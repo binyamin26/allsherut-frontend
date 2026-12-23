@@ -4,7 +4,7 @@ import { isPricingRequired } from '../utils/pricingRequirement';
 import './SuccessModal.css';
 import { useLanguage } from './../context/LanguageContext';
 
-const SuccessModal = ({ isOpen, onClose, userRole, userName, serviceType, seekingType = 'clients', isPremium = false, refsReceived = false }) => {
+const SuccessModal = ({ isOpen, onClose, userRole, userName, serviceType, seekingType = 'clients', isPremium = false }) => {
   const [showConfetti, setShowConfetti] = useState(false);
   const { t } = useLanguage();
 
@@ -95,13 +95,10 @@ const SuccessModal = ({ isOpen, onClose, userRole, userName, serviceType, seekin
 
           {seekingType !== 'recruitment' && (
             <div className="success-todo">
-              <h4>{t(refsReceived && !isPricingRequired(serviceType) ? 'success.todo.doneTitle' : 'success.todo.title')}</h4>
+              <h4>{t('success.todo.title')}</h4>
               <ul>
-                {isPricingRequired(serviceType) && (
-                  <li><ClipboardCheck size={16} /><span>{t('success.todo.pricing')}</span></li>
-                )}
-                {refsReceived
-                  ? <li><CheckCircle size={16} /><span>{t('success.todo.refsReceived')}</span></li>
+                {isPricingRequired(serviceType)
+                  ? <li><ClipboardCheck size={16} /><span>{t('success.todo.pricingCta')}</span></li>
                   : <li><ClipboardCheck size={16} /><span>{t('success.todo.refs')}</span></li>}
               </ul>
               <p>{t('success.todo.note')}</p>

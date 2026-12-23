@@ -5,7 +5,6 @@ import { useAuth } from '../../context/AuthContext';
 import { Link, useNavigate } from 'react-router-dom';
 import { getAllCities, getNeighborhoodsByCity } from '../../data/israelLocations.js';
 import SuccessModal from '../SuccessModal';
-import ClientReferencesEditor, { emptyReferences, validReferences, MAX_CLIENT_REFERENCES } from '../common/ClientReferencesEditor';
 import { isPricingRequired } from '../../utils/pricingRequirement';
 import { Circle as TodoCircle, Check as TodoCheck } from 'lucide-react';
 import imageCompression from 'browser-image-compression';
@@ -119,7 +118,6 @@ const AuthModal = ({ isOpen, onClose, initialMode = 'login', initialLead = null 
     workingAreas: [],
     serviceDetails: {},
     recruitmentDetails: {},
-    clientReferences: emptyReferences(),
     // tranziliaToken: null,
     // acceptAutoRenewal: false,
     // cardNumber: '',
@@ -298,7 +296,6 @@ const groupedServices = CATEGORY_DEFINITIONS
         workingAreas: [],
         serviceDetails: {},
         recruitmentDetails: {},
-        clientReferences: emptyReferences(),
       });
       setErrors({});
       setSubmitError('');
@@ -1317,22 +1314,6 @@ if (!isValid) {
       if (mode === 'register') {
         localStorage.setItem('activeService', formData.serviceType);
 
-        // Clients de référence (facultatif) : enregistrés à part, jamais affichés sur le site
-        const refsToSend = validReferences(formData.clientReferences);
-        let refsReceived = false;
-        if (refsToSend.length > 0) {
-          try {
-            const refsResponse = await fetch(`${API_BASE}/provider-references`, {
-              method: 'PUT',
-              headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${localStorage.getItem('homesherut_token')}` },
-              body: JSON.stringify({ references: refsToSend }),
-            });
-            refsReceived = refsResponse.ok && refsToSend.length >= MAX_CLIENT_REFERENCES;
-          } catch (err) {
-            console.error('Erreur enregistrement clients de référence:', err);
-          }
-        }
-
         // Si recrutement → créer le job listing
         if (formData.seekingType !== 'clients' && Object.keys(formData.recruitmentDetails).length > 0) {
           try {
@@ -1352,8 +1333,7 @@ if (!isValid) {
           userName: formData.name,
           serviceType: formData.serviceType,
           seekingType: formData.seekingType,
-          isPremium: result.data?.user?.isPremium || false,
-          refsReceived
+          isPremium: result.data?.user?.isPremium || false
         });
         setShowSuccess(true);
       } else {
@@ -1628,7 +1608,6 @@ const renderWorkingAreasSection = () => {
   // Encadré « pour que votre fiche soit visible » en haut du profil : ce qu'il faut faire maintenant / ensuite
   const renderRequirementsBanner = () => {
     const galleryOptional = GALLERY_OPTIONAL_SERVICES.includes(formData.serviceType);
-    const refsCount = validReferences(formData.clientReferences).length;
     const now = [
       { key: 'photo', label: t('onboarding.req.photo'), done: !!formData.profileImage },
       ...(galleryOptional ? [] : [{ key: 'gallery', label: t('onboarding.req.gallery'), done: (formData.galleryImages || []).length > 0 }]),
@@ -1636,7 +1615,7 @@ const renderWorkingAreasSection = () => {
     ];
     const later = [
       ...(isPricingRequired(formData.serviceType) ? [{ key: 'pricing', label: t('onboarding.req.pricing'), done: false }] : []),
-      { key: 'refs', label: t('onboarding.req.refs'), done: refsCount >= MAX_CLIENT_REFERENCES },
+      { key: 'refs', label: t('onboarding.req.refs'), done: false },
     ];
     const doneCount = now.filter(i => i.done).length;
     const percent = Math.round((doneCount / now.length) * 100);
@@ -2278,16 +2257,6 @@ const renderWorkingAreasSection = () => {
                </div>
              )}
 
-              <div className="refs-block">
-                <h4>{t('onboarding.refs.title')}</h4>
-                <p className="refs-text">{t('onboarding.refs.text')}</p>
-                <ClientReferencesEditor
-                  value={formData.clientReferences}
-                  onChange={(v) => setFormData(prev => ({ ...prev, clientReferences: v }))}
-                />
-                <p className="refs-optional">{t('onboarding.refs.optional')}</p>
-              </div>
-
               {initialLead && renderPasswordFields()}
 
               {(error || submitError) && (
@@ -2375,7 +2344,6 @@ const renderWorkingAreasSection = () => {
           serviceType={successData.serviceType}
           seekingType={successData.seekingType}
           isPremium={successData.isPremium}
-          refsReceived={successData.refsReceived}
         />
       )}
     </>
