@@ -22,7 +22,6 @@
 
 /* Encadré en haut du formulaire d'inscription */
 .req-banner { background: linear-gradient(135deg, var(--accent-50), #fff); border: 1px solid var(--accent-100); border-radius: var(--radius-xl); padding: var(--space-4) var(--space-5); margin-bottom: var(--space-5); text-align: start; }
-.req-banner h4 { margin: 0 0 var(--space-2); font-size: var(--text-base); font-weight: 800; color: var(--primary-900); }
 .req-banner .req-intro { margin: 0 0 var(--space-3); font-size: var(--text-sm); line-height: 1.6; color: var(--text-main); }
 .req-bar { height: 8px; border-radius: var(--radius-full); background: var(--neutral-200); overflow: hidden; margin-bottom: 6px; }
 .req-bar span { display: block; height: 100%; border-radius: var(--radius-full); background: linear-gradient(90deg, var(--primary-500), var(--accent-400)); transition: width var(--transition-medium); }

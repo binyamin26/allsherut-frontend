@@ -1648,8 +1648,8 @@ const renderWorkingAreasSection = () => {
     );
     return (
       <div className="req-banner">
-        <h4>{t('onboarding.req.title')}</h4>
         <p className="req-intro">{t('onboarding.req.intro')}</p>
+        <p className="req-intro">{t('onboarding.req.intro2')}</p>
         <ol className="req-steps">
           {[1, 2, 3, 4].map(n => (
             <li key={n} className={n === 1 ? 'done' : n === 2 ? 'current' : ''}>
