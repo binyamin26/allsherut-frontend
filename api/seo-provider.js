@@ -4,6 +4,7 @@
 // note) dans <div id="root">. React remplace ensuite ce contenu au montage (createRoot),
 // comme pour les pages service prérendues : aucun risque d'hydratation, pas de cloaking
 // (mêmes données que celles affichées). Toute erreur => index.html tel quel (SPA normale).
+import { createHash } from 'crypto';
 import { readFileSync } from 'fs';
 import { join } from 'path';
 
@@ -86,7 +87,12 @@ function buildSeo(provider) {
     ${realDescription(provider.description) ? `<p>${esc(realDescription(provider.description))}</p>` : ''}
   </main>`;
 
-  return { title, description, image, url, jsonLd, body };
+  // Aperçu WhatsApp / Facebook : image composée (api/og-provider.js). « v » change avec la photo, le nom ou la ville.
+  const photo = provider.media?.profileImage || provider.profile_image || '';
+  const version = createHash('md5').update(`${photo}|${provider.name}|${service}|${city}`).digest('hex').slice(0, 10);
+  const shareImage = photo ? `${BASE_URL}/api/og-provider?id=${provider.id}&v=${version}` : '';
+
+  return { title, description, shareImage, url, jsonLd, body };
 }
 
 function injectHead(html, seo) {
@@ -98,9 +104,9 @@ function injectHead(html, seo) {
   out = out.replace(/<meta property="og:url" content="[^"]*" \/>/, `<meta property="og:url" content="${seo.url}" />`);
   out = out.replace(/<meta name="twitter:title" content="[^"]*" \/>/, `<meta name="twitter:title" content="${esc(seo.title)}" />`);
   out = out.replace(/<meta name="twitter:description" content="[^"]*" \/>/, `<meta name="twitter:description" content="${esc(seo.description)}" />`);
-  if (seo.image) {
-    out = out.replace(/<meta property="og:image" content="[^"]*" \/>/, `<meta property="og:image" content="${esc(seo.image)}" />`);
-    out = out.replace(/<meta name="twitter:image" content="[^"]*" \/>/, `<meta name="twitter:image" content="${esc(seo.image)}" />`);
+  if (seo.shareImage) {
+    out = out.replace(/<meta property="og:image" content="[^"]*" \/>/, `<meta property="og:image" content="${esc(seo.shareImage)}" />`);
+    out = out.replace(/<meta name="twitter:image" content="[^"]*" \/>/, `<meta name="twitter:image" content="${esc(seo.shareImage)}" />`);
   }
   const canonical = `<link rel="canonical" href="${seo.url}" />`;
   out = out.replace(/(<meta name="robots" content="index, follow" \/>)/, `$1\n    ${canonical}`);

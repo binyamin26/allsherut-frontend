@@ -2,6 +2,9 @@
   "functions": {
     "api/seo-provider.js": {
       "includeFiles": "src/locales/he/translation.json"
+    },
+    "api/og-provider.js": {
+      "includeFiles": "{api/_assets/**,src/locales/he/translation.json}"
     }
   },
   "headers": [
@@ -50,7 +53,7 @@
       "destination": "/api/seo-provider?id=:id"
     },
     {
-      "source": "/api/((?!seo-provider).*)",
+      "source": "/api/((?!seo-provider|og-provider).*)",
       "destination": "https://homesherut-backend.fly.dev/api/$1"
     },
     {
