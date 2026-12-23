@@ -128,6 +128,7 @@ const AuthModal = ({ isOpen, onClose, initialMode = 'login', initialLead = null 
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [errors, setErrors] = useState({});
   const [submitError, setSubmitError] = useState('');
+  const [showForgotLink, setShowForgotLink] = useState(false);
   const [galleryError, setGalleryError] = useState('');
   const [fieldValidation, setFieldValidation] = useState({
     email: { status: 'idle', message: '' },
@@ -299,6 +300,7 @@ const groupedServices = CATEGORY_DEFINITIONS
       });
       setErrors({});
       setSubmitError('');
+      setShowForgotLink(false);
       clearError();
       setFieldValidation({
         email: { status: 'idle', message: '' },
@@ -518,43 +520,6 @@ if (passData.accountExists && !passData.valid) {
     
   } catch (error) {
     console.error('❌ Error checking password:', error);
-  }
-};
-
-const checkIdentityConflict = async (phone, email, fullName) => {
-  if (!fullName || fullName.trim().length < 2) return;
-  
-  try {
-    const response = await fetch(`${API_BASE}/auth/check-identity`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ 
-        phone: phone?.replace(/[\s-]/g, ''), 
-        email, 
-        fullName 
-      })
-    });
-    
-    const data = await response.json();
-    
-    if (!data.valid) {
-      if (data.field === 'phone') {
-        setFieldValidation(prev => ({ 
-          ...prev, 
-          phone: { status: 'invalid', message: data.message } 
-        }));
-      } else if (data.field === 'email') {
-        setFieldValidation(prev => ({ 
-          ...prev, 
-          email: { status: 'invalid', message: data.message } 
-        }));
-      }
-      return false;
-    }
-    return true;
-  } catch (error) {
-    console.error('Error checking identity:', error);
-    return true;
   }
 };
 
@@ -824,15 +789,6 @@ setErrors(newErrors);
       validateConfirmPassword(value);
     }
 
-    if (name === 'name' && mode === 'register' && step === 'lead') {
-  clearTimeout(window.identityCheckTimeout);
-  window.identityCheckTimeout = setTimeout(() => {
-    if (formData.phone || formData.email) {
-      checkIdentityConflict(formData.phone, formData.email, value);
-    }
-  }, 1000);
-}
-
     if (name === 'phone' && mode === 'register' && step === 'lead') {
       clearTimeout(phoneCheckTimeout.current);
       
@@ -1023,6 +979,23 @@ if (file.size > MAX_SIZE) {
     };
   }, [formData.profileImagePreview]);
 
+  const registerErrorMessage = (result) => {
+    const code = result?.code;
+    setShowForgotLink(code === 'PHONE_ACCOUNT_PASSWORD' || code === 'INVALID_PASSWORD');
+    const email = result?.emailHint || '';
+    const messages = {
+      PHONE_ACCOUNT_PASSWORD: t('auth.errors.phoneAccountPassword', { email }),
+      PHONE_ALREADY_USED_FOR_SERVICE: email
+        ? t('auth.errors.serviceExistsLogin', { email })
+        : t('auth.validation.phoneExists'),
+      INVALID_PASSWORD: t('auth.validation.passwordNotMatch'),
+      NAME_MISMATCH: t('auth.errors.nameMismatch'),
+      EMAIL_ALREADY_USED_FOR_SERVICE: t('auth.validation.emailAlreadyRegistered'),
+      SERVICE_ALREADY_REGISTERED: t('auth.validation.emailAlreadyRegistered')
+    };
+    return messages[code] || result?.errors?.[0]?.message || result?.message || t('auth.errors.serverError');
+  };
+
   const handleStep1Submit = (e) => {
     e.preventDefault();
     
@@ -1050,6 +1023,7 @@ if (file.size > MAX_SIZE) {
 
     setIsSubmitting(true);
     setSubmitError('');
+    setShowForgotLink(false);
     try {
       const leadFormData = new FormData();
       leadFormData.append('name', formData.name);
@@ -1067,13 +1041,15 @@ if (file.size > MAX_SIZE) {
 
       const result = await register(leadFormData, true);
       if (!result?.success) {
-        const firstFieldError = result?.errors?.[0]?.message;
-        setSubmitError(firstFieldError || result?.message || t('auth.errors.serverError'));
+        setSubmitError(registerErrorMessage(result));
         // Le message d'erreur est sous le mot de passe : on le ramène à l'écran pour qu'il ne passe pas inaperçu
         setTimeout(() => document.querySelector('.auth-modal .error-message')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 50);
         return;
       }
 
+      if (result.email && result.email !== formData.email.trim().toLowerCase()) {
+        setFormData(prev => ({ ...prev, email: result.email }));
+      }
       localStorage.setItem('activeService', formData.serviceType);
       setAccountCreated(true);
       // L'écran d'explication parle de clients ; pour un recrutement on passe directement au profil.
@@ -1239,6 +1215,7 @@ if (!isValid) {
  const handleFinalSubmit = async () => {
   setIsSubmitting(true);
   setSubmitError('');
+  setShowForgotLink(false);
 
   try {
     let result;
@@ -1304,8 +1281,7 @@ if (!isValid) {
 
     if (!result?.success) {
       console.error(`❌ ${mode === 'login' ? 'Login' : 'Registration'} error:`, result);
-      const firstFieldError = result?.errors?.[0]?.message;
-      setSubmitError(firstFieldError || result?.message || t('auth.errors.serverError'));
+      setSubmitError(registerErrorMessage(result));
       setTimeout(() => document.querySelector('.auth-modal .error-message')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 50);
       return;
     }
@@ -1358,6 +1334,7 @@ if (!isValid) {
     setStep(1);
     setErrors({});
     setSubmitError('');
+    setShowForgotLink(false);
     setFieldValidation({
       email: { status: 'idle', message: '' },
       phone: { status: 'idle', message: '' },
@@ -1943,7 +1920,11 @@ const renderWorkingAreasSection = () => {
               {(error || submitError) && (
                 <div className="error-message">
                   <AlertCircle size={20} />
-                  <span>{submitError || error}</span>
+                  <span>{submitError || error}
+                    {showForgotLink && (
+                      <> <Link to="/forgot-password" className="forgot-password-link" onClick={onClose}>{t('auth.forgotPassword')}</Link></>
+                    )}
+                  </span>
                 </div>
               )}
 
@@ -2023,7 +2004,11 @@ const renderWorkingAreasSection = () => {
               {(error || submitError) && (
                 <div className="error-message">
                   <AlertCircle size={20} />
-                  <span>{submitError || error}</span>
+                  <span>{submitError || error}
+                    {showForgotLink && (
+                      <> <Link to="/forgot-password" className="forgot-password-link" onClick={onClose}>{t('auth.forgotPassword')}</Link></>
+                    )}
+                  </span>
                 </div>
               )}
 
@@ -2060,7 +2045,11 @@ const renderWorkingAreasSection = () => {
               {(error || submitError) && (
                 <div className="error-message">
                   <AlertCircle size={20} />
-                  <span>{submitError || error}</span>
+                  <span>{submitError || error}
+                    {showForgotLink && (
+                      <> <Link to="/forgot-password" className="forgot-password-link" onClick={onClose}>{t('auth.forgotPassword')}</Link></>
+                    )}
+                  </span>
                 </div>
               )}
 
@@ -2262,7 +2251,11 @@ const renderWorkingAreasSection = () => {
               {(error || submitError) && (
                 <div className="error-message">
                   <AlertCircle size={20} />
-                  <span>{submitError || error}</span>
+                  <span>{submitError || error}
+                    {showForgotLink && (
+                      <> <Link to="/forgot-password" className="forgot-password-link" onClick={onClose}>{t('auth.forgotPassword')}</Link></>
+                    )}
+                  </span>
                 </div>
               )}
 

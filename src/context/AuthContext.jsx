@@ -159,12 +159,12 @@ setUser({
         const userDataWithToken = { ...data.data.user, token: data.data.token };
         localStorage.setItem('homesherut_token', data.data.token);
       setUser({ ...userDataWithToken, services: userDataWithToken.services || [userDataWithToken.service_type] });
-        return { success: true };
+        return { success: true, email: data.data.user?.email };
       } else {
         // Gestion des erreurs (409, 500, etc.)
         const errorMessage = data.message || 'שגיאה ברישום';
         setError(errorMessage);
-        return { success: false, message: errorMessage, errors: data.errors };
+        return { success: false, message: errorMessage, errors: data.errors, code: data.error, emailHint: data.emailHint };
       }
     } catch (error) {
       console.error('שגיאה ברישום:', error);
