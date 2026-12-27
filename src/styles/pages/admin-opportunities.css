@@ -1,0 +1,36 @@
+/* Bloc « Opportunités » (onglet trafic). Les éléments avec du texte ont une classe text- (widget d'accessibilité). */
+.ao-red    { background: #fdecec; color: #8a1f1f; }
+.ao-orange { background: #fdf1e3; color: #8a4b0f; }
+.ao-green  { background: #e6f5e9; color: #0b5d1e; }
+.ao-blue   { background: #e8f1fc; color: #14497f; }
+
+.ao-missing { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; margin-bottom: 28px; }
+.ao-tile { display: flex; flex-direction: column; gap: 14px; padding: 18px; border: 1px solid #f3cccc; border-radius: 14px; background: #fffafa; }
+.ao-tile-name { font-weight: 700; }
+
+.ao-help { display: flex; flex-direction: column; gap: 4px; padding: 14px 18px; margin-bottom: 16px; border-radius: 12px; background: #e8f1fc; }
+
+.ao-list { display: flex; flex-direction: column; gap: 12px; }
+.ao-card {
+  display: grid; grid-template-columns: 84px minmax(170px, 1fr) auto 320px; gap: 20px; align-items: center;
+  padding: 16px 18px; border: 1px solid var(--ring); border-radius: 14px; background: #fff;
+}
+.ao-rank { display: flex; flex-direction: column; align-items: center; padding: 10px 6px; border-radius: 12px; }
+.ao-rank span { color: inherit !important; }
+.ao-main { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.ao-title { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.ao-lang { padding: 2px 10px; border-radius: 999px; background: #ebebe6; }
+.ao-path { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: start; unicode-bidi: plaintext; }
+.ao-stats { display: flex; gap: 22px; }
+.ao-stat { display: flex; flex-direction: column; align-items: center; min-width: 52px; }
+.ao-stat-value { font-variant-numeric: tabular-nums; }
+.ao-actions { display: flex; flex-direction: column; align-items: stretch; gap: 8px; }
+.ao-actions .as-btn { justify-content: center; }
+.ao-pill { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 12px; border-radius: 10px; text-align: center; }
+.ao-pill svg { flex: none; }
+
+@media (max-width: 1080px) {
+  .ao-card { grid-template-columns: 84px 1fr; }
+  .ao-card .ao-stats, .ao-actions { grid-column: 1 / -1; }
+}
+@media (max-width: 480px) { .ao-card { padding: 14px; gap: 14px; } .ao-stats { justify-content: space-between; gap: 10px; } }

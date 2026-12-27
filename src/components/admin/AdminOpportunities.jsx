@@ -1,7 +1,10 @@
+import { useState } from 'react';
+import { Copy, Check, UserPlus, Share2, PenLine, ThumbsUp } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { getServiceKeyFromSlug, getLangFromPath } from '../../utils/langUtils';
 import { useAdminT } from './adminTexts';
-import { Section, DataTable, Label } from './AdminUi';
+import { Section, Label } from './AdminUi';
+import '../../styles/pages/admin-opportunities.css';
 
 // Bloc « Opportunités » de l'onglet trafic : pages de métiers proches du haut de Google
 // et métiers vus sur Google sans aucun prestataire vérifié.
@@ -13,13 +16,14 @@ const parse = (row) => {
   const lang = getLangFromPath(path);
   const slug = path.split('/services/')[1]?.split('/')[0];
   const key = getServiceKeyFromSlug(slug, lang);
-  return key ? { ...row, path, type: key.replace(/-/g, '_') } : null;
+  return key ? { ...row, path, lang, type: key.replace(/-/g, '_') } : null;
 };
 
 const AdminOpportunities = ({ pages, counts }) => {
   const { t, nf } = useAdminT();
   const { t: siteT } = useLanguage();
   const list = pages.map(parse).filter(Boolean);
+  const [copied, setCopied] = useState('');
   const name = (type) => siteT(`services.${type}`, type.replace(/_/g, ' '));
 
   const near = list
@@ -37,33 +41,83 @@ const AdminOpportunities = ({ pages, counts }) => {
     .filter((s) => s.impressions >= MIN_IMPRESSIONS)
     .sort((a, b) => b.impressions - a.impressions);
 
-  const todo = (p) => {
-    if (!counts[p.type]) return t('opp.todo.recruit');
-    if (p.position > 10) return t('opp.todo.share');
-    return p.clicks / p.impressions < 0.03 ? t('opp.todo.title') : t('opp.todo.keep');
+  const action = (p) => {
+    if (!counts[p.type]) return { key: 'recruit', tone: 'red', Icon: UserPlus };
+    if (p.position > 10) return { key: 'share', tone: 'blue', Icon: Share2 };
+    return p.clicks / p.impressions < 0.03 ? { key: 'title', tone: 'orange', Icon: PenLine } : { key: 'keep', tone: 'green', Icon: ThumbsUp };
   };
 
-  const num = (key) => ({ label: t(key), num: true });
+  const copy = (p) => {
+    navigator.clipboard?.writeText(p.key).then(() => setCopied(p.key)).catch(() => {});
+  };
+
+  const stat = (label, value) => (
+    <div className="ao-stat">
+      <span className="ao-stat-value text-ui-card-title">{value}</span>
+      <span className="ao-stat-label text-ui-muted">{label}</span>
+    </div>
+  );
 
   return (
     <Section title={t('opp.title')} tip={t('opp.tip')}>
-      <div className="ai-sub-title"><Label text={t('opp.near')} tip={t('opp.near.tip')} className="text-ui-small" /></div>
-      {near.length ? (
-        <DataTable
-          head={[{ label: t('traffic.col.page') }, num('traffic.col.impr'), num('traffic.col.clicks'), num('traffic.col.pos'), num('opp.col.providers'), { label: t('opp.col.todo') }]}
-          rows={near.map((p) => [
-            <span key="p" className="ai-cell-text" dir="ltr" title={p.path}>{p.path}</span>,
-            nf(p.impressions), nf(p.clicks), p.position, nf(counts[p.type] || 0), todo(p),
-          ])}
-        />
-      ) : <p className="text-ui-small">{t('opp.empty')}</p>}
+      {without.length > 0 && (
+        <>
+          <div className="ai-sub-title"><Label text={t('opp.none')} tip={t('opp.none.tip')} className="text-ui-small" /></div>
+          <div className="ao-missing">
+            {without.map((s) => (
+              <div key={s.type} className="ao-tile">
+                <span className="ao-tile-name text-ui-body">{name(s.type)}</span>
+                <div className="ao-stats">
+                  {stat(t('traffic.col.impr'), nf(s.impressions))}
+                  {stat(t('traffic.col.clicks'), nf(s.clicks))}
+                </div>
+                <span className="ao-pill ao-red text-ui-btn"><UserPlus size={14} />{t('opp.todo.recruit')}</span>
+              </div>
+            ))}
+          </div>
+        </>
+      )}
 
-      <div className="ai-sub-title"><Label text={t('opp.none')} tip={t('opp.none.tip')} className="text-ui-small" /></div>
-      {without.length ? (
-        <DataTable
-          head={[{ label: t('opp.col.service') }, num('traffic.col.impr'), num('traffic.col.clicks'), { label: t('opp.col.todo') }]}
-          rows={without.map((s) => [name(s.type), nf(s.impressions), nf(s.clicks), t('opp.todo.recruit')])}
-        />
+      <div className="ai-sub-title"><Label text={t('opp.near')} tip={t('opp.near.tip')} className="text-ui-small" /></div>
+      <div className="ao-help">
+        <span className="text-ui-btn">{t('opp.help.title')}</span>
+        <span className="text-ui-small">{t('opp.help.text')}</span>
+      </div>
+
+      {near.length ? (
+        <div className="ao-list">
+          {near.map((p) => {
+            const { key, tone, Icon } = action(p);
+            const first = p.position <= 10;
+            return (
+              <article key={p.key} className="ao-card">
+                <div className={`ao-rank ${first ? 'ao-green' : 'ao-orange'}`} title={t('opp.position')}>
+                  <span className="text-ui-card-title">{p.position}</span>
+                  <span className="text-ui-muted">{t(first ? 'opp.page1' : 'opp.page2')}</span>
+                </div>
+                <div className="ao-main">
+                  <div className="ao-title">
+                    <span className="text-ui-card-title">{name(p.type)}</span>
+                    <span className="ao-lang text-ui-muted">{t(`opp.lang.${p.lang}`)}</span>
+                  </div>
+                  <span className="ao-path text-ui-muted" dir="ltr" title={p.path}>{p.path}</span>
+                </div>
+                <div className="ao-stats">
+                  {stat(t('traffic.col.impr'), nf(p.impressions))}
+                  {stat(t('traffic.col.clicks'), nf(p.clicks))}
+                  {stat(t('opp.col.providers'), nf(counts[p.type] || 0))}
+                </div>
+                <div className="ao-actions">
+                  <span className={`ao-pill ao-${tone} text-ui-btn`}><Icon size={14} />{t(`opp.todo.${key}`)}</span>
+                  <button type="button" className="as-btn text-ui-btn" onClick={() => copy(p)}>
+                    {copied === p.key ? <Check size={14} /> : <Copy size={14} />}
+                    {t(copied === p.key ? 'opp.copied' : 'opp.copy')}
+                  </button>
+                </div>
+              </article>
+            );
+          })}
+        </div>
       ) : <p className="text-ui-small">{t('opp.empty')}</p>}
     </Section>
   );
