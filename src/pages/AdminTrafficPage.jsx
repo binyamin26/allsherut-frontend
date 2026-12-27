@@ -3,6 +3,7 @@ import { RefreshCw, Users, MousePointerClick, Eye, Clock, UserPlus, Activity, Se
 import { useNavigate } from 'react-router-dom';
 import apiService from '../services/api';
 import AdminTabs from '../components/admin/AdminTabs';
+import AdminOpportunities from '../components/admin/AdminOpportunities';
 import { useAdminT } from '../components/admin/adminTexts';
 import { StatCard, Section, ErrorBox, AreaChart, BarList, DataTable, Label } from '../components/admin/AdminUi';
 import '../styles/pages/admin-stats.css';
@@ -112,6 +113,8 @@ const AdminTrafficPage = () => {
                 </div>
               </>
             )}
+
+            {g?.ok && data.providers?.ok && <AdminOpportunities pages={g.servicePages || []} counts={data.providers.counts} />}
 
             <Section
               title={`${t('traffic.google')}${g?.ok ? ` · ${t('traffic.range', { a: fmtDay(g.range.startDate), b: fmtDay(g.range.endDate) })}` : ''}`}
