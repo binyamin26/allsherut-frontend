@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { ArrowUpRight, ArrowDownRight, Minus, Download, RefreshCw, Phone, MessageCircle } from 'lucide-react';
 import AdminTabs from '../components/admin/AdminTabs';
+import { Label } from '../components/admin/AdminUi';
 import apiService from '../services/api';
 import { formatWhatsAppNumber } from '../utils/phoneUtils';
 import { useLanguage } from '../context/LanguageContext';
@@ -65,10 +66,13 @@ const Delta = ({ cur, prev, days }) => {
   );
 };
 
-const Kpi = ({ label, value, children, hero, onClick }) => (
+const Kpi = ({ label, tip, value, children, hero, onClick }) => (
   <div className={`as-card as-kpi${hero ? ' as-kpi-hero' : ''}${onClick ? ' as-kpi-click' : ''}`}
     {...(onClick ? { role: 'button', tabIndex: 0, onClick, onKeyDown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onClick(); } } } : {})}>
-    <div className="text-ui-label">{label}</div>
+    {/* La bulle ne doit pas ouvrir la fenêtre de détail de la carte */}
+    <div onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()} style={{ alignSelf: 'flex-start' }}>
+      <Label text={label} tip={tip} />
+    </div>
     <div className={hero ? 'text-ui-hero' : 'text-ui-kpi'}>{value}</div>
     {children}
   </div>
@@ -318,7 +322,7 @@ const LeadsTable = ({ recent }) => {
     <div className="as-card" style={{ marginTop: 14 }}>
       <div className="as-card-head">
         <div>
-          <div className="text-ui-card-title">{t('adminStats.leads.title')}</div>
+          <div><Label text={t('adminStats.leads.title')} tip={t('adminStats.tip.recent')} className="text-ui-card-title" /></div>
           <div className="text-ui-small">{t(rows.length > 1 ? 'adminStats.leads.countMany' : 'adminStats.leads.countOne', { n: nf(rows.length, lang) })}</div>
         </div>
         <div className="as-filters">
@@ -434,14 +438,14 @@ const AdminStatsPage = () => {
         {data && !error && (
           <div style={{ opacity: loading ? 0.6 : 1, transition: 'opacity .15s' }}>
             <div className="as-grid as-kpis">
-              <Kpi hero onClick={() => setDetail('leads')} label={t('adminStats.kpi.leads', { days })} value={nf(periodLeads, lang)}>
+              <Kpi hero onClick={() => setDetail('leads')} tip={t('adminStats.tip.leads')} label={t('adminStats.kpi.leads', { days })} value={nf(periodLeads, lang)}>
                 <Delta cur={periodLeads} prev={data.previous.leads} days={days} />
               </Kpi>
-              <Kpi onClick={() => setDetail('unique')} label={t('adminStats.kpi.unique')} value={nf(data.uniqueClients, lang)}>
+              <Kpi onClick={() => setDetail('unique')} tip={t('adminStats.tip.unique')} label={t('adminStats.kpi.unique')} value={nf(data.uniqueClients, lang)}>
                 <span className="text-ui-small">{t('adminStats.kpi.uniqueSub')}</span>
               </Kpi>
               {data.closings && (
-                <Kpi onClick={() => setDetail('closings')} label={t('adminStats.kpi.closings')} value={nf(data.closings.closed, lang)}>
+                <Kpi onClick={() => setDetail('closings')} tip={t('adminStats.tip.closings')} label={t('adminStats.kpi.closings')} value={nf(data.closings.closed, lang)}>
                   <Delta cur={data.closings.closed} prev={data.previous.closed || 0} days={days} />
                   <span className="text-ui-small">
                     {data.closings.reported > 0
@@ -450,7 +454,7 @@ const AdminStatsPage = () => {
                   </span>
                 </Kpi>
               )}
-              <Kpi onClick={() => setDetail('providers')} label={t('adminStats.kpi.newProviders')} value={nf(newProv, lang)}>
+              <Kpi onClick={() => setDetail('providers')} tip={t('adminStats.tip.newProviders')} label={t('adminStats.kpi.newProviders')} value={nf(newProv, lang)}>
                 <Delta cur={newProv} prev={data.previous.providers} days={days} />
               </Kpi>
             </div>
@@ -459,7 +463,7 @@ const AdminStatsPage = () => {
               <div className="as-card">
                 <div className="as-card-head">
                   <div>
-                    <div className="text-ui-card-title">{t('adminStats.daily.title')}</div>
+                    <div><Label text={t('adminStats.daily.title')} tip={t('adminStats.tip.daily')} className="text-ui-card-title" /></div>
                     <div className="text-ui-small">{t('adminStats.daily.sub')}</div>
                   </div>
                   <div style={{ display: 'flex', gap: 14, alignItems: 'center', flexWrap: 'wrap' }}>
@@ -475,7 +479,7 @@ const AdminStatsPage = () => {
               </div>
 
               <div className="as-card">
-                <div className="text-ui-card-title">{t('adminStats.split.title')}</div>
+                <div><Label text={t('adminStats.split.title')} tip={t('adminStats.tip.split')} className="text-ui-card-title" /></div>
                 <div className="text-ui-small" style={{ marginBottom: 14 }}>{t('adminStats.split.over', { days })}</div>
                 <div className="as-segbar" aria-hidden="true">
                   <span style={{ width: `${pct(periodCalls, periodLeads)}%`, background: 'var(--s1)' }} />
@@ -495,13 +499,13 @@ const AdminStatsPage = () => {
 
             <div className="as-grid as-two-eq">
               <div className="as-card">
-                <div className="text-ui-card-title">{t('adminStats.cat.title')}</div>
+                <div><Label text={t('adminStats.cat.title')} tip={t('adminStats.tip.cat')} className="text-ui-card-title" /></div>
                 <div className="text-ui-small" style={{ marginBottom: 14 }}>{t('adminStats.cat.sub', { days })}</div>
                 <HBars empty={t('adminStats.noLeads')}
                   rows={data.byService.map((r) => ({ key: r.service, name: serviceLabel(r.service, t), value: r.clicks }))} />
               </div>
               <div className="as-card">
-                <div className="text-ui-card-title">{t('adminStats.top.title')}</div>
+                <div><Label text={t('adminStats.top.title')} tip={t('adminStats.tip.top')} className="text-ui-card-title" /></div>
                 <div className="text-ui-small" style={{ marginBottom: 6 }}>{t('adminStats.cat.sub', { days })}</div>
                 {data.topProviders.length === 0 && <div className="text-ui-muted">{t('adminStats.noLeads')}</div>}
                 {data.topProviders.map((r, i) => (
@@ -521,7 +525,7 @@ const AdminStatsPage = () => {
               <div className="as-card">
                 <div className="as-card-head">
                   <div>
-                    <div className="text-ui-card-title">{t('adminStats.signups.title')}</div>
+                    <div><Label text={t('adminStats.signups.title')} tip={t('adminStats.tip.signups')} className="text-ui-card-title" /></div>
                     <div className="text-ui-small">{t('adminStats.signups.sub', { days })}</div>
                   </div>
                   <Legend items={[SERIES_PROV, SERIES_CLI]} />
@@ -529,7 +533,7 @@ const AdminStatsPage = () => {
                 <StackedColumns data={data.signups} series={[SERIES_PROV, SERIES_CLI]} label={t('adminStats.signups.aria', { days })} />
               </div>
               <div className="as-card">
-                <div className="text-ui-card-title">{t('adminStats.providers.title')}</div>
+                <div><Label text={t('adminStats.providers.title')} tip={t('adminStats.tip.providers')} className="text-ui-card-title" /></div>
                 <div className="text-ui-small">{t('adminStats.providers.sub', { providers: nf(data.users.providers, lang), users: nf(data.users.total, lang) })}</div>
                 <div className="as-stat-list">
                   {data.providerStatus.map((s) => (
