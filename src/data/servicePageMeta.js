@@ -304,7 +304,7 @@ export const SERVICE_PAGE_META = {
   tutoring: {
     title: 'שיעורים פרטיים בישראל',
     description: 'מצאו מורה פרטי בישראל - חיזוק בכל המקצועות, הכנה לבגרות ולמבחנים.',
-    heroImage: '/images/tutoring-emblem-gold-zoom.jpg',
+    heroImage: '/images/tutoring-emblem-gold-v3.jpg',
     heroAlt: 'שיעורים פרטיים',
   },
   waterproofing: {
