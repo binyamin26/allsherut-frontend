@@ -15,7 +15,6 @@ export default function FloatingWhatsApp() {
       target="_blank"
       rel="noopener noreferrer"
       aria-label="WhatsApp"
-      className="floating-whatsapp"
       style={{
         position: 'fixed',
         bottom: '24px',

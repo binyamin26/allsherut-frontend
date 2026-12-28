@@ -9,8 +9,6 @@ import useRegisterModalUrl from '../../hooks/useRegisterModalUrl'
 import { SUPPORTED_LANGS, getLangFromPath, buildServicePath, buildPath, getServiceKeyFromSlug } from '../../utils/langUtils'
 import { HIDDEN_SERVICE_IDS, RECRUITMENT_EXCLUDED_SERVICE_IDS, VISIBLE_CATEGORY_DEFINITIONS } from '../../data/categories'
 
-const QUICK_SERVICE_KEYS = ['cleaning', 'babysitting', 'electrician', 'plumbing', 'moving', 'tutoring']
-
 const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const [showAuthModal, setShowAuthModal] = useState(false)
@@ -22,12 +20,6 @@ const Header = () => {
   const navigate = useNavigate()
   const { pathname } = useLocation()
   const [showLangDropdown, setShowLangDropdown] = useState(false)
-
-  // Menu ouvert : masque les boutons flottants qui recouvraient le bas du tiroir
-  React.useEffect(() => {
-    document.body.classList.toggle('mobile-drawer-open', isMenuOpen)
-    return () => document.body.classList.remove('mobile-drawer-open')
-  }, [isMenuOpen])
 
   // Fermer le dropdown au clic extérieur
   React.useEffect(() => {
@@ -391,10 +383,7 @@ const Header = () => {
             <div className="logo-icon">
               <img src="/images/logo-homesherut2.jpg" alt="AllSherut" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
             </div>
-            <div className="mobile-drawer-brand">
-              <span className="logo-main">AllSherut</span>
-              <span className="text-drawer-tagline">{t('common.tagline')}</span>
-            </div>
+            <span className="logo-main">AllSherut</span>
           </div>
           <button className="mobile-drawer-close" onClick={() => setIsMenuOpen(false)}>
             <X className="w-5 h-5" />
@@ -454,21 +443,6 @@ const Header = () => {
               <Phone className="w-5 h-5" />
               <span>{t('nav.contact')}</span>
             </Link>
-
-            {/* Raccourcis vers les services les plus courants */}
-            <div className="mobile-drawer-quick">
-              {QUICK_SERVICE_KEYS.map(key => services.find(s => s.serviceKey === key)).filter(Boolean).map(service => (
-                <Link
-                  key={service.serviceKey}
-                  to={buildServicePath(service.serviceKey, currentLanguage)}
-                  className="mobile-drawer-quick-item"
-                  onClick={() => setIsMenuOpen(false)}
-                >
-                  <span className="text-drawer-quick-icon">{service.icon}</span>
-                  <span className="text-drawer-quick-label">{t(service.nameKey)}</span>
-                </Link>
-              ))}
-            </div>
 
           </div>
         </div>
