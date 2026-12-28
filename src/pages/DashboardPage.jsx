@@ -107,7 +107,7 @@ const serviceImages = {
   cleaning: '/images/logo nikayon.jpg',
   gardening: '/images/logo jardinage.jpg',
   petcare: '/images/logo chien.jpg',
-  tutoring: '/images/logo cours particulier.png',
+  tutoring: '/images/tutoring-logo-gold.jpg',
   sports_activities: '/images/logo sport.jpg',
   eldercare: '/images/logo kashishims.jpg',
   laundry: '/images/logo kvissa.png',
