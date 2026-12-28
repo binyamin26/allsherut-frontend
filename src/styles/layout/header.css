@@ -1308,3 +1308,75 @@ body {
   transform: scale(1.75);
   mix-blend-mode: multiply;
 }
+
+/* ——— Tiroir mobile : habillage ——— */
+body.mobile-drawer-open .floating-whatsapp { display: none !important; }
+
+.mobile-menu { background: #f4f7fb !important; }
+
+.mobile-drawer-header {
+  padding: 22px 20px 24px;
+  border-radius: 0 0 26px 26px;
+  background:
+    radial-gradient(circle at 15% 0%, rgba(255, 255, 255, 0.22), transparent 45%),
+    linear-gradient(135deg, #0F2A44 0%, #1A5490 55%, #2F80ED 100%);
+  box-shadow: 0 10px 24px rgba(15, 42, 68, 0.22);
+}
+
+.mobile-drawer-logo { gap: 12px; }
+
+.mobile-drawer-logo .logo-icon {
+  width: 68px !important;
+  height: 68px !important;
+  border: 2px solid rgba(255, 255, 255, 0.7);
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+/* le JPG a beaucoup de blanc autour des lettres : on zoome au centre */
+.mobile-drawer-logo .logo-icon img { transform: scale(1.6); }
+
+.mobile-drawer-brand { display: flex; flex-direction: column; gap: 2px; }
+
+.text-drawer-tagline { font-size: 12px; font-weight: 500; color: rgba(255, 255, 255, 0.82); }
+
+.mobile-drawer-nav { padding: 16px 14px; display: flex; flex-direction: column; gap: 10px; }
+
+.mobile-drawer-search { margin-bottom: 4px; }
+
+.mobile-drawer-link {
+  background: #fff;
+  border: 1px solid #e6edf6;
+  border-radius: 16px;
+  padding: 10px 12px;
+  box-shadow: 0 3px 12px rgba(15, 42, 68, 0.06);
+}
+
+.mobile-drawer-link:active { transform: scale(0.98); }
+
+.mobile-drawer-link svg:not(.mobile-drawer-chevron) {
+  width: 40px !important;
+  height: 40px !important;
+  padding: 10px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #e8f1fd, #d6e6fb);
+  color: #1A5490;
+}
+
+.mobile-drawer-auth {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  background: #fff;
+  border-top: none;
+  border-radius: 24px 24px 0 0;
+  box-shadow: 0 -8px 24px rgba(15, 42, 68, 0.08);
+}
+
+.mobile-drawer-auth > .text-drawer-greeting { grid-column: 1 / -1; margin: 0; }
+
+.mobile-drawer-auth .mobile-drawer-cta { margin: 0 !important; }
+
+.mobile-drawer-langs { background: #fff; padding-top: 8px; border-top: none; }
+
+.mobile-drawer-lang-btn { flex: 1; padding: 8px 4px; border-radius: 14px; }

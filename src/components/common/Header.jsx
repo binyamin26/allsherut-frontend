@@ -21,6 +21,12 @@ const Header = () => {
   const { pathname } = useLocation()
   const [showLangDropdown, setShowLangDropdown] = useState(false)
 
+  // Menu ouvert : masque les boutons flottants qui recouvraient le bas du tiroir
+  React.useEffect(() => {
+    document.body.classList.toggle('mobile-drawer-open', isMenuOpen)
+    return () => document.body.classList.remove('mobile-drawer-open')
+  }, [isMenuOpen])
+
   // Fermer le dropdown au clic extérieur
   React.useEffect(() => {
     const handleClickOutside = (event) => {
@@ -383,7 +389,10 @@ const Header = () => {
             <div className="logo-icon">
               <img src="/images/logo-homesherut2.jpg" alt="AllSherut" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
             </div>
-            <span className="logo-main">AllSherut</span>
+            <div className="mobile-drawer-brand">
+              <span className="logo-main">AllSherut</span>
+              <span className="text-drawer-tagline">{t('common.tagline')}</span>
+            </div>
           </div>
           <button className="mobile-drawer-close" onClick={() => setIsMenuOpen(false)}>
             <X className="w-5 h-5" />
