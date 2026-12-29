@@ -183,7 +183,7 @@ export const SERVICE_PAGE_META = {
   },
   event_food_stands: {
     title: 'דוכני מזון לאירועים בישראל',
-    description: 'מצאו דוכני מזון מאוישים לאירועים בישראל - פופקורן, ברבה פאפא, המבורגרים ועוד.',
+    description: 'מצאו דוכני מזון מאוישים לאירועים בישראל - פופקורן, ברבה פאפא, הוט דוג ועוד.',
     heroImage: '/images/logo stands.jpg',
     heroAlt: 'דוכני מזון לאירועים',
   },
