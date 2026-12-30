@@ -18,6 +18,9 @@ const OUTCOME_META = {
   no_contact: { Icon: PhoneOff,     tone: 'no-contact', label: 'optNoContact', hint: 'optNoContactHint', status: 'statusNoContact' }
 };
 
+// Exemple grisé dans la case de commentaire, selon la réponse choisie
+const NOTE_PLACEHOLDERS = { closed: 'notePlaceholderClosed', not_closed: 'notePlaceholder', no_contact: 'notePlaceholderNoContact' };
+
 const LOCALES = { he: 'he-IL', en: 'en-GB', fr: 'fr-FR', ru: 'ru-RU' };
 const EMPTY_REPORT = { total: 0, reported: 0, pending: 0, overdue: 0, closed: 0, notClosed: 0, noContact: 0, reportRate: 100, overdueHours: 48 };
 
@@ -186,10 +189,10 @@ const LeadReportTab = ({ apiCall, onReportChange }) => {
         {awaiting && !isEditing && (
           <div className="lr-ask">
             <p className="lr-text-question">{t('leadReport.question')}</p>
-            {/* « Conclu » ouvre le champ du montant ; les autres réponses sont enregistrées en un clic */}
-            {renderOptions(click, null, (o) => (o === 'closed'
-              ? setEditing({ id: click.id, outcome: o, note: '', amount: '' })
-              : saveOutcome(click, o)), saving)}
+            {/* « Conclu » ouvre le montant, « pas conclu » la raison ; « pas parlé » s'enregistre en un clic */}
+            {renderOptions(click, null, (o) => (o === 'no_contact'
+              ? saveOutcome(click, o)
+              : setEditing({ id: click.id, outcome: o, note: '', amount: '' })), saving)}
             <p className="lr-text-can-change">{t('leadReport.canChange')}</p>
             {saving && <p className="lr-text-saving"><Loader2 size={14} className="lr-spin" /></p>}
             {errorId === click.id && <p className="lr-text-error">{t('leadReport.saveError')}</p>}
@@ -245,7 +248,7 @@ const LeadReportTab = ({ apiCall, onReportChange }) => {
               rows={2}
               maxLength={500}
               value={editing.note}
-              placeholder={t('leadReport.notePlaceholder')}
+              placeholder={t(`leadReport.${NOTE_PLACEHOLDERS[editing.outcome]}`)}
               onChange={(e) => setEditing({ ...editing, note: e.target.value })}
             />
             <div className="lr-edit-actions">
