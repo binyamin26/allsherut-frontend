@@ -38,6 +38,7 @@ const LeadReportTab = ({ apiCall, onReportChange }) => {
   const [savedId, setSavedId] = useState(null);
   const [errorId, setErrorId] = useState(null);
   const [editing, setEditing] = useState(null); // { id, outcome, note, amount }
+  const [amountMissing, setAmountMissing] = useState(false); // « conclu » sans prix
   const timers = useRef([]);
 
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
@@ -71,6 +72,12 @@ const LeadReportTab = ({ apiCall, onReportChange }) => {
   const changePeriod = (p) => { setPeriod(p); setPage(1); setEditing(null); };
 
   const saveOutcome = async (click, outcome, note = '', amount = '') => {
+    // Le prix est obligatoire pour une affaire conclue
+    if (outcome === 'closed' && !(Number(amount) > 0)) {
+      setAmountMissing(true);
+      return;
+    }
+    setAmountMissing(false);
     setSavingId(click.id);
     setErrorId(null);
     try {
@@ -227,9 +234,10 @@ const LeadReportTab = ({ apiCall, onReportChange }) => {
                     autoFocus
                     value={editing.amount}
                     placeholder="0"
-                    onChange={(e) => setEditing({ ...editing, amount: e.target.value.replace(/[^\d.]/g, '').slice(0, 9) })}
+                    onChange={(e) => { setAmountMissing(false); setEditing({ ...editing, amount: e.target.value.replace(/[^\d.]/g, '').slice(0, 9) }); }}
                   />
                 </span>
+                {amountMissing && <span className="lr-text-error" role="alert">{t('leadReport.amountMissing')}</span>}
               </label>
             )}
             <textarea
