@@ -3367,7 +3367,7 @@ const showPricingPopup = userData?.role === 'provider'
                       {/* En-tête carte mobile (numéro + monter/descendre + supprimer) */}
                       <div className="pricing-row-mobile-header">
                         <span className="pricing-row-badge">
-                          {idx + 1}
+                          {pricingItems.slice(0, idx + 1).filter(i => !i.is_title).length}
                         </span>
                         <div className="pricing-row-controls">
                           <div className="pricing-move-group">
