@@ -45,7 +45,7 @@
   "provider.avg.bucketMid": "בינוני (5-6)",
   "provider.avg.bucketLow": "לא מרוצים (1-4)",
   "dashboard.gallery.title": "גלריית תמונות",
-  "dashboard.gallery.description": "העלה עד 15 תמונות שמציגות את עבודתך ללקוחות",
+  "dashboard.gallery.description": "העלה עד {count} תמונות שמציגות את עבודתך ללקוחות",
   "dashboard.gallery.addPhoto": "הוסף תמונה",
   "dashboard.gallery.changePhoto": "שנה תמונה",
   "dashboard.gallery.removePhoto": "הסר תמונה",

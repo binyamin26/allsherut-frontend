@@ -50,7 +50,7 @@
   "provider.avg.bucketMid": "Moyens (5-6)",
   "provider.avg.bucketLow": "Insatisfaits (1-4)",
   "dashboard.gallery.title": "Galerie photos",
-  "dashboard.gallery.description": "Ajoutez jusqu'à 15 photos pour montrer votre travail aux clients",
+  "dashboard.gallery.description": "Ajoutez jusqu'à {count} photos pour montrer votre travail aux clients",
   "dashboard.gallery.addPhoto": "Ajouter une photo",
   "dashboard.gallery.changePhoto": "Changer la photo",
   "dashboard.gallery.removePhoto": "Supprimer la photo",

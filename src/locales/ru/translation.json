@@ -50,7 +50,7 @@
   "provider.avg.bucketMid": "Средне (5-6)",
   "provider.avg.bucketLow": "Недовольны (1-4)",
   "dashboard.gallery.title": "Фотогалерея",
-  "dashboard.gallery.description": "Загрузите до 15 фотографий для показа вашей работы",
+  "dashboard.gallery.description": "Загрузите до {count} фотографий для показа вашей работы",
   "dashboard.gallery.addPhoto": "Добавить фото",
   "dashboard.gallery.changePhoto": "Изменить фото",
   "dashboard.gallery.removePhoto": "Удалить фото",

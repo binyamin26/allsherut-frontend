@@ -2678,7 +2678,7 @@ const showPricingPopup = userData?.role === 'provider'
   </span>
 </h3>
   <p style={{ color: '#6b7280', fontSize: '0.9rem', marginBottom: '1rem' }}>
-   {t('dashboard.gallery.description')}
+   {t('dashboard.gallery.description', { count: galleryLimit })}
   </p>
 
   <p style={{ color: '#6b7280', fontSize: '0.85rem', marginBottom: '1rem' }}>{t('dashboard.gallery.sectionHint')}</p>

@@ -50,7 +50,7 @@
   "provider.avg.bucketMid": "Average (5-6)",
   "provider.avg.bucketLow": "Dissatisfied (1-4)",
   "dashboard.gallery.title": "Photo Gallery",
-  "dashboard.gallery.description": "Upload up to 15 photos to showcase your work to clients",
+  "dashboard.gallery.description": "Upload up to {count} photos to showcase your work to clients",
   "dashboard.gallery.addPhoto": "Add photo",
   "dashboard.gallery.changePhoto": "Change photo",
   "dashboard.gallery.removePhoto": "Remove photo",
