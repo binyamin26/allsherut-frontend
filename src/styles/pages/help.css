@@ -21,3 +21,8 @@
 @media (max-width: 600px) {
   .help-card { flex-basis: 100%; max-width: 340px; }
 }
+
+.help-languages { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--space-2); margin-top: var(--space-6); }
+.help-languages span { font-size: var(--text-sm); font-weight: 700; color: var(--neutral-500); margin-inline-end: var(--space-1); }
+.help-languages button { border: 1px solid var(--neutral-200); background: #fff; color: var(--primary-900); cursor: pointer; font-family: inherit; font-weight: 700; font-size: var(--text-sm); padding: 0.5rem 1.1rem; border-radius: var(--radius-full); box-shadow: var(--shadow-sm); }
+.help-languages button.active { color: #fff; border-color: transparent; background: linear-gradient(135deg, var(--primary-600), var(--primary-500)); }

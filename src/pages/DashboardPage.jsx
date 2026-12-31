@@ -395,11 +395,12 @@ const userData = useMemo(() => {
   const [locationMode, setLocationMode] = useState('');
 
   const ezorim = ['מרכז', 'שרון', 'שפלה', 'ירושלים', 'צפון', 'חיפה', 'דרום', 'יהודה ושומרון'];
+  const ezorLabel = (ezor) => (ezorim.includes(ezor) ? t(`dashboard.areas.ezor.${ezorim.indexOf(ezor)}`) : ezor);
   const locationModes = [
-    { value: 'israel',       label: 'כל ישראל' },
-    { value: 'ezor',         label: 'לפי אזור' },
-    { value: 'city',         label: 'לפי עיר' },
-    { value: 'neighborhood', label: 'לפי שכונה' },
+    { value: 'israel',       label: t('dashboard.areas.mode.israel') },
+    { value: 'ezor',         label: t('dashboard.areas.mode.ezor') },
+    { value: 'city',         label: t('dashboard.areas.mode.city') },
+    { value: 'neighborhood', label: t('dashboard.areas.mode.neighborhood') },
   ];
 
   const handleLocationModeChange = (newMode) => {
@@ -1922,9 +1923,9 @@ const showPricingPopup = userData?.role === 'provider'
           <ServiceIconDisplay svcType={activeService || userData?.serviceType} />
         </div>
         <div className="ssc-info">
-          <span className="ssc-label">פרופיל פעיל</span>
+          <span className="ssc-label">{t('dashboard.areas.activeProfile')}</span>
           <span className="ssc-name">{getServiceName(activeService || userData?.serviceType)}</span>
-          <span className="ssc-count">אתה רשום ב-{userData.services.length} שירותים</span>
+          <span className="ssc-count">{t('dashboard.areas.serviceCount').replace('{count}', userData.services.length)}</span>
         </div>
         <div className={`ssc-chevron ${showServiceDropdown ? 'open' : ''}`}>
           <ChevronDown size={20} />
@@ -2194,7 +2195,7 @@ const showPricingPopup = userData?.role === 'provider'
               </svg>
               <div className="avatar-upload-hint">
                 <Camera size={22} />
-                <span>הוסף תמונה</span>
+                <span>{t('dashboard.areas.addPhoto')}</span>
               </div>
             </div>
             <div className="avatar-camera-badge">
@@ -2541,7 +2542,7 @@ const showPricingPopup = userData?.role === 'provider'
                         handleEditInputChange('workingAreas', newAreas);
                       }}
                     />
-                    {ezor}
+                    {ezorLabel(ezor)}
                   </label>
                 );
               })}
@@ -2565,7 +2566,7 @@ const showPricingPopup = userData?.role === 'provider'
                     handleEditInputChange('workingAreas', []);
                   }
                 }}
-                placeholder="בחר עיר"
+                placeholder={t('dashboard.areas.chooseCity')}
               />
             </div>
           )}
@@ -2582,7 +2583,7 @@ const showPricingPopup = userData?.role === 'provider'
                     setSelectedCity(e.target.value);
                     handleEditInputChange('workingAreas', (editFormData.workingAreas || []).filter(a => a.city !== e.target.value));
                   }}
-                  placeholder="בחר עיר"
+                  placeholder={t('dashboard.areas.chooseCity')}
                 />
               </div>
               {selectedCity && (
@@ -2601,7 +2602,7 @@ const showPricingPopup = userData?.role === 'provider'
                           }
                         }}
                       />
-                      כל השכונות ב{selectedCity}
+                      {t('dashboard.areas.allHoodsIn').replace('{city}', selectedCity)}
                     </label>
                   </div>
                   {!editFormData.workingAreas?.some(a => a.city === selectedCity && a.neighborhood === 'כל השכונות') && availableNeighborhoods.length > 0 && (
@@ -2632,10 +2633,10 @@ const showPricingPopup = userData?.role === 'provider'
                   <div key={index} className="area-tag">
                     <MapPin size={14} />
                     <span>
-                      {area.neighborhood === 'כל ישראל' ? 'כל ישראל' :
-                       area.neighborhood === 'כל האזור' ? `אזור ${area.city}` :
-                       area.neighborhood === 'כל העיר' ? `${area.city} - כל העיר` :
-                       area.neighborhood === 'כל השכונות' ? `${area.city} - כל השכונות` :
+                      {area.neighborhood === 'כל ישראל' ? t('dashboard.areas.mode.israel') :
+                       area.neighborhood === 'כל האזור' ? `${t('dashboard.areas.region')} ${ezorLabel(area.city)}` :
+                       area.neighborhood === 'כל העיר' ? `${area.city} - ${t('dashboard.areas.wholeCity')}` :
+                       area.neighborhood === 'כל השכונות' ? `${area.city} - ${t('dashboard.areas.allHoods')}` :
                        `${area.city} - ${area.neighborhood}`}
                     </span>
                     <button
@@ -3551,29 +3552,29 @@ const showPricingPopup = userData?.role === 'provider'
               <div className="settings-card" style={{ marginBottom: '1.5rem' }}>
                 <div className="settings-card-header">
                   <User size={24} />
-                  <h4>פרטים אישיים</h4>
+                  <h4>{t('dashboard.nameCard.title')}</h4>
                 </div>
                 <div className="settings-content">
                   {isEditingName ? (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
                       <div className="form-group">
-                        <label>שם פרטי</label>
+                        <label>{t('dashboard.nameCard.firstName')}</label>
                         <input
                           type="text"
                           value={nameFormData.firstName}
                           onChange={(e) => setNameFormData(prev => ({ ...prev, firstName: e.target.value }))}
                           className="form-input"
-                          placeholder="שם פרטי"
+                          placeholder={t('dashboard.nameCard.firstName')}
                         />
                       </div>
                       <div className="form-group">
-                        <label>שם משפחה</label>
+                        <label>{t('dashboard.nameCard.lastName')}</label>
                         <input
                           type="text"
                           value={nameFormData.lastName}
                           onChange={(e) => setNameFormData(prev => ({ ...prev, lastName: e.target.value }))}
                           className="form-input"
-                          placeholder="שם משפחה"
+                          placeholder={t('dashboard.nameCard.lastName')}
                         />
                       </div>
                       <div style={{ display: 'flex', gap: '0.75rem' }}>
@@ -3616,7 +3617,7 @@ const showPricingPopup = userData?.role === 'provider'
                         className="btn btn-secondary"
                         style={{ flexShrink: 0 }}
                       >
-                        <Edit size={16} />שנה שם
+                        <Edit size={16} />{t('dashboard.nameCard.change')}
                       </button>
                     </div>
                   )}
