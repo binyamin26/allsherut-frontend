@@ -155,6 +155,9 @@ const Footer = () => {
               <Link to="/how-it-works#providers" className="footer-link" onClick={scrollToTop}>
                 {t('footer.professionals.howItWorks')}
               </Link>
+              <Link to="/help" className="footer-link" onClick={scrollToTop}>
+                {t('help.link')}
+              </Link>
               <Link to="/contact" className="footer-link" onClick={scrollToTop}>
                 {t('footer.professionals.contact')}
               </Link>

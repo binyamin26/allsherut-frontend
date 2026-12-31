@@ -1,0 +1,23 @@
+/* Vidéos d'aide (base commune : guide-shared.css) */
+.help-note { margin: var(--space-3) 0 0; color: var(--neutral-500); text-align: center; }
+.help-grid { list-style: none; margin: 0; padding: var(--space-6) 0 var(--space-16); display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-6); }
+.help-card { flex: 0 1 262px; display: flex; flex-direction: column; background: #fff; border: 1px solid var(--neutral-200);
+  border-radius: var(--radius-2xl); padding: var(--space-3); box-shadow: var(--shadow-md);
+  transition: transform var(--transition-medium), box-shadow var(--transition-medium), border-color var(--transition-medium); }
+.help-card:hover { transform: translateY(-6px); box-shadow: var(--shadow-xl); border-color: var(--accent-200); }
+.help-screen { position: relative; aspect-ratio: 9 / 16; overflow: hidden; border-radius: var(--radius-xl); background: var(--primary-900); }
+.help-screen video { display: block; width: 100%; height: 100%; object-fit: contain; }
+.help-play { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; border: 0; padding: 0; cursor: pointer;
+  background: linear-gradient(180deg, rgba(15, 42, 68, 0.05), rgba(15, 42, 68, 0.45)); }
+.help-play span { display: inline-flex; width: 68px; height: 68px; align-items: center; justify-content: center; border-radius: 50%;
+  background: #fff; color: var(--primary-500); box-shadow: var(--shadow-xl); transition: transform var(--transition-medium); }
+.help-play:hover span { transform: scale(1.1); }
+.help-info { display: flex; gap: var(--space-3); align-items: flex-start; padding: var(--space-4) var(--space-2) var(--space-2); text-align: start; }
+.help-number { flex: none; display: inline-flex; width: 2.2rem; height: 2.2rem; align-items: center; justify-content: center; border-radius: 50%;
+  background: linear-gradient(135deg, var(--primary-500), var(--accent-400)); color: #fff; font-weight: 800; }
+.help-card-title { font-size: 1.05rem; font-weight: 800; line-height: 1.35; color: var(--primary-900); }
+.help-duration { display: flex; align-items: center; gap: 4px; margin-top: 4px; font-size: var(--text-sm); color: var(--neutral-500); }
+
+@media (max-width: 600px) {
+  .help-card { flex-basis: 100%; max-width: 340px; }
+}

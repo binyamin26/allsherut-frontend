@@ -1863,6 +1863,11 @@ const showPricingPopup = userData?.role === 'provider'
             </div>
             
             <div className="quick-actions">
+              {userData?.role === 'provider' && (
+                <Link to="/help" className="btn btn-secondary">
+                  {t('help.link')}
+                </Link>
+              )}
               {userData?.role === 'admin' && (
                 <Link to="/admin/stats" className="btn btn-primary">
                   <BarChart3 size={18} />

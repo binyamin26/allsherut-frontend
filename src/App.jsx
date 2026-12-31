@@ -44,6 +44,7 @@ const AdminTrafficPage = lazyWithRetry(() => import('./pages/AdminTrafficPage'))
 const RegisterPage = lazyWithRetry(() => import('./pages/RegisterPage'));
 const ProviderJoinPage = lazyWithRetry(() => import('./pages/ProviderJoinPage'));
 const HowItWorksPage = lazyWithRetry(() => import('./pages/HowItWorksPage'));
+const HelpPage = lazyWithRetry(() => import('./pages/HelpPage'));
 // import PricingPage from './pages/PricingPage';
 const TermsOfService = lazyWithRetry(() => import('./pages/TermsOfService'));
 const PrivacyPolicy = lazyWithRetry(() => import('./pages/PrivacyPolicy'));
@@ -307,6 +308,7 @@ function App() {
                 <Route path="/join" element={<ProviderJoinPage />} />
                 <Route path="/:lang/join" element={<ProviderJoinPage />} />
                 <Route path="/how-it-works" element={<HowItWorksPage />} />
+                <Route path="/help" element={<HelpPage />} />
                 {/* PAIEMENT DÉSACTIVÉ - RÉACTIVER QUAND SITE PAYANT
                 <Route path="/pricing" element={<PricingPage />} />
                 */}  

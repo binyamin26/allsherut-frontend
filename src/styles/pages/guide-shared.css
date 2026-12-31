@@ -1,0 +1,38 @@
+/* Base commune « Comment ça marche » et « Vidéos d'aide » — même langage visuel que /join */
+.guide-page { background: var(--neutral-50); color: var(--neutral-700); overflow-x: hidden; }
+.guide-wrap { max-width: 1160px; margin: 0 auto; padding: 0 var(--space-5); }
+
+.guide-hero { text-align: center; padding: 4rem 0 3.5rem; background:
+  radial-gradient(at 15% 20%, rgba(47, 128, 237, 0.13) 0px, transparent 50%),
+  radial-gradient(at 85% 0%, rgba(26, 84, 144, 0.15) 0px, transparent 55%),
+  radial-gradient(at 50% 110%, rgba(15, 42, 68, 0.09) 0px, transparent 55%); }
+.guide-badge { display: inline-block; padding: 0.45rem 1.1rem; margin-bottom: var(--space-5); border-radius: var(--radius-full);
+  background: #fff; color: var(--primary-500); border: 1px solid var(--accent-100); box-shadow: var(--shadow-sm);
+  font-size: var(--text-sm); font-weight: 700; }
+.guide-page .guide-hero h1.guide-title { font-size: clamp(2.4rem, 1.2rem + 4.4vw, 4rem) !important; font-weight: 900 !important;
+  line-height: 1.12; letter-spacing: -0.02em; margin: 0 auto var(--space-4) !important; max-width: 20ch; text-align: center !important;
+  background: linear-gradient(135deg, var(--primary-900) 0%, var(--primary-500) 60%, var(--accent-400) 100%);
+  background-clip: text; -webkit-background-clip: text; -webkit-text-fill-color: transparent; color: transparent; }
+.guide-page .guide-sub { max-width: 40rem; margin: 0 auto; font-size: var(--text-xl); line-height: 1.7; color: var(--neutral-600); text-align: center !important; }
+.guide-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-3); margin-top: var(--space-8); }
+.guide-btn { display: inline-flex; align-items: center; gap: var(--space-2); padding: 0.85rem 1.6rem; border-radius: var(--radius-xl);
+  font-family: inherit; font-size: var(--text-base); font-weight: 700; cursor: pointer; text-decoration: none;
+  background: #fff; color: var(--primary-900); border: 1px solid var(--neutral-200); box-shadow: var(--shadow-md);
+  transition: transform var(--transition-medium), box-shadow var(--transition-medium); }
+.guide-btn:hover { transform: translateY(-3px); box-shadow: var(--shadow-xl); }
+.guide-btn.primary { color: #fff; border-color: transparent; background: linear-gradient(135deg, var(--primary-600), var(--primary-500)); box-shadow: var(--shadow-primary); }
+
+.guide-final { padding: var(--space-4) 0 var(--space-16); }
+.guide-final-box { text-align: center; max-width: 980px; margin: 0 auto; padding: var(--space-12) var(--space-8);
+  border: 1px solid var(--accent-100); border-radius: var(--radius-2xl); box-shadow: var(--shadow-xl); background:
+  radial-gradient(at 15% 20%, rgba(47, 128, 237, 0.12) 0px, transparent 55%),
+  radial-gradient(at 90% 100%, rgba(26, 84, 144, 0.12) 0px, transparent 55%), #fff; }
+.guide-page .guide-final-box h2 { font-size: clamp(1.75rem, 1rem + 2.6vw, 2.75rem) !important; font-weight: 900; color: var(--primary-900); margin: 0 0 var(--space-3) !important; border: 0; }
+.guide-final-box p { font-size: var(--text-xl); color: var(--neutral-600); margin: 0; text-align: center; }
+
+@media (max-width: 600px) {
+  .guide-hero { padding: 2.25rem 0 2.5rem; }
+  .guide-actions { flex-direction: column; align-items: stretch; }
+  .guide-btn { justify-content: center; }
+  .guide-final-box { padding: var(--space-8) var(--space-5); }
+}
