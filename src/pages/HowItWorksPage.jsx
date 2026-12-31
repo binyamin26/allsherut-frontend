@@ -1,6 +1,6 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { buildPath } from '../utils/langUtils';
-import { UserPlus, LayoutDashboard, Edit3, Eye, Star, Mail, Shield, CheckCircle, Users, Search, PlayCircle } from 'lucide-react';
+import { UserPlus, LayoutDashboard, Edit3, Eye, Star, Phone, Shield, CheckCircle, Users, Search, PlayCircle } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import Reveal from '../components/common/Reveal';
 import SEO from '../components/common/SEO';
@@ -12,7 +12,7 @@ const ITEMS = [1, 2, 3, 4];
 const REMOVED_ITEMS = ['provider.registration.4', 'provider.dashboard.3'];
 const SECTIONS = [
   { id: 'providers', key: 'provider', cards: [['registration', UserPlus], ['dashboard', LayoutDashboard], ['profile', Edit3]] },
-  { id: 'clients', key: 'client', cards: [['freeAccess', Eye], ['reviews', Star], ['emailVerification', Mail]] },
+  { id: 'clients', key: 'client', cards: [['freeAccess', Eye], ['reviews', Star], ['emailVerification', Phone]] },
 ];
 
 const HowItWorksPage = () => {
