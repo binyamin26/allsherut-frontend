@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { 
   Send, 
@@ -8,11 +8,18 @@ import {
   User,
   Smartphone,
   X,
-  Mail
+  Mail,
+  ChevronDown,
+  Loader2
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import SEO from '../components/common/SEO';
 import CustomDropdown from '../components/common/CustomDropdown';
+import Reveal from '../components/common/Reveal';
+import '../styles/pages/guide-shared.css';
+import '../styles/pages/contact-page.css';
+
+const FAQ = ['provider', 'advantages', 'howItWorks', 'security'];
 
 const ContactPage = () => {
   const navigate = useNavigate();
@@ -116,7 +123,6 @@ const ContactPage = () => {
         body: JSON.stringify(formData)
       });
 
-      const data = await response.json();
 
       if (response.ok) {
         setFormData({ name: '', email: '', phone: '', subject: '', message: '' });
@@ -129,8 +135,7 @@ const ContactPage = () => {
             : t('contact.errors.sendError')
         });
       }
-    } catch (error) {
-      console.error('Error sending message:', error);
+    } catch {
       setMessage({
         type: 'error',
         text: t('contact.errors.connectionError')
@@ -140,287 +145,122 @@ const ContactPage = () => {
     }
   };
 
-  return (
-    <div className="min-h-screen bg-neutral-50 pt-20 pb-16">
-      <SEO title={`${t('contact.hero.title')} ${t('contact.hero.titleAccent')}`} description={t('contact.hero.description')} canonicalPath="/contact" sameUrlForAllLangs />
-      <div className="container">
-
-{/* Hero Section */}
-<div className="contact-hero text-center mb-16">
-  <div style={{ 
-    display: 'flex', 
-    flexDirection: 'column', 
-    alignItems: 'center', 
-    textAlign: 'center',
-    width: '100%'
-  }}>
-    <h1 style={{ 
-      fontSize: '3rem', 
-      fontWeight: 900, 
-      textAlign: 'center',
-      marginBottom: '4.5rem',
-      width: '100%'
-    }}>
-      {t('contact.hero.title')} <span className="gradient-text">{t('contact.hero.titleAccent')}</span>
-    </h1>
-    <p style={{ 
-      fontSize: '1.15rem', 
-      color: 'var(--neutral-600)',
-      textAlign: 'center',
-      maxWidth: '550px',
-      margin: '0 auto',
-      lineHeight: 1.7
-    }}>
-      {t('contact.hero.description')}
-      <br />
-      {t('contact.hero.availability')}
-    </p>
-  </div>
-</div>
-
-        {/* Contact Form */}
-        <div className="max-w-4xl mx-auto">
-          <div className="form-card bg-white rounded-radius-2xl border-2 border-neutral-200 p-8 box-shadow-lg">
-            <div className="form-header text-center mb-8">
-              <div className="form-icon w-16 h-16 bg-gradient-to-br from-primary-500 to-accent-500 rounded-radius-2xl flex items-center justify-center mx-auto mb-4 box-shadow-lg">
-                <MessageCircle className="w-8 h-8 text-white" />
-              </div>
-              <h2 className="text-3xl font-weight-800 text-neutral-800 mb-2">
-                {t('contact.form.title')}
-              </h2>
-              <p className="text-lg text-neutral-600">
-                {t('contact.form.subtitle')}
-              </p>
-            </div>
-
-            {/* Status Message */}
-            {message.text && (
-              <div className={`message ${message.type} mb-6`}>
-                <div className="message-content">
-                  {message.type === 'success' ? 
-                    <CheckCircle className="w-5 h-5" /> : 
-                    <AlertCircle className="w-5 h-5" />
-                  }
-                  <span>{message.text}</span>
-                </div>
-              </div>
-            )}
-
-            <form onSubmit={handleSubmit} className="contact-form">
-              {/* Name & Email Row */}
-              <div className="form-row">
-                <div className="input-group">
-                  <label className="auth-form-label">{t('contact.form.name')} *</label>
-                  <div className="input-wrapper">
-                    <input
-                      type="text"
-                      name="name"
-                      style={{ textAlign: 'start', direction: direction }}
-                      value={formData.name}
-                      onChange={handleChange}
-                      placeholder={t('contact.form.namePlaceholder')}
-                      className={`profile-input ${errors.name ? 'error' : ''}`}
-                      disabled={loading}
-                    />
-                    <User className="input-icon w-5 h-5" />
-                  </div>
-                  {errors.name && <span className="error-text">{errors.name}</span>}
-                </div>
-
-                <div className="input-group">
-                  <label className="auth-form-label">{t('contact.form.email')} *</label>
-                  <div className="input-wrapper">
-                    <input
-                      type="email"
-                      name="email"
-                     style={{ textAlign: 'start', direction: direction }}
-                      value={formData.email}
-                      onChange={handleChange}
-                      placeholder={t('contact.form.emailPlaceholder')}
-                      className={`profile-input ${errors.email ? 'error' : ''}`}
-                      disabled={loading}
-                    />
-                    <Mail className="input-icon w-5 h-5" />
-                  </div>
-                  {errors.email && <span className="error-text">{errors.email}</span>}
-                </div>
-              </div>
-
-              {/* Phone & Subject Row */}
-              <div className="form-row">
-                <div className="input-group">
-                  <label className="auth-form-label">{t('contact.form.phone')}</label>
-                  <div className="input-wrapper">
-                    <input
-                      type="tel"
-                      name="phone"
-                     style={{ textAlign: 'start', direction: direction }}
-                    
-                      value={formData.phone}
-                      onChange={handleChange}
-                      placeholder={t('contact.form.phonePlaceholder')}
-                      className={`profile-input ${errors.phone ? 'error' : ''}`}
-                      disabled={loading}
-                    />
-                    <Smartphone className="input-icon w-5 h-5" />
-                  </div>
-                  {errors.phone && <span className="error-text">{errors.phone}</span>}
-                </div>
-
-                <div className="input-group">
-                  <label className="auth-form-label">{t('contact.form.subject')} *</label>
-                 <CustomDropdown
-  name="subject"
-  options={contactReasons}
-  value={formData.subject}
-  onChange={handleChange}
-  placeholder={t('contact.form.subjectPlaceholder')}
-  disabled={loading}
-  error={errors.subject}
-  searchable={false}
-/>
-                  {errors.subject && <span className="error-text">{errors.subject}</span>}
-                </div>
-              </div>
-
-              {/* Message */}
-              <div className="input-group">
-                <label className="auth-form-label">{t('contact.form.message')} *</label>
-                <textarea
-                  name="message"
-                 style={{ minHeight: '150px', resize: 'vertical', textAlign: 'start', direction: direction }}
-                  value={formData.message}
-                  onChange={handleChange}
-                  placeholder={t('contact.form.messagePlaceholder')}
-                  rows={6}
-                  className={`profile-input ${errors.message ? 'error' : ''}`}
-                  disabled={loading}
-                />
-                {errors.message && <span className="error-text">{errors.message}</span>}
-              </div>
-
-              {/* Submit Button */}
-              <div className="form-actions">
-                <button
-                  type="submit"
-                  className="btn btn-primary btn-centered"
-                  disabled={loading}
-                >
-                  {loading ? (
-                    <>
-                      <div className="animate-spin w-5 h-5 border-2 border-white border-t-transparent rounded-full"></div>
-                      {t('contact.form.sending')}
-                    </>
-                  ) : (
-                    <>
-                      <Send className="w-5 h-5" />
-                      {t('contact.form.send')}
-                    </>
-                  )}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-
-        {/* FAQ Section - 🆕 6 FAQ AU LIEU DE 4 */}
-        <div className="faq-section mt-20">
-          <div className="faq-header text-center mb-12">
-            <h2 className="text-4xl font-weight-800 text-neutral-800 mb-4">
-              {t('contact.faq.title')} <span className="gradient-text">{t('contact.faq.titleAccent')}</span>
-            </h2>
-            <p className="text-xl text-neutral-600 max-w-2xl mx-auto">
-              {t('contact.faq.subtitle')}
-            </p>
-          </div>
-
-          <div className="faq-grid grid grid-template-columns-repeat-auto-fit-minmax-400px-1fr gap-6 max-w-6xl mx-auto">
-            <div className="faq-item bg-white p-6 rounded-radius-2xl border-2 border-neutral-200 transition-all duration-medium hover:transform-translateY-minus2px hover:box-shadow-md hover:border-primary-300">
-              <h4 className="text-lg font-weight-700 text-neutral-800 mb-3">
-                {t('contact.faq.provider.question')}
-              </h4>
-              <p className="text-base text-neutral-600 leading-relaxed">
-                {t('contact.faq.provider.answer')}
-              </p>
-            </div>
-
-            <div className="faq-item bg-white p-6 rounded-radius-2xl border-2 border-neutral-200 transition-all duration-medium hover:transform-translateY-minus2px hover:box-shadow-md hover:border-primary-300">
-              <h4 className="text-lg font-weight-700 text-neutral-800 mb-3">
-                {t('contact.faq.advantages.question')}
-              </h4>
-              <p className="text-base text-neutral-600 leading-relaxed">
-                {t('contact.faq.advantages.answer')}
-              </p>
-            </div>
-
-            <div className="faq-item bg-white p-6 rounded-radius-2xl border-2 border-neutral-200 transition-all duration-medium hover:transform-translateY-minus2px hover:box-shadow-md hover:border-primary-300">
-              <h4 className="text-lg font-weight-700 text-neutral-800 mb-3">
-                {t('contact.faq.fees.question')}
-              </h4>
-              <p className="text-base text-neutral-600 leading-relaxed">
-                {t('contact.faq.fees.answer')}
-              </p>
-            </div>
-
-            <div className="faq-item bg-white p-6 rounded-radius-2xl border-2 border-neutral-200 transition-all duration-medium hover:transform-translateY-minus2px hover:box-shadow-md hover:border-primary-300">
-              <h4 className="text-lg font-weight-700 text-neutral-800 mb-3">
-                {t('contact.faq.trial.question')}
-              </h4>
-              <p className="text-base text-neutral-600 leading-relaxed">
-                {t('contact.faq.trial.answer')}
-              </p>
-            </div>
-
-            <div className="faq-item bg-white p-6 rounded-radius-2xl border-2 border-neutral-200 transition-all duration-medium hover:transform-translateY-minus2px hover:box-shadow-md hover:border-primary-300">
-              <h4 className="text-lg font-weight-700 text-neutral-800 mb-3">
-                {t('contact.faq.howItWorks.question')}
-              </h4>
-              <p className="text-base text-neutral-600 leading-relaxed">
-                {t('contact.faq.howItWorks.answer')}
-              </p>
-            </div>
-
-            <div className="faq-item bg-white p-6 rounded-radius-2xl border-2 border-neutral-200 transition-all duration-medium hover:transform-translateY-minus2px hover:box-shadow-md hover:border-primary-300">
-              <h4 className="text-lg font-weight-700 text-neutral-800 mb-3">
-                {t('contact.faq.security.question')}
-              </h4>
-              <p className="text-base text-neutral-600 leading-relaxed">
-                {t('contact.faq.security.answer')}
-              </p>
-            </div>
-          </div>
-        </div>
-
-        {/* Success Modal */}
-        {showSuccessModal && (
-          <div className="modal-overlay">
-            <div className="modal-content success-modal">
-              <div className="success-modal-header">
-                <div className="success-icon">
-                  <CheckCircle className="w-16 h-16 text-white" />
-                </div>
-                <button 
-                  className="modal-close-btn"
-                  onClick={() => navigate('/')}
-                >
-                  <X className="w-6 h-6" />
-                </button>
-              </div>
-              <div className="success-modal-body">
-                <h3 className="success-modal-title">
-                  {t('contact.success.title')}
-                </h3>
-                <p className="success-modal-message">
-                  {t('contact.success.message')}
-                </p>
-                <div className="success-modal-countdown">
-                  <p>{t('contact.success.redirect')}</p>
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
+  const field = (name, label, Icon, type = 'text') => (
+    <div className="ct-field">
+      <label htmlFor={`ct-${name}`}>{label}</label>
+      <div className="ct-input-wrap">
+        <Icon size={18} />
+        <input
+          id={`ct-${name}`}
+          type={type}
+          name={name}
+          value={formData[name]}
+          onChange={handleChange}
+          placeholder={t(`contact.form.${name}Placeholder`)}
+          className={errors[name] ? 'invalid' : ''}
+          style={{ direction }}
+          disabled={loading}
+        />
       </div>
+      {errors[name] && <span className="ct-error">{errors[name]}</span>}
+    </div>
+  );
+
+  return (
+    <div className="guide-page ct-page" dir={direction}>
+      <SEO title={`${t('contact.hero.title')} ${t('contact.hero.titleAccent')}`} description={t('contact.hero.description')} canonicalPath="/contact" sameUrlForAllLangs />
+
+      <section className="guide-hero">
+        <div className="guide-wrap">
+          <Reveal as="h1" onLoad delay={0} className="guide-title">{t('contact.hero.title')} {t('contact.hero.titleAccent')}</Reveal>
+          <Reveal as="p" onLoad delay={100} className="guide-sub">{t('contact.hero.description')}<br />{t('contact.hero.availability')}</Reveal>
+        </div>
+      </section>
+
+      <div className="guide-wrap">
+        <Reveal as="div" onLoad delay={180} className="ct-card">
+          <div className="ct-head">
+            <div className="ct-head-icon"><MessageCircle size={28} /></div>
+            <h2>{t('contact.form.title')}</h2>
+            <p>{t('contact.form.subtitle')}</p>
+          </div>
+
+          {message.text && (
+            <div className={`ct-alert ${message.type}`} role="alert">
+              <AlertCircle size={20} />
+              <span>{message.text}</span>
+            </div>
+          )}
+
+          <form onSubmit={handleSubmit} noValidate>
+            <div className="ct-row">
+              {field('name', `${t('contact.form.name')} *`, User)}
+              {field('email', `${t('contact.form.email')} *`, Mail, 'email')}
+            </div>
+            <div className="ct-row">
+              {field('phone', t('contact.form.phone'), Smartphone, 'tel')}
+              <div className="ct-field">
+                <label>{t('contact.form.subject')} *</label>
+                <CustomDropdown
+                  name="subject"
+                  options={contactReasons}
+                  value={formData.subject}
+                  onChange={handleChange}
+                  placeholder={t('contact.form.subjectPlaceholder')}
+                  disabled={loading}
+                  error={errors.subject}
+                  searchable={false}
+                />
+                {errors.subject && <span className="ct-error">{errors.subject}</span>}
+              </div>
+            </div>
+            <div className="ct-field">
+              <label htmlFor="ct-message">{t('contact.form.message')} *</label>
+              <textarea
+                id="ct-message"
+                name="message"
+                value={formData.message}
+                onChange={handleChange}
+                placeholder={t('contact.form.messagePlaceholder')}
+                rows={6}
+                className={errors.message ? 'invalid' : ''}
+                style={{ direction }}
+                disabled={loading}
+              />
+              {errors.message && <span className="ct-error">{errors.message}</span>}
+            </div>
+            <button type="submit" className="guide-btn primary ct-submit" disabled={loading}>
+              {loading ? <Loader2 size={20} className="ct-spin" /> : <Send size={20} />}
+              {loading ? t('contact.form.sending') : t('contact.form.send')}
+            </button>
+          </form>
+        </Reveal>
+
+        <section className="ct-faq">
+          <Reveal as="div" className="ct-head">
+            <h2>{t('contact.faq.title')} {t('contact.faq.titleAccent')}</h2>
+            <p>{t('contact.faq.subtitle')}</p>
+          </Reveal>
+          {FAQ.map((key) => (
+            <details key={key} className="ct-faq-item">
+              <summary>{t(`contact.faq.${key}.question`)}<ChevronDown size={20} /></summary>
+              <p>{t(`contact.faq.${key}.answer`)}</p>
+            </details>
+          ))}
+        </section>
+      </div>
+
+      {showSuccessModal && (
+        <div className="ct-overlay">
+          <div className="ct-modal" role="dialog" aria-modal="true">
+            <button type="button" className="ct-close" onClick={() => navigate('/')} aria-label="close"><X size={20} /></button>
+            <div className="ct-head-icon"><CheckCircle size={32} /></div>
+            <h3>{t('contact.success.title')}</h3>
+            <p>{t('contact.success.message')}</p>
+            <p className="ct-muted">{t('contact.success.redirect')}</p>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
